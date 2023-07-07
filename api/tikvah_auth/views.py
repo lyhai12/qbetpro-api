@@ -1,0 +1,37 @@
+from django.contrib.auth import logout
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework import generics, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from users.serializers import UserSerializer
+
+from .models import Token
+from .serializers import LoginSerializer
+
+
+class Login(generics.CreateAPIView):
+    serializer_class = LoginSerializer
+
+    @csrf_exempt
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            user = serializer.validated_data["user"]
+            token, created = Token.objects.get_or_create(user=user)
+            return Response(
+                {"token": token.key, "user": UserSerializer(user).data},
+                status=status.HTTP_201_CREATED,
+            )
+        return Response(
+            {"error": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED
+        )
+
+
+class Logout(APIView):
+    def post(self, request, format=None):
+        """
+        Logout - doc please XXX
+        """
+        Token.objects.filter(user=request.user.id).delete()
+        logout(request)
+        return Response({"success": "Logout Successful"}, status=status.HTTP_200_OK)

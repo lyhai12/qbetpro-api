@@ -1,0 +1,71 @@
+version: "3.8"
+
+services:
+  bet-api:
+    build: .
+    container_name: bet-api
+    command: >
+      bash -c 
+      "python manage.py makemigrations &&
+      python manage.py migrate &&
+      python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./api:/usr/src/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=${DEBUG}
+      - DB_ENGINE=${DB_ENGINE}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - EMAIL_BACKEND=${EMAIL_BACKEND}
+      - EMAIL_HOST=${EMAIL_HOST}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
+      - EMAIL_PORT=${EMAIL_PORT}
+      - CELERY_BROKER_URL=${CELERY_BROKER_URL}
+      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
+    depends_on:
+      - bet-redis
+      - bet-db
+    networks:
+      - bet-network
+
+  bet-redis:
+    image: redis:7.0-alpine
+    container_name: bet-redis
+    networks:
+      - bet-network
+  bet-celery:
+    build:
+      context: .
+    container_name: bet-celery
+    command: celery -A config worker -l INFO
+    volumes:
+      - ./api:/usr/src/app
+    depends_on:
+      - bet-api
+      - bet-redis
+    networks:
+      - bet-network
+  bet-db:
+    image: docker.io/postgres:15.1-alpine
+    container_name: bet-db
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - bet-data:/var/lib/postgresql/data/
+    networks:
+      - bet-network
+
+volumes:
+  bet-data:
+
+networks:
+  bet-network:
+    driver: bridge

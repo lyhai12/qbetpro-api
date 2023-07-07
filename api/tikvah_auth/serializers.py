@@ -1,0 +1,30 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password
+from rest_framework import serializers
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.CharField(max_length=100)
+    password = serializers.CharField(max_length=20)
+
+    def validate(self, data):
+        email = data.get("email")
+        password = data.get("password")
+        if email and password:
+            user = get_user_model().objects.filter(email=email).first()
+            if user is not None:
+                if not check_password(password, user.password):
+                    raise serializers.ValidationError(
+                        "invalid credentials", code="authorization"
+                    )
+            else:
+                raise serializers.ValidationError(
+                    "user doesn't exist", code="authorization"
+                )
+        else:
+            raise serializers.ValidationError(
+                'Must include "username" and "password".', code="authorization"
+            )
+
+        data["user"] = user
+        return data
