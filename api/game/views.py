@@ -1,3 +1,14 @@
-from django.shortcuts import render
+from rest_framework import generics
 
-# Create your views here.
+from .models import Game
+from .serializers import GameSerializer
+
+
+class GameList(generics.ListCreateAPIView):
+    queryset = Game.objects.all().order_by("-id")
+    serializer_class = GameSerializer
+
+
+class GameDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Game.objects.all().order_by("-id")
+    serializer_class = GameSerializer

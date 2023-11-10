@@ -1,3 +1,14 @@
-from django.shortcuts import render
+from rest_framework import generics
 
-# Create your views here.
+from .models import Company
+from .serializers import CompanySerializer
+
+
+class CompanyList(generics.ListCreateAPIView):
+    queryset = Company.objects.all().order_by("-id")
+    serializer_class = CompanySerializer
+
+
+class CompanyDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Company.objects.all().order_by("-id")
+    serializer_class = CompanySerializer
