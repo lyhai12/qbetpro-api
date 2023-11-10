@@ -165,6 +165,9 @@ EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
 
 
-# Celery settings
+# Celery
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND")
+CELERY_ACCEPT_CONTENT = {"application/json"}
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TASK_SERIALIZER = "json"

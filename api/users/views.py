@@ -4,11 +4,11 @@ from rest_framework import generics
 from .serializers import UserSerializer
 
 
-class CategoryList(generics.ListCreateAPIView):
+class UserList(generics.ListCreateAPIView):
     queryset = get_user_model().objects.all().order_by("-id")
     serializer_class = UserSerializer
 
 
-class CategoryDetail(generics.RetrieveUpdateDestroyAPIView):
+class UserDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = get_user_model().objects.all().order_by("-id")
     serializer_class = UserSerializer

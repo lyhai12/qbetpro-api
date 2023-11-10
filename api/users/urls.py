@@ -1,8 +1,8 @@
-from rest_framework import routers
+from django.urls import path
 
-from .views import UserViewSet
+from .views import UserDetail, UserList
 
-router = routers.DefaultRouter()
-router.register(r"", UserViewSet, basename="users")
-
-urlpatterns = router.urls
+urlpatterns = [
+    path("", UserList.as_view(), name="list-create"),
+    path("<int:pk>", UserDetail.as_view(), name="get-update-delete"),
+]
