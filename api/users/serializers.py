@@ -7,7 +7,12 @@ from rest_framework import serializers
 
 
 class UserSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(read_only=True)
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = get_user_model()
+        fields = "__all__"
+        read_only_fields = ["is_active"]
 
     def validate_email(self, value):
         lower_email = value.lower()
@@ -15,33 +20,9 @@ class UserSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Email Address Already in Use")
         return lower_email
 
-    class Meta:
-        model = get_user_model()
-        fields = [
-            "id",
-            "username",
-            "first_name",
-            "last_name",
-            "email",
-            "password",
-            "phone",
-            "role",
-            "gender",
-            "is_active",
-            "created_at",
-            "updated_at",
-        ]
-        read_only_fields = ["is_active"]
-
     def create(self, validated_data):
-        new_user = get_user_model().objects.create_user(**validated_data)
-
-        if self.context.get("request").user.is_authenticated:
-            new_user.save()
-            return new_user
-        new_user.is_active = False
-        new_user.save()
-        return new_user
+        obj = get_user_model().objects.create_user(**validated_data)
+        return obj
 
 
 class UserActivationSerializer(serializers.ModelSerializer):

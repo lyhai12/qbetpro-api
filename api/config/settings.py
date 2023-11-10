@@ -1,11 +1,6 @@
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
-
-# load env variables
-load_dotenv()
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -14,14 +9,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-=!+$i)@$u+1uer4c#em8jgmxi_u8+tn@^$@+&11ggjb2#e-c7z"
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
 ALLOWED_HOSTS = []
 
-CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_ALLOW_ALL = True
 
 # Application definition
 
@@ -37,7 +32,7 @@ INSTALLED_APPS = [
     "drf_yasg",
     "common",
     "users",
-    "tikvah_auth",
+    "auths",
 ]
 
 MIDDLEWARE = [
@@ -108,8 +103,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # user
 AUTH_USER_MODEL = "users.User"
-REST_AUTH_TOKEN_MODEL = "tikvah_auth.models.Token"
-REST_AUTH_TOKEN_CREATOR = "tikvah_auth.utils.create_custom_tokenn"
+REST_AUTH_TOKEN_MODEL = "auths.models.Token"
+REST_AUTH_TOKEN_CREATOR = "auths.utils.create_custom_tokenn"
 TOKEN_EXPIRE_HOURS = 72
 
 # Rest configs
@@ -118,7 +113,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "common.pagination.CustomPagination",
     "PAGE_SIZE": 10,
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "tikvah_auth.authentication.CustomTokenAuthentication",
+        "auths.authentication.CustomTokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
@@ -171,5 +166,5 @@ EMAIL_USE_SSL = False
 
 
 # Celery settings
-CELERY_BROKER_URL = "redis://bet-redis:6379/0"
-CELERY_RESULT_BACKEND = "redis://bet-redis:6379/0"
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL")
+CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND")

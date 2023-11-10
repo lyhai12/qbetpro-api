@@ -1,71 +1,62 @@
 version: "3.8"
 
 services:
-  bet-api:
+  api:
     build: .
-    container_name: bet-api
+    container_name: api
     command: >
       bash -c 
-      "python manage.py makemigrations &&
+      " python manage.py collectstatic --no-input &&
+      python manage.py makemigrations &&
       python manage.py migrate &&
+      python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
+      --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
       python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./api:/usr/src/app
     ports:
       - "8000:8000"
-    environment:
-      - DEBUG=${DEBUG}
-      - DB_ENGINE=${DB_ENGINE}
-      - DB_NAME=${DB_NAME}
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_HOST=${DB_HOST}
-      - DB_PORT=${DB_PORT}
-      - EMAIL_BACKEND=${EMAIL_BACKEND}
-      - EMAIL_HOST=${EMAIL_HOST}
-      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
-      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
-      - EMAIL_PORT=${EMAIL_PORT}
-      - CELERY_BROKER_URL=${CELERY_BROKER_URL}
-      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
+    env_file:
+      - ".env"
     depends_on:
-      - bet-redis
-      - bet-db
+      - redis
+      - db
     networks:
-      - bet-network
-
-  bet-redis:
+      - qbet-network
+  redis:
     image: redis:7.0-alpine
-    container_name: bet-redis
+    container_name: redis
     networks:
-      - bet-network
-  bet-celery:
+      - qbet-network
+  celery:
     build:
       context: .
-    container_name: bet-celery
+    container_name: celery
+    env_file:
+      - ".env"
     command: celery -A config worker -l INFO
     volumes:
       - ./api:/usr/src/app
     depends_on:
-      - bet-api
-      - bet-redis
+      - api
+      - redis
     networks:
-      - bet-network
-  bet-db:
+      - qbet-network
+  db:
     image: docker.io/postgres:15.1-alpine
-    container_name: bet-db
+    container_name: db
     environment:
       - POSTGRES_DB=${DB_NAME}
       - POSTGRES_USER=${DB_USER}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
     volumes:
-      - bet-data:/var/lib/postgresql/data/
+      - pgdata:/var/lib/postgresql/data/
     networks:
-      - bet-network
+      - qbet-network
 
 volumes:
-  bet-data:
+  pgdata:
 
 networks:
-  bet-network:
+  qbet-network:
     driver: bridge
