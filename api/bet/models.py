@@ -1,5 +1,5 @@
 from django.db import models
-from game.models import Game
+from game.models import GameInstance
 from shop.models import Shop
 
 
@@ -18,7 +18,7 @@ class BetItem(models.Model):
     picks = models.CharField(max_length=50, null=False, blank=False)
     odd = models.DecimalField(blank=False, null=False, decimal_places=2, max_digits=6)
     game = models.ForeignKey(
-        to=Game, related_name="bet_items", on_delete=models.PROTECT
+        to=GameInstance, related_name="bet_items", on_delete=models.PROTECT
     )
     bet = models.ForeignKey(to=Bet, related_name="bet_items", on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)

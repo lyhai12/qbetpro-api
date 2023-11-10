@@ -7,3 +7,14 @@ class Game(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class GameInstance(models.Model):
+    game = models.ForeignKey(
+        to=Game, related_name="game_instances", on_delete=models.PROTECT
+    )
+    status = models.CharField(
+        max_length=10, choices=[["pending", "pending"], ["complete", "complete"]]
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
