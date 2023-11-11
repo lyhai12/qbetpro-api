@@ -1,9 +1,16 @@
 from rest_framework import serializers
 
-from .models import Game
+from .models import Game, GameInstance
 
 
 class GameSerializer(serializers.ModelSerializer):
     class Meta:
         model = Game
+        fields = "__all__"
+        read_only = ["status"]
+
+
+class GameInstanceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GameInstance
         fields = "__all__"
