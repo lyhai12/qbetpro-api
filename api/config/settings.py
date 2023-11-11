@@ -33,6 +33,10 @@ INSTALLED_APPS = [
     "common",
     "users",
     "auths",
+    "company",
+    "shop",
+    "game",
+    "bet",
 ]
 
 MIDDLEWARE = [
