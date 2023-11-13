@@ -16,5 +16,6 @@ class GameInstance(models.Model):
     status = models.CharField(
         max_length=10, choices=[["pending", "pending"], ["complete", "complete"]]
     )
+    result = models.CharField(max_length=100, null=False, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
