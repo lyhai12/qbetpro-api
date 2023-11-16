@@ -36,7 +36,7 @@ class CancelBetSerializer(serializers.ModelSerializer):
         # validate
         if instance.status != "PENDING":
             raise serializers.ValidationError(
-                {"non_field_error": ["Bet status already updated."]}
+                {"non_field_errors": ["Bet status already updated."]}
             )
         bet_items = BetItem.objects.filter(bet=instance)
         for bet_item in bet_items:
@@ -44,7 +44,7 @@ class CancelBetSerializer(serializers.ModelSerializer):
             if game.status != "OPEN":
                 raise serializers.ValidationError(
                     {
-                        "non_field_error": [
+                        "non_field_errors": [
                             "There are already completed games in your bet slip."
                         ]
                     }
@@ -65,7 +65,7 @@ class RedeemBetSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         if instance.status != "PENDING":
             raise serializers.ValidationError(
-                {"non_field_error": ["Bet status already updated."]}
+                {"non_field_errors": ["Bet status already updated."]}
             )
         bet_items = BetItem.objects.filter(bet=instance)
         for bet_item in bet_items:
@@ -73,7 +73,7 @@ class RedeemBetSerializer(serializers.ModelSerializer):
             if game.status != "CLOSED":
                 raise serializers.ValidationError(
                     {
-                        "non_field_error": [
+                        "non_field_errors": [
                             "There are uncomplete games that are running."
                         ]
                     }
