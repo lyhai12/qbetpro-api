@@ -22,3 +22,63 @@ class BetSerializer(serializers.ModelSerializer):
             bet_item["bet"] = bet
             BetItem.objects.create(**bet_item)
         return bet
+
+
+class CancelBetSerializer(serializers.ModelSerializer):
+    bet_items = BetItemSerializer(many=True, required=False, read_only=True)
+
+    class Meta:
+        model = Bet
+        fields = ["id", "shop", "status", "bet_items"]
+        read_only_fields = ["shop", "status", "bet_items"]
+
+    def update(self, instance, validated_data):
+        # validate
+        if instance.status != "PENDING":
+            raise serializers.ValidationError(
+                {"non_field_error": ["Bet status already updated."]}
+            )
+        bet_items = BetItem.objects.filter(bet=instance)
+        for bet_item in bet_items:
+            game = bet_item.game
+            if game.status != "OPEN":
+                raise serializers.ValidationError(
+                    {
+                        "non_field_error": [
+                            "There are already completed games in your bet slip."
+                        ]
+                    }
+                )
+        instance.status = "CANCELLED"
+        instance.save()
+        return instance
+
+
+class RedeemBetSerializer(serializers.ModelSerializer):
+    bet_items = BetItemSerializer(many=True, required=False, read_only=True)
+
+    class Meta:
+        model = Bet
+        fields = ["id", "shop", "status", "bet_items"]
+        read_only_fields = ["shop", "status", "bet_items"]
+
+    def update(self, instance, validated_data):
+        if instance.status != "PENDING":
+            raise serializers.ValidationError(
+                {"non_field_error": ["Bet status already updated."]}
+            )
+        bet_items = BetItem.objects.filter(bet=instance)
+        for bet_item in bet_items:
+            game = bet_item.game
+            if game.status != "CLOSED":
+                raise serializers.ValidationError(
+                    {
+                        "non_field_error": [
+                            "There are uncomplete games that are running."
+                        ]
+                    }
+                )
+        instance.status = "REDEEMED"
+        instance.save()
+        # update balance
+        return instance

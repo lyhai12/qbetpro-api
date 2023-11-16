@@ -1,6 +1,13 @@
 from django.urls import path
 
-from .views import GameDetail, GameInstanceDetail, GameInstanceList, GameList
+from .views import (
+    GameDetail,
+    GameInstanceDetail,
+    GameInstanceList,
+    GameList,
+    GameResult,
+    OpenGame,
+)
 
 urlpatterns = [
     path("", GameList.as_view(), name="list-create"),
@@ -10,5 +17,15 @@ urlpatterns = [
         "game-instances/<int:pk>/",
         GameInstanceDetail.as_view(),
         name="get-update-delete",
+    ),
+    path(
+        "game-instances/keno/shop/game/open/",
+        OpenGame.as_view(),
+        name="get",
+    ),
+    path(
+        "game-instances/keno/shop/game/result/game-number",
+        GameResult.as_view(),
+        name="get",
     ),
 ]

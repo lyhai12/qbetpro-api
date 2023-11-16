@@ -5,6 +5,12 @@ from shop.models import Shop
 
 class Bet(models.Model):
     shop = models.ForeignKey(to=Shop, related_name="bets", on_delete=models.PROTECT)
+    status = models.CharField(
+        blank=False,
+        null=False,
+        default="PENDING",
+        choices=[["CANCELLED", "CANCELLED"], ["REDEEMED", "REDEEMED"]],
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -21,19 +27,5 @@ class BetItem(models.Model):
         to=GameInstance, related_name="bet_items", on_delete=models.PROTECT
     )
     bet = models.ForeignKey(to=Bet, related_name="bet_items", on_delete=models.CASCADE)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-
-class Cancellation(models.Model):
-    bet = models.ForeignKey(
-        to=Bet, related_name="cancellations", on_delete=models.CASCADE
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-
-class Redeem(models.Model):
-    bet = models.ForeignKey(to=Bet, related_name="redeems", on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -8,6 +8,9 @@ class GameSerializer(serializers.ModelSerializer):
         model = Game
         fields = "__all__"
 
+    def validate_name(self, name):
+        pass
+
 
 class GameInstanceSerializer(serializers.ModelSerializer):
     class Meta:

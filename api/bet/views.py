@@ -1,7 +1,12 @@
 from rest_framework import generics
 
 from .models import Bet, BetItem
-from .serializers import BetItemSerializer, BetSerializer
+from .serializers import (
+    BetItemSerializer,
+    BetSerializer,
+    CancelBetSerializer,
+    RedeemBetSerializer,
+)
 
 
 class BetItemList(generics.ListCreateAPIView):
@@ -19,6 +24,16 @@ class BetList(generics.ListCreateAPIView):
     serializer_class = BetSerializer
 
 
-class BetDetail(generics.RetrieveUpdateDestroyAPIView):
+class BetDetail(generics.RetrieveAPIView):
     queryset = Bet.objects.all().order_by("-id")
     serializer_class = BetSerializer
+
+
+class CancelBet(generics.UpdateAPIView):
+    queryset = Bet.objects.all().order_by("-id")
+    serializer_class = CancelBetSerializer
+
+
+class RedeemBet(generics.UpdateAPIView):
+    queryset = Bet.objects.all().order_by("-id")
+    serializer_class = RedeemBetSerializer

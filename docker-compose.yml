@@ -11,6 +11,7 @@ services:
       python manage.py migrate &&
       python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
       --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
+      python manage.py start_keno &&
       python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./api:/usr/src/app
@@ -34,7 +35,9 @@ services:
     container_name: celery
     env_file:
       - ".env"
-    command: celery -A config worker -l INFO
+    command: >
+      bash -c
+      "celery -A config worker -l INFO"
     volumes:
       - ./api:/usr/src/app
     depends_on:
@@ -42,6 +45,22 @@ services:
       - redis
     networks:
       - qbet-network
+  # flower:
+  #   build:
+  #     context: .
+  #   command: 'celery -A config worker flower'
+  #   env_file:
+  #     - '.env'
+  #   ports:
+  #     - "5555:5555"
+  #   volumes:
+  #     - ./api:/usr/src/app
+  #   depends_on:
+  #     - api
+  #     - redis
+  #     - celery
+  #   networks:
+  #     - qbet-network
   db:
     image: docker.io/postgres:15.1-alpine
     container_name: db
