@@ -1,7 +1,15 @@
+import json
+import os
 import random
 
 from bet.models import BetItem
+from config.settings import BASE_DIR
 from game.models import GameInstance
+
+keno_odds_path = os.path.join(BASE_DIR, "common/keno_odds.json")
+with open(keno_odds_path, "r") as file:
+    raw = file.read()
+    keno_odds = json.loads(raw)
 
 
 def create_keno_result() -> list:
@@ -26,7 +34,7 @@ def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
     for p in sorted_picks:
         if ri > len(sorted_results) - 1:
             break
-        while sorted_results[ri] <= p:
+        while ri < len(sorted_results) and sorted_results[ri] <= p:
             if p == sorted_results[ri]:
                 c += 1
                 ri += 1
@@ -70,7 +78,11 @@ def update_bets(id: int) -> None:
             total = len(picks)
             # count the numbers gussed correctly
             c = count_correct(result, picks)
-            if c == total:
+            if c > 0:
                 # update win
-                bet_item.win = float(bet_item.odd) * float(bet_item.stake)
-                bet_item.save()
+                try:
+                    odd = keno_odds[str(total)][str(c)]
+                    bet_item.win = odd * float(bet_item.stake)
+                    bet_item.save()
+                except KeyError:
+                    pass
