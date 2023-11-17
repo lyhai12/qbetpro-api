@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from shop.models import Shop
 
 
 class Role(models.Model):
@@ -12,6 +13,9 @@ class User(AbstractUser):
     phone = models.CharField(max_length=20, null=False, blank=True)
     role = models.ForeignKey(
         to=Role, related_name="users", on_delete=models.PROTECT, blank=False, null=False
+    )
+    shop = models.ForeignKey(
+        to=Shop, related_name="users", on_delete=models.PROTECT, blank=False, null=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

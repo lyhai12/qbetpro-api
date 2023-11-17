@@ -3,6 +3,8 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from shop.models import Shop
+from shop.serializers import ShopSerializer
 from users.serializers import UserSerializer
 
 from .models import Token
@@ -17,9 +19,14 @@ class Login(generics.CreateAPIView):
         serializer = self.serializer_class(data=request.data)
         if serializer.is_valid(raise_exception=True):
             user = serializer.validated_data["user"]
+            user = serializer.validated_data["user"]
             token, created = Token.objects.get_or_create(user=user)
             return Response(
-                {"token": token.key, "user": UserSerializer(user).data},
+                {
+                    "token": token.key,
+                    "user": UserSerializer(user).data,
+                    "shop": ShopSerializer(user.shop).data,
+                },
                 status=status.HTTP_201_CREATED,
             )
         return Response(
