@@ -44,11 +44,7 @@ class CancelBetSerializer(serializers.ModelSerializer):
             game = bet_item.game
             if game.status != "OPEN":
                 raise serializers.ValidationError(
-                    {
-                        "non_field_errors": [
-                            "There are already completed games in your bet slip."
-                        ]
-                    }
+                    {"non_field_errors": ["Too late to cancel, events started."]}
                 )
         instance.status = "CANCELLED"
         instance.save()
@@ -75,7 +71,7 @@ class RedeemBetSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {
                         "non_field_errors": [
-                            "There are uncomplete games that are running."
+                            "Partial redemption of a betslip is not allowed. Please wait for all events to result before attempting to redeem bets."
                         ]
                     }
                 )
