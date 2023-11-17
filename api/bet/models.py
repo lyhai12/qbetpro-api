@@ -17,7 +17,12 @@ class Bet(models.Model):
 
 
 class BetItem(models.Model):
-    market = models.CharField(max_length=20, null=False, blank=False)
+    market = models.CharField(
+        max_length=20,
+        null=False,
+        blank=False,
+        choices=[["Win", "Win"], ["Heads and Tails", "Heads and Tails"]],
+    )
     stake = models.DecimalField(
         blank=False, null=False, decimal_places=2, max_digits=10
     )
@@ -26,6 +31,7 @@ class BetItem(models.Model):
     win = models.DecimalField(
         blank=False, null=False, decimal_places=2, max_digits=6, default=0
     )
+    is_win_updated = models.BooleanField(default=False, null=False, blank=False)
     game = models.ForeignKey(
         to=GameInstance, related_name="bet_items", on_delete=models.PROTECT
     )

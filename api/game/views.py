@@ -1,6 +1,6 @@
 import datetime
 
-from common.utils import Keno, parse_result
+from common.utils import parse_result
 from rest_framework import generics
 from rest_framework.response import Response
 

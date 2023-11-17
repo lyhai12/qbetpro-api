@@ -1,7 +1,7 @@
-import datetime
 import random
 
-from game.models import Game, GameInstance
+from bet.models import BetItem
+from game.models import GameInstance
 
 
 def create_keno_result() -> list:
@@ -20,49 +20,57 @@ def parse_result(res: str) -> list:
     return [{"value": int(item), "label": item} for item in res.split(",")]
 
 
-def update_game() -> None:
-    keno = Game.objects.get(name="keno")
-    # get last keno game of today
-    today = datetime.datetime.now(datetime.timezone.utc)
-    start_date = datetime.datetime(
-        year=today.year, month=today.month, day=today.day, hour=0, minute=0, second=0
-    )
-    last_game = GameInstance.objects.filter(
-        game=keno, created_at__gt=start_date
-    ).order_by("-created_at")[:1]
-    # check if last game exists, upadte the result
-    # if no last game exists just pass to creating
-    if not last_game:
-        # just pass to creating a new game
-        pass
-    else:
-        last_game = last_game[0]
-        rand_results = create_keno_result()
-        last_game.result = ",".join(map(str, rand_results))
-        last_game.status = "CLOSED"
-        last_game.save()
-    # create new keno game
-    keno.games_today += 1
-    keno.save()
-    GameInstance.objects.create(game=keno, game_number=keno.games_today)
+def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
+    ri = 0
+    c = 0
+    for p in sorted_picks:
+        if ri > len(sorted_results) - 1:
+            break
+        while sorted_results[ri] <= p:
+            if p == sorted_results[ri]:
+                c += 1
+                ri += 1
+                break
+            ri += 1
+    return c
 
 
-class Keno:
-    game_number = 0
-    game_id = 1234
-    recent = []
-    result = []
+def update_bets(id: int) -> None:
+    game = GameInstance.objects.get(pk=id)
+    result = list(map(int, game.result.split(",")))
+    heads_c = 0
+    tails_c = 0
+    # sort, calculate evens odd
+    result.sort()
+    for num in result:
+        if num <= 40:
+            heads_c += 1
+        else:
+            tails_c += 1
+    heads_tails = {
+        "HEADS": heads_c > 10,
+        "TAILS": tails_c > 10,
+        "EVENS": heads_c == tails_c,
+    }
 
-    def __init__(self) -> None:
-        pass
-
-    def update_results(self):
-        Keno.result = self.get_random(1, 80, 20)
-        self.recent.insert(0, {"gameNumber": self.game_number, "results": self.result})
-
-    def open_game(self):
-        Keno.game_number += 1
-
-    def create(self, r1, r2, r3):
-        nums = [item for item in range(r1, r2 + 1)]
-        return [{"label": item, "value": item} for item in range(r1, r2 + 1)]
+    # get bet items for that game instance
+    bet_items = BetItem.objects.filter(game=game)
+    # for each bet item update the win
+    for bet_item in bet_items:
+        if bet_item.market == "Heads and Tails":
+            if heads_tails[bet_item.picks]:
+                win = float(bet_item.stake) * float(bet_item.odd)
+                bet_item.win = win
+                bet_item.save()
+                continue
+        if bet_item.market == "Win":
+            picks = list(map(int, bet_item.picks.split(",")))
+            picks.sort()
+            # total gusses
+            total = len(picks)
+            # count the numbers gussed correctly
+            c = count_correct(result, picks)
+            if c == total:
+                # update win
+                bet_item.win = float(bet_item.odd) * float(bet_item.stake)
+                bet_item.save()

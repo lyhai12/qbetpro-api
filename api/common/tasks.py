@@ -1,9 +1,10 @@
+import datetime
 import time
-from datetime import datetime
 
 from celery import shared_task
-from common.utils import update_game
+from common.utils import create_keno_result, update_bets
 from django.core.mail import send_mail
+from game.models import Game, GameInstance
 
 
 @shared_task
@@ -15,11 +16,45 @@ def send_mail_async(**args):
 def manage_keno(**args):
     cdm = 2
     while True:
-        now = datetime.now()
+        now = datetime.datetime.now()
         rem = (now.minute + 1) % cdm
         sec = now.second
         if rem == 0 and sec > 55 and sec < 59:
-            update_game()
+            keno = Game.objects.get(name="keno")
+            # get last keno game of today
+            today = datetime.datetime.now(datetime.timezone.utc)
+            start_date = datetime.datetime(
+                year=today.year,
+                month=today.month,
+                day=today.day,
+                hour=0,
+                minute=0,
+                second=0,
+            )
+            last_game = GameInstance.objects.filter(
+                game=keno, created_at__gt=start_date
+            ).order_by("-created_at")[:1]
+            # check if last game exists, upadte the result
+            # if no last game exists just pass to creating
+            if not last_game:
+                # just pass to creating a new game
+                pass
+            else:
+                last_game = last_game[0]
+                rand_results = create_keno_result()
+                last_game.result = ",".join(map(str, rand_results))
+                last_game.status = "CLOSED"
+                last_game.save()
+                async_update_bets.delay(args=[last_game.id])
+            # create new keno game
+            keno.games_today += 1
+            keno.save()
+            GameInstance.objects.create(game=keno, game_number=keno.games_today)
             time.sleep((cdm * 60) - 5)
         else:
             time.sleep(1)
+
+
+@shared_task
+def async_update_bets(**args):
+    update_bets(args["args"][0])
