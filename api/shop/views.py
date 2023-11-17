@@ -1,4 +1,4 @@
-from bet.models import BetItem
+from bet.models import Bet
 from rest_framework import generics
 from users.models import User
 
@@ -22,5 +22,5 @@ class Summary(generics.ListAPIView):
 
 
 class RecallBet(generics.ListAPIView):
-    queryset = BetItem.objects.all().order_by("-id")
+    queryset = Bet.objects.all().order_by("-id")
     serializer_class = RecallBetSerializer
