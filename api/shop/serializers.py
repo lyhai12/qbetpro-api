@@ -1,4 +1,9 @@
+from datetime import datetime, time, timedelta
+
+from bet.models import BetItem
+from django.db.models import Sum
 from rest_framework import serializers
+from users.models import User
 
 from .models import Shop
 
@@ -9,3 +14,50 @@ class ShopSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shop
         fields = "__all__"
+
+
+class SummarySerializer(serializers.ModelSerializer):
+    summary = serializers.SerializerMethodField("get_summary", read_only=True)
+
+    class Meta:
+        model = User
+        fields = ["summary"]
+
+    def get_summary(self, data):
+        date_format = "%m/%d/%Y %H:%M:%S"
+        today = datetime.now().date()
+        tomorrow = today + timedelta(1)
+        start = datetime.combine(today, time())
+        end = datetime.combine(tomorrow, time())
+
+        params = self.context["request"].query_params
+        if "start" in params and "end" in "params":
+            start = datetime.strptime(start, date_format)
+            end = datetime.strptime(end, date_format)
+
+        start_balance = 0
+        bets = BetItem.objects.filter(
+            created_at__lte=end, created_at__gte=start
+        ).aggregate(Sum("stake"))["stake__sum"]
+        deposits = 0
+        cancellations = BetItem.objects.filter(
+            created_at__lte=end, created_at__gte=start, bet__status="CANCELLED"
+        ).aggregate(Sum("stake"))["stake__sum"]
+        redeemed = BetItem.objects.filter(
+            created_at__lte=end, created_at__gte=start, bet__status="REDEEMED"
+        ).aggregate(Sum("win"))["win__sum"]
+        withdraws = 0
+        end_balance = bets - cancellations - redeemed
+        res = {
+            "username": data.username,
+            "from": start.strftime(date_format),
+            "to": end.strftime(date_format),
+            "start_balance": "{:.2f}".format(start_balance),
+            "deposits": "{:.2f}".format(deposits),
+            "bets": "{:.2f}".format(bets),
+            "cancellations": "{:.2f}".format(cancellations),
+            "redeemed": "{:.2f}".format(redeemed),
+            "withdraws": "{:.2f}".format(withdraws),
+            "end_balance": "{:.2f}".format(end_balance),
+        }
+        return res
