@@ -71,6 +71,7 @@ class SummarySerializer(serializers.ModelSerializer):
 
 class RecallBetSerializer(serializers.ModelSerializer):
     username = serializers.SerializerMethodField("get_owner_name", read_only=True)
+    description = serializers.SerializerMethodField("get_desc", read_only=True)
 
     class Meta:
         model = BetItem
@@ -84,9 +85,16 @@ class RecallBetSerializer(serializers.ModelSerializer):
             "win",
             "bet",
             "username",
+            "description",
             "created_at",
         ]
         read_only_fields = ["win", "bet"]
 
     def get_owner_name(self, data):
         return data.bet.owner.username
+
+    def get_desc(self, data):
+        game = data.game
+        game_number = game.game_number
+        name = game.game.name
+        return f"Single, {name}-{game_number}"
