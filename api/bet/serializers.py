@@ -6,7 +6,8 @@ from .models import Bet, BetItem
 class BetItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = BetItem
-        fields = ["id", "market", "stake", "picks", "odd", "game"]
+        fields = ["id", "market", "stake", "picks", "odd", "game", "win", "bet"]
+        read_only_fields = ["win", "bet"]
 
 
 class BetSerializer(serializers.ModelSerializer):

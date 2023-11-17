@@ -23,6 +23,9 @@ class BetItem(models.Model):
     )
     picks = models.CharField(max_length=50, null=False, blank=False)
     odd = models.DecimalField(blank=False, null=False, decimal_places=2, max_digits=6)
+    win = models.DecimalField(
+        blank=False, null=False, decimal_places=2, max_digits=6, default=0
+    )
     game = models.ForeignKey(
         to=GameInstance, related_name="bet_items", on_delete=models.PROTECT
     )
