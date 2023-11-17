@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from users.serializers import UserSerializer
 
 from .models import Bet, BetItem
 
@@ -6,19 +7,34 @@ from .models import Bet, BetItem
 class BetItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = BetItem
-        fields = ["id", "market", "stake", "picks", "odd", "game", "win", "bet"]
+        fields = [
+            "id",
+            "market",
+            "stake",
+            "picks",
+            "odd",
+            "game",
+            "win",
+            "bet",
+            "created_at",
+        ]
         read_only_fields = ["win", "bet"]
 
 
 class BetSerializer(serializers.ModelSerializer):
     bet_items = BetItemSerializer(many=True, required=True)
+    owner = UserSerializer(
+        default=serializers.CreateOnlyDefault(serializers.CurrentUserDefault()),
+        read_only=True,
+    )
 
     class Meta:
         model = Bet
         fields = "__all__"
 
     def create(self, validated_data):
-        bet = Bet.objects.create(shop=validated_data["shop"])
+        user = self.context["request"].user
+        bet = Bet.objects.create(shop=validated_data["shop"], owner=user)
         for bet_item in validated_data["bet_items"]:
             bet_item["bet"] = bet
             BetItem.objects.create(**bet_item)

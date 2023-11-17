@@ -1,6 +1,7 @@
 from django.db import models
 from game.models import GameInstance
 from shop.models import Shop
+from users.models import User
 
 
 class Bet(models.Model):
@@ -11,6 +12,7 @@ class Bet(models.Model):
         default="PENDING",
         choices=[["CANCELLED", "CANCELLED"], ["REDEEMED", "REDEEMED"]],
     )
+    owner = models.ForeignKey(to=User, related_name="bets", on_delete=models.PROTECT)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

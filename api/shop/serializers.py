@@ -36,17 +36,23 @@ class SummarySerializer(serializers.ModelSerializer):
             end = datetime.strptime(end, date_format)
 
         start_balance = 0
-        bets = BetItem.objects.filter(
-            created_at__lte=end, created_at__gte=start
-        ).aggregate(Sum("stake"))["stake__sum"]
         deposits = 0
+        withdraws = 0
+        bets = BetItem.objects.filter(
+            bet__owner=data, created_at__lte=end, created_at__gte=start
+        ).aggregate(Sum("stake"))["stake__sum"]
         cancellations = BetItem.objects.filter(
-            created_at__lte=end, created_at__gte=start, bet__status="CANCELLED"
+            bet__owner=data,
+            created_at__lte=end,
+            created_at__gte=start,
+            bet__status="CANCELLED",
         ).aggregate(Sum("stake"))["stake__sum"]
         redeemed = BetItem.objects.filter(
-            created_at__lte=end, created_at__gte=start, bet__status="REDEEMED"
+            bet__owner=data,
+            created_at__lte=end,
+            created_at__gte=start,
+            bet__status="REDEEMED",
         ).aggregate(Sum("win"))["win__sum"]
-        withdraws = 0
         end_balance = bets - cancellations - redeemed
         res = {
             "username": data.username,
@@ -61,3 +67,26 @@ class SummarySerializer(serializers.ModelSerializer):
             "end_balance": "{:.2f}".format(end_balance),
         }
         return res
+
+
+class RecallBetSerializer(serializers.ModelSerializer):
+    username = serializers.SerializerMethodField("get_owner_name", read_only=True)
+
+    class Meta:
+        model = BetItem
+        fields = [
+            "id",
+            "market",
+            "stake",
+            "picks",
+            "odd",
+            "game",
+            "win",
+            "bet",
+            "username",
+            "created_at",
+        ]
+        read_only_fields = ["win", "bet"]
+
+    def get_owner_name(self, data):
+        return data.bet.owner.username

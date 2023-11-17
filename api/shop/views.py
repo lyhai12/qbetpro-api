@@ -1,8 +1,9 @@
+from bet.models import BetItem
 from rest_framework import generics
 from users.models import User
 
 from .models import Shop
-from .serializers import ShopSerializer, SummarySerializer
+from .serializers import RecallBetSerializer, ShopSerializer, SummarySerializer
 
 
 class ShopList(generics.ListCreateAPIView):
@@ -18,3 +19,8 @@ class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
 class Summary(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = SummarySerializer
+
+
+class RecallBet(generics.ListAPIView):
+    queryset = BetItem.objects.all().order_by("-id")
+    serializer_class = RecallBetSerializer
