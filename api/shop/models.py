@@ -25,12 +25,19 @@ class Shop(models.Model):
         # all bet items redeemed today
         from bet.models import BetItem
 
-        balance = (
+        total_stake = (
             BetItem.objects.filter(
                 created_at__lte=today_end, created_at__gte=today_start
             )
             .filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
-            .annotate(net=F("stake") - F("win"))
-            .aggregate(Sum("net"))["net__sum"]
+            .aggregate(Sum("stake"))["stake__sum"]
         )
+        redeemed = (
+            BetItem.objects.filter(
+                created_at__lte=today_end, created_at__gte=today_start
+            )
+            .filter(bet__status="REDEEMED")
+            .aggregate(Sum("win"))["win__sum"]
+        )
+        balance = total_stake - redeemed
         return balance
