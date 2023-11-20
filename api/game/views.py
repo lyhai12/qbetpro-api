@@ -1,5 +1,7 @@
 import datetime
 
+from auths.models import Modules
+from auths.permissions import IsAuthorized
 from common.utils import parse_result
 from rest_framework import generics
 from rest_framework.response import Response
@@ -11,16 +13,19 @@ from .serializers import GameInstanceSerializer, GameSerializer
 class GameList(generics.ListCreateAPIView):
     queryset = Game.objects.all().order_by("-id")
     serializer_class = GameSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
 
 class GameDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Game.objects.all().order_by("-id")
     serializer_class = GameSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
 
 class GameInstanceList(generics.ListCreateAPIView):
     queryset = GameInstance.objects.all().order_by("-id")
     serializer_class = GameInstanceSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
     def get(self, request, *args, **kwargs):
         params = request.query_params
@@ -33,6 +38,7 @@ class GameInstanceList(generics.ListCreateAPIView):
 class GameInstanceDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = GameInstance.objects.all().order_by("-id")
     serializer_class = GameInstanceSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
 
 class OpenGame(generics.RetrieveAPIView):

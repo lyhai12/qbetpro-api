@@ -18,7 +18,7 @@ class Token(AuthToken):
         return f"Token: User: {self.user.username}"
 
 
-class RoleModule(models.Model):
+class Permission(models.Model):
     role = models.ForeignKey(to=Role, on_delete=models.CASCADE, to_field="role_modules")
     module = models.CharField(
         max_length=20,
@@ -27,5 +27,9 @@ class RoleModule(models.Model):
         choices=[[item.value, item.value] for item in Modules],
     )
     is_immutable = models.BooleanField(default=False, null=False, blank=False)
+    read = models.BooleanField(default=False, null=False, blank=False)
+    create = models.BooleanField(default=False, null=False, blank=False)
+    update = models.BooleanField(default=False, null=False, blank=False)
+    delete = models.BooleanField(default=False, null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

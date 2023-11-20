@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
 
+from .models import Permission
+
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.CharField(max_length=100)
@@ -28,3 +30,10 @@ class LoginSerializer(serializers.Serializer):
 
         data["user"] = user
         return data
+
+
+class PermissionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Permission
+        fields = "__all__"
+        read_only_fields = ["is_immutable"]

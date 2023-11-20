@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
 
+from .models import Role
+
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -62,3 +64,10 @@ class PasswordSetSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ["password"]
+
+
+class RoleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Role
+        fields = "__all__"
+        read_only_fields = ["is_immutable"]

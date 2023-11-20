@@ -7,8 +7,10 @@ from shop.models import Shop
 from shop.serializers import ShopSerializer
 from users.serializers import UserSerializer
 
-from .models import Token
-from .serializers import LoginSerializer
+from .models import Permission, Token
+from .modules import Modules
+from .permissions import IsAuthorized
+from .serializers import LoginSerializer, PermissionSerializer
 
 
 class Login(generics.CreateAPIView):
@@ -43,3 +45,15 @@ class Logout(APIView):
         Token.objects.filter(user=request.user.id).delete()
         logout(request)
         return Response({"success": "Logout Successful"}, status=status.HTTP_200_OK)
+
+
+class PermissionList(generics.ListCreateAPIView):
+    queryset = Permission.objects.all().order_by("-id")
+    serializer_class = PermissionSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.PERMISSION.value)]
+
+
+class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Permission.objects.all().order_by("-id")
+    serializer_class = PermissionSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.PERMISSION.value)]

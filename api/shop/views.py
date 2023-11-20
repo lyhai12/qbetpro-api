@@ -1,5 +1,7 @@
 from datetime import datetime, time, timedelta
 
+from auths.models import Modules
+from auths.permissions import IsAuthorized
 from bet.models import Bet
 from rest_framework import generics
 from users.models import User
@@ -11,21 +13,26 @@ from .serializers import RecallBetSerializer, ShopSerializer, SummarySerializer
 class ShopList(generics.ListCreateAPIView):
     queryset = Shop.objects.all().order_by("-id")
     serializer_class = ShopSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Shop.objects.all().order_by("-id")
     serializer_class = ShopSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
 
 class Summary(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = SummarySerializer
+    # todo: filter results based on roles(shop, super_visor, cashier)
+    permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
 
 class RecallBet(generics.ListAPIView):
     queryset = Bet.objects.all().order_by("-id")
     serializer_class = RecallBetSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
     def get_queryset(self):
         # filter today bets
