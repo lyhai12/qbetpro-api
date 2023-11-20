@@ -22,6 +22,13 @@ class GameInstanceList(generics.ListCreateAPIView):
     queryset = GameInstance.objects.all().order_by("-id")
     serializer_class = GameInstanceSerializer
 
+    def get(self, request, *args, **kwargs):
+        params = request.query_params
+        game_number = params.get("gameNumber", None)
+        if game_number != None:
+            self.queryset = self.queryset.filter(game_number=int(game_number))
+        return super().get(request, *args, **kwargs)
+
 
 class GameInstanceDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = GameInstance.objects.all().order_by("-id")

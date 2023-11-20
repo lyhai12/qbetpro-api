@@ -25,24 +25,22 @@ class Shop(models.Model):
         # all bet items redeemed today
         from bet.models import BetItem
 
-        try:
-            total_stake = (
-                BetItem.objects.filter(
-                    created_at__lte=today_end, created_at__gte=today_start
-                )
-                .filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
-                .aggregate(Sum("stake"))["stake__sum"]
+        total_stake = (
+            BetItem.objects.filter(
+                created_at__lte=today_end, created_at__gte=today_start
             )
-            redeemed = (
-                BetItem.objects.filter(
-                    created_at__lte=today_end, created_at__gte=today_start
-                )
-                .filter(bet__status="REDEEMED")
-                .aggregate(Sum("win"))["win__sum"]
+            .filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
+            .aggregate(Sum("stake"))["stake__sum"]
+        )
+        total_stake = total_stake if total_stake is not None else 0
+        redeemed = (
+            BetItem.objects.filter(
+                created_at__lte=today_end, created_at__gte=today_start
             )
+            .filter(bet__status="REDEEMED")
+            .aggregate(Sum("win"))["win__sum"]
+        )
+        redeemed = redeemed if redeemed is not None else 0
 
-            balance = total_stake - redeemed
-            return balance
-        # handle exceptions when none type errors
-        except TypeError:
-            return 0
+        balance = total_stake - redeemed
+        return balance

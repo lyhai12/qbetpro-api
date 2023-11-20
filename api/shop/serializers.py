@@ -41,18 +41,22 @@ class SummarySerializer(serializers.ModelSerializer):
         bets = BetItem.objects.filter(
             bet__owner=data, created_at__lte=end, created_at__gte=start
         ).aggregate(Sum("stake"))["stake__sum"]
+        bets = bets if bets is not None else 0
         cancellations = BetItem.objects.filter(
             bet__owner=data,
             created_at__lte=end,
             created_at__gte=start,
             bet__status="CANCELLED",
         ).aggregate(Sum("stake"))["stake__sum"]
+        cancellations = cancellations if cancellations is not None else 0
         redeemed = BetItem.objects.filter(
             bet__owner=data,
             created_at__lte=end,
             created_at__gte=start,
             bet__status="REDEEMED",
         ).aggregate(Sum("win"))["win__sum"]
+        redeemed = redeemed if redeemed is not None else 0
+
         end_balance = bets - cancellations - redeemed
         res = {
             "username": data.username,

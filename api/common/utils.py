@@ -6,8 +6,6 @@ from bet.models import BetItem
 from config.settings import BASE_DIR
 from game.models import GameInstance
 
-from . import game_constants
-
 keno_odds_path = os.path.join(BASE_DIR, "common/keno_odds.json")
 with open(keno_odds_path, "r") as file:
     raw = file.read()
