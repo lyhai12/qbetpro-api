@@ -11,6 +11,19 @@ with open(keno_odds_path, "r") as file:
     raw = file.read()
     keno_odds = json.loads(raw)
 
+max_keno_odds = {}
+for key, odds in keno_odds["Win"].items():
+    max_keno_odds[key] = max([odd for _, odd in odds.items()])
+
+
+def get_market_odd(market: str, picks: str) -> float:
+    if market == "Win":
+        c = len(picks.split(","))
+        odd = max_keno_odds[str(c)]
+    elif market == "Heads and Tails":
+        odd = keno_odds["Heads and Tails"][picks]
+    return odd
+
 
 def create_keno_result() -> list:
     nums = [item for item in range(1, 81)]
@@ -67,7 +80,9 @@ def update_bets(id: int) -> None:
     for bet_item in bet_items:
         if bet_item.market == "Heads and Tails":
             if heads_tails[bet_item.picks]:
-                win = float(bet_item.stake) * float(bet_item.odd)
+                win = (
+                    float(bet_item.stake) * keno_odds["Heads and Tails"][bet_item.picks]
+                )
                 bet_item.win = win
                 bet_item.save()
                 continue
@@ -81,7 +96,7 @@ def update_bets(id: int) -> None:
             if c > 0:
                 # update win
                 try:
-                    odd = keno_odds[str(total)][str(c)]
+                    odd = keno_odds["Win"][str(total)][str(c)]
                     bet_item.win = odd * float(bet_item.stake)
                     bet_item.save()
                 except KeyError:

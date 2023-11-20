@@ -1,3 +1,5 @@
+from common.utils import get_market_odd
+from game.models import GameInstance
 from rest_framework import serializers
 from users.serializers import UserSerializer
 
@@ -18,7 +20,14 @@ class BetItemSerializer(serializers.ModelSerializer):
             "bet",
             "created_at",
         ]
-        read_only_fields = ["win", "bet"]
+        read_only_fields = ["win", "bet", "odd"]
+
+    def validate_game(self, game):
+        if game.status != "OPEN":
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Too late to place bet, events closed."]}
+            )
+        return game
 
 
 class BetSerializer(serializers.ModelSerializer):
@@ -31,12 +40,16 @@ class BetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bet
         fields = "__all__"
+        read_only_fields = ["status", "owner", "is_active", "shop", "owner"]
 
     def create(self, validated_data):
         user = self.context["request"].user
-        bet = Bet.objects.create(shop=validated_data["shop"], owner=user)
+        shop = user.shop
+        bet = Bet.objects.create(shop=shop, owner=user)
         for bet_item in validated_data["bet_items"]:
             bet_item["bet"] = bet
+            # get odd based on game
+            bet_item["odd"] = get_market_odd(bet_item["market"], bet_item["picks"])
             BetItem.objects.create(**bet_item)
         return bet
 
