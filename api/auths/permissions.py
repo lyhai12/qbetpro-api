@@ -1,6 +1,6 @@
 from rest_framework import permissions
 
-from .models import RoleModule
+from .models import Permission
 
 
 class IsOwner(permissions.BasePermission):
@@ -55,7 +55,7 @@ class IsAuthorized(permissions.BasePermission):
         # get the role, check if role and module rel exist
         # if it does return the method_perm
         role = user.role
-        rm = RoleModule.objects.filter(role=role, module=self.module).first()
+        rm = Permission.objects.filter(role=role, module=self.module).first()
         if not rm:
             return False
         return getattr(rm, method_perm[request.method])

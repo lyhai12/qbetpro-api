@@ -19,7 +19,9 @@ class Token(AuthToken):
 
 
 class Permission(models.Model):
-    role = models.ForeignKey(to=Role, on_delete=models.CASCADE, to_field="role_modules")
+    role = models.ForeignKey(
+        to=Role, related_name="role_modules", on_delete=models.CASCADE
+    )
     module = models.CharField(
         max_length=20,
         null=False,

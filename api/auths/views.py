@@ -3,7 +3,6 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from shop.models import Shop
 from shop.serializers import ShopSerializer
 from users.serializers import UserSerializer
 
@@ -57,3 +56,9 @@ class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Permission.objects.all().order_by("-id")
     serializer_class = PermissionSerializer
     permission_classes = [IsAuthorized.with_module(Modules.PERMISSION.value)]
+
+
+class ModulesList(generics.RetrieveAPIView):
+    def get(self, request, *args, **kwargs):
+        data = [item.value for item in Modules]
+        return Response(data=data, status=status.HTTP_200_OK)

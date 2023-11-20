@@ -28,4 +28,4 @@ class RoleList(generics.ListCreateAPIView):
 class RoleDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Role.objects.all().order_by("-id")
     serializer_class = RoleSerializer
-    permission_classes = [IsAuthorized.with_module(Modules.Role.value)]
+    permission_classes = [IsAuthorized.with_module(Modules.ROLE.value)]
