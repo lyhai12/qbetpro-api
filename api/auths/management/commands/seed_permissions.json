@@ -1,0 +1,77 @@
+{
+    "roles": [
+        "admin",
+        "agent",
+        "supervisor",
+        "cashier"
+    ],
+    "ultimate_roles": ["admin"],
+    "permissions": [
+        {
+            "role": "agent",
+            "module": "company",
+            "access": ["read"]
+        },
+        {
+            "role": "agent",
+            "module": "shop",
+            "access": ["read", "create", "update"]
+        },
+        {
+            "role": "agent",
+            "module": "user",
+            "access": ["read", "create", "update"]
+        },
+        {
+            "role": "supervisor",
+            "module": "bet",
+            "access": ["read", "create"]
+        },
+        {
+            "role": "supervisor",
+            "module": "company",
+            "access": ["read"]
+        },
+        {
+            "role": "supervisor",
+            "module": "shop",
+            "access": ["read"]
+        },
+        {
+            "role": "supervisor",
+            "module": "game",
+            "access": ["read"]
+        },
+        {
+            "role": "supervisor",
+            "module": "user",
+            "access": ["read"]
+        },
+        {
+            "role": "cashier",
+            "module": "bet",
+            "access": ["read", "create"]
+        },
+        {
+            "role": "cashier",
+            "module": "company",
+            "access": ["read"]
+        },
+        {
+            "role": "cashier",
+            "module": "shop",
+            "access": ["read"]
+        },
+        {
+            "role": "cashier",
+            "module": "game",
+            "access": ["read"]
+        },
+        {
+            "role": "cashier",
+            "module": "user",
+            "access": ["read"]
+        }
+    ]
+        
+}

@@ -9,6 +9,7 @@ services:
       "python manage.py collectstatic --no-input &&
       python manage.py makemigrations &&
       python manage.py migrate &&
+      python manage.py init_permissions &&
       python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
       --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
       python manage.py start_keno &&

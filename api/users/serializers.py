@@ -71,3 +71,10 @@ class RoleSerializer(serializers.ModelSerializer):
         model = Role
         fields = "__all__"
         read_only_fields = ["is_immutable"]
+
+    def update(self, instance, validated_data):
+        if instance.is_immutable:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Immutable roles can't be updated."]}
+            )
+        return super().update(instance, validated_data)
