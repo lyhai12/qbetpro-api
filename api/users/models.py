@@ -5,6 +5,7 @@ from shop.models import Shop
 
 class Role(models.Model):
     name = models.CharField(max_length=20, unique=True, null=False, blank=False)
+    is_immutable = models.BooleanField(default=False, null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

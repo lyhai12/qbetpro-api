@@ -1,6 +1,10 @@
 from django.conf import settings
 from django.db import models
 from rest_framework.authtoken.models import Token as AuthToken
+from users.models import Role
+
+from .modules import Modules
+
 
 class Token(AuthToken):
     key = models.CharField(max_length=40, db_index=True, unique=True)
@@ -12,3 +16,16 @@ class Token(AuthToken):
 
     def __str__(self):
         return f"Token: User: {self.user.username}"
+
+
+class RoleModule(models.Model):
+    role = models.ForeignKey(to=Role, on_delete=models.CASCADE, to_field="role_modules")
+    module = models.CharField(
+        max_length=20,
+        null=False,
+        blank=False,
+        choices=[[item.value, item.value] for item in Modules],
+    )
+    is_immutable = models.BooleanField(default=False, null=False, blank=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
