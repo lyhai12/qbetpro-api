@@ -25,7 +25,7 @@ class Command(BaseCommand):
             options["password"] = os.environ["DJANGO_SUPERUSER_PASSWORD"]
 
         if not User.objects.filter(username=options["username"]).exists():
-            admin, _ = Role.objects.get_or_create(name="admin")
+            admin = Role.objects.get(name="admin")
             User.objects.create_superuser(
                 username=options["username"],
                 email=options["email"],
