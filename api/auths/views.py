@@ -22,11 +22,25 @@ class Login(generics.CreateAPIView):
             user = serializer.validated_data["user"]
             user = serializer.validated_data["user"]
             token, created = Token.objects.get_or_create(user=user)
+            permissions = []
+            perms = Permission.objects.filter(role=user.role)
+            for p in perms:
+                access = []
+                if p.read:
+                    access.append("read")
+                if p.create:
+                    access.append("create")
+                if p.update:
+                    access.append("update")
+                if p.delete:
+                    access.append("delete")
+                permissions.append({"module_type": p.module, "permissions": access})
             return Response(
                 {
                     "token": token.key,
                     "user": UserSerializer(user).data,
                     "shop": ShopSerializer(user.shop).data,
+                    "permissions": permissions,
                 },
                 status=status.HTTP_201_CREATED,
             )
