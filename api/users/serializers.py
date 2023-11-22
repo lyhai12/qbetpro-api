@@ -14,8 +14,18 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = "__all__"
-        read_only_fields = ["is_active"]
+        fields = [
+            "first_name",
+            "last_name",
+            "username",
+            "email",
+            "password",
+            "role",
+            "shop",
+            "is_active",
+            "created_at",
+        ]
+        read_only_fields = ["is_active", "created_at"]
 
     def validate_email(self, value):
         lower_email = value.lower()
