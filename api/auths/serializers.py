@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
+from users.models import Role
 
 from .models import Permission
 
@@ -33,6 +34,8 @@ class LoginSerializer(serializers.Serializer):
 
 
 class PermissionSerializer(serializers.ModelSerializer):
+    role = serializers.SlugRelatedField(queryset=Role.objects.all(), slug_field="name")
+
     class Meta:
         model = Permission
         fields = "__all__"

@@ -10,6 +10,7 @@ from .models import Role
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    role = serializers.SlugRelatedField(queryset=Role.objects.all(), slug_field="name")
 
     class Meta:
         model = get_user_model()
