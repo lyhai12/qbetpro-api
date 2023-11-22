@@ -72,7 +72,7 @@ class OpenGame(generics.RetrieveAPIView):
 
         data = {
             "game": {
-                "gameNumber": keno.games_today,
+                "gameNumber": open.game_number,
             },
             "openGame": {
                 "id": open.id,
