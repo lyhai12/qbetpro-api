@@ -45,8 +45,8 @@ class Login(generics.CreateAPIView):
                 status=status.HTTP_201_CREATED,
             )
         return Response(
-            {"error": "Invalid Credentials"},
-            status=status.HTTP_401_UNAUTHORIZED,  # noqa
+            {"non_field_errors": ["invalid credentials"]},
+            status=status.HTTP_401_UNAUTHORIZED,
         )
 
 
@@ -70,6 +70,15 @@ class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Permission.objects.all().order_by("-id")
     serializer_class = PermissionSerializer
     permission_classes = [IsAuthorized.with_module(Modules.PERMISSION.value)]
+
+    def delete(self, request, *args, **kwargs):
+        permission = Permission.objects.get(pk=kwargs.get("pk"))
+        if permission.is_immutable:
+            return Response(
+                {"non_field_errors": ["System permissions can't be deleted."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return super().delete(request, *args, **kwargs)
 
 
 class ModulesList(generics.RetrieveAPIView):

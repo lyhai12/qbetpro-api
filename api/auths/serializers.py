@@ -46,6 +46,6 @@ class PermissionSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         if instance.is_immutable:
             raise serializers.ValidationError(
-                {"non_field_errors": ["Immutable permissions can't be updated."]}
+                {"non_field_errors": ["System permissions can't be updated."]}
             )
         return super().update(instance, validated_data)
