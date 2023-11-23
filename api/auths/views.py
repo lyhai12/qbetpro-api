@@ -1,4 +1,5 @@
 from django.contrib.auth import logout
+from django.db import connection
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -79,6 +80,11 @@ class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return super().delete(request, *args, **kwargs)
+
+    def perform_destroy(self, instance):
+        # because delete method is overriden by delete property
+        with connection.cursor() as cursor:
+            cursor.execute(f"DELETE FROM auths_permission WHERE id={instance.id}")
 
 
 class ModulesList(generics.RetrieveAPIView):
