@@ -9,7 +9,7 @@
     "permissions": [
         {
             "role": "agent",
-            "module": "company",
+            "module": "tenant",
             "access": ["read"]
         },
         {
@@ -29,7 +29,7 @@
         },
         {
             "role": "supervisor",
-            "module": "company",
+            "module": "tenant",
             "access": ["read"]
         },
         {
@@ -54,7 +54,7 @@
         },
         {
             "role": "cashier",
-            "module": "company",
+            "module": "tenant",
             "access": ["read"]
         },
         {

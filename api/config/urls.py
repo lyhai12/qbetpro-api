@@ -39,7 +39,7 @@ urlpatterns = [
     path(f"{API_PATH}/auth/", include("auths.urls"), name="auth"),
     path(f"{API_PATH}/users/", include("users.urls"), name="users"),
     path(f"{API_PATH}/games/", include("game.urls"), name="games"),
-    path(f"{API_PATH}/company/", include("company.urls"), name="company"),
+    path(f"{API_PATH}/tenant/", include("tenant.urls"), name="tenant"),
     path(f"{API_PATH}/shops/", include("shop.urls"), name="shops"),
     path(f"{API_PATH}/bets/", include("bet.urls"), name="bets"),
 ]

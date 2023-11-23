@@ -4,13 +4,27 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 from shop.serializers import ShopSerializer
 from users.serializers import UserSerializer
 
 from .models import Permission, Token
 from .modules import Modules
 from .permissions import IsAuthorized
-from .serializers import LoginSerializer, PermissionSerializer
+from .serializers import (
+    AuthTokenObtainPairSerializer,
+    LoginSerializer,
+    PermissionSerializer,
+)
+
+
+def get_tokens_for_user(user):
+    refresh = AuthTokenObtainPairSerializer.get_token(user)
+
+    return {
+        "refresh": str(refresh),
+        "access": str(refresh.access_token),
+    }
 
 
 class Login(generics.CreateAPIView):
@@ -22,7 +36,7 @@ class Login(generics.CreateAPIView):
         if serializer.is_valid(raise_exception=True):
             user = serializer.validated_data["user"]
             user = serializer.validated_data["user"]
-            token, created = Token.objects.get_or_create(user=user)
+            tokens = get_tokens_for_user(user)
             permissions = []
             perms = Permission.objects.filter(role=user.role)
             for p in perms:
@@ -38,7 +52,7 @@ class Login(generics.CreateAPIView):
                 permissions.append({"module_type": p.module, "permissions": access})
             return Response(
                 {
-                    "token": token.key,
+                    "tokens": tokens,
                     "user": UserSerializer(user).data,
                     "shop": ShopSerializer(user.shop).data,
                     "permissions": permissions,

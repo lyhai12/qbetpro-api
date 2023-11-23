@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -41,12 +42,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework_simplejwt",
     "corsheaders",
     "drf_yasg",
     "common",
     "users",
     "auths",
-    "company",
+    "tenant",
     "shop",
     "game",
     "bet",
@@ -120,9 +122,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # user
 AUTH_USER_MODEL = "users.User"
-REST_AUTH_TOKEN_MODEL = "auths.models.Token"
-REST_AUTH_TOKEN_CREATOR = "auths.utils.create_custom_tokenn"
-TOKEN_EXPIRE_HOURS = 72
 
 # Rest configs
 REST_FRAMEWORK = {
@@ -130,9 +129,14 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "common.pagination.CustomPagination",
     "PAGE_SIZE": 10,
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "auths.authentication.CustomTokenAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
+}
+
+# Simple-jwt
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
 
 # Docs using swagger

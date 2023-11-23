@@ -12,7 +12,6 @@ services:
       python manage.py init_permissions &&
       python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
       --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
-      python manage.py start_keno &&
       python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./api:/usr/src/app
