@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.management import call_command
 from django.db import models
 from django_tenants.models import DomainMixin, TenantMixin
@@ -7,7 +8,6 @@ from users.models import Role, User
 
 
 class Tenant(TenantMixin):
-    auto_create_schema = True
     name = models.CharField(max_length=25, blank=False, null=False, unique=True)
     admin_username = models.CharField(max_length=25, blank=False, null=False)
     admin_email = models.EmailField(max_length=50, blank=False, null=False)
@@ -16,6 +16,9 @@ class Tenant(TenantMixin):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    auto_create_schema = True
+    auto_drop_schema = True
+
 
 class Domain(DomainMixin):
     pass
@@ -23,15 +26,18 @@ class Domain(DomainMixin):
 
 # initialize tenant data after creation
 def init_tenant(sender, tenant, **kwargs):
-    call_command("tenant_command", "init_permissions", schema_name=tenant.schema_name)
-    with tenant_context(tenant):
-        role = Role.objects.get(name="admin")
-        User.objects.create_user(
-            username=tenant.admin_username,
-            email=tenant.admin_email,
-            password=tenant.admin_password,
-            role=role,
+    if tenant.schema_name != "public":
+        call_command(
+            "tenant_command", "init_permissions", schema_name=tenant.schema_name
         )
+        with tenant_context(tenant):
+            role = Role.objects.get(name="admin")
+            User.objects.create_user(
+                username=tenant.admin_username,
+                email=tenant.admin_email,
+                password=tenant.admin_password,
+                role=role,
+            )
 
 
 post_schema_sync.connect(init_tenant, sender=TenantMixin)

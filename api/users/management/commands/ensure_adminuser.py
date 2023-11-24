@@ -20,9 +20,9 @@ class Command(BaseCommand):
         User = get_user_model()
 
         if options["no_input"]:
-            options["username"] = os.environ["DJANGO_SUPERUSER_USERNAME"]
-            options["email"] = os.environ["DJANGO_SUPERUSER_EMAIL"]
-            options["password"] = os.environ["DJANGO_SUPERUSER_PASSWORD"]
+            options["username"] = os.environ.get("SUPERUSER_USERNAME")
+            options["email"] = os.environ.get("SUPERUSER_EMAIL")
+            options["password"] = os.environ.get("SUPERUSER_PASSWORD")
 
         if not User.objects.filter(username=options["username"]).exists():
             admin = Role.objects.get(name="admin")

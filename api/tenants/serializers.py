@@ -12,14 +12,14 @@ class TenantSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ["created_at", "updated_at", "admin_email", "schema_name"]
 
-    def validate_password(self, value):
+    def validate_admin_password(self, value):
         if len(value) < 6:
             raise serializers.ValidationError(
                 {"password": ["Password must be atleast 6 characters."]},
             )
         return value
 
-    def validate_username(self, value):
+    def validate_admin_username(self, value):
         if not re.match("^[A-Za-z]*$", value):
             raise serializers.ValidationError(
                 {"username": ["Username must be all letters."]},
@@ -37,8 +37,9 @@ class TenantSerializer(serializers.ModelSerializer):
         tenant = Tenant.objects.create(
             **validated_data, admin_email=email, schema_name=schema_name
         )
-        host = settings.HOSTNAME
         Domain.objects.create(
-            tenant=tenant, domain=f"{tenant.schema_name}.{host}", is_primary=True
+            tenant=tenant,
+            domain=f"{tenant.schema_name}.{settings.HOSTNAME}",
+            is_primary=True,
         )
         return tenant
