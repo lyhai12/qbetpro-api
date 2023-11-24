@@ -154,3 +154,600 @@ Forbidden: /api/v1/users/1/
 "GET /api/v1/users/roles/?page=1&page_size=10 HTTP/1.1" 200 599
 "GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 73
 "GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 248
+Watching for file changes with StatReloader
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1900
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1900
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 44
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1360
+Watching for file changes with StatReloader
+"GET / HTTP/1.1" 302 0
+"GET /api/v1 HTTP/1.1" 200 2156
+"GET /static/drf-yasg/style.css HTTP/1.1" 200 1047
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui.css HTTP/1.1" 200 143858
+"GET /static/drf-yasg/insQ.min.js HTTP/1.1" 200 2093
+"GET /static/drf-yasg/swagger-ui-init.js HTTP/1.1" 200 14964
+"GET /static/drf-yasg/immutable.min.js HTTP/1.1" 200 56904
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui-standalone-preset.js HTTP/1.1" 200 324275
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui-bundle.js HTTP/1.1" 200 1086481
+"GET /api/v1?format=openapi HTTP/1.1" 200 31683
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1370
+"GET /api/v1/users/ HTTP/1.1" 200 436
+/usr/src/app/users/views.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/users/views.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/config/settings.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+"GET /api/v1 HTTP/1.1" 200 2156
+"GET /static/drf-yasg/insQ.min.js HTTP/1.1" 200 2093
+"GET /api/v1?format=openapi HTTP/1.1" 200 32027
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1370
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 36, in create
+    email = f"{validated_data['username']}@{settings.HOSTNAME}.com"
+KeyError: 'username'
+"POST /api/v1/tenants/ HTTP/1.1" 500 17906
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 49, in create
+    call_command(
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/__init__.py", line 180, in call_command
+    raise TypeError(
+TypeError: Unknown option(s) for tenant_command command: email, password, username. Valid options are: command_name, force_color, help, no_color, pythonpath, schema, schema_name, settings, skip_checks, stderr, stdout, traceback, verbosity, version.
+"POST /api/v1/tenants/ HTTP/1.1" 500 18446
+Bad Request: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 400 50
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 49, in create
+    call_command(
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/__init__.py", line 180, in call_command
+    raise TypeError(
+TypeError: Unknown option(s) for tenant_command command: email, password, username. Valid options are: command_name, force_color, help, no_color, pythonpath, schema, schema_name, settings, skip_checks, stderr, stdout, traceback, verbosity, version.
+"POST /api/v1/tenants/ HTTP/1.1" 500 18449
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 49, in create
+    call_command(
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/__init__.py", line 180, in call_command
+    raise TypeError(
+TypeError: Unknown option(s) for ensure_adminuser command: schema_name. Valid options are: email, force_color, help, no_color, no_input, password, pythonpath, settings, skip_checks, stderr, stdout, traceback, username, verbosity, version.
+"POST /api/v1/tenants/ HTTP/1.1" 500 18420
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+Unauthorized: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 401 183
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1370
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 51, in create
+    with tenant_context(tenant.schema_name):
+  File "/usr/local/lib/python3.10/site-packages/django_tenants/utils.py", line 144, in __enter__
+    self.connection.set_tenant(self.tenant)
+  File "/usr/local/lib/python3.10/site-packages/django_tenants/postgresql_backend/base.py", line 90, in set_tenant
+    self.schema_name = tenant.schema_name
+AttributeError: 'str' object has no attribute 'schema_name'
+"POST /api/v1/tenants/ HTTP/1.1" 500 18255
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 62, in create
+    call_command("tenant_command", "tenant_admin", schema_name=tenant.schema_name)
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/__init__.py", line 194, in call_command
+    return command.execute(*args, **defaults)
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/base.py", line 458, in execute
+    output = self.handle(*args, **options)
+  File "/usr/local/lib/python3.10/site-packages/django_tenants/management/commands/tenant_command.py", line 59, in handle
+    call_command(command_name[0], *command_name[1:])
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/__init__.py", line 118, in call_command
+    command = load_command_class(app_name, command_name)
+  File "/usr/local/lib/python3.10/site-packages/django/core/management/__init__.py", line 48, in load_command_class
+    module = import_module("%s.management.commands.%s" % (app_name, name))
+  File "/usr/local/lib/python3.10/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1050, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/usr/src/app/users/management/commands/tenant_admin.py", line 2, in <module>
+    from django.contrib.sites.models import Site
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/sites/models.py", line 79, in <module>
+    class Site(models.Model):
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 134, in __new__
+    raise RuntimeError(
+RuntimeError: Model class django.contrib.sites.models.Site doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+"POST /api/v1/tenants/ HTTP/1.1" 500 20160
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/serializers.py changed, reloading.
+Watching for file changes with StatReloader
+Unauthorized: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 401 183
+Unauthorized: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 401 183
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1370
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 37, in create
+    tenant = Tenant.objects.create(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/query.py", line 658, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/usr/local/lib/python3.10/site-packages/django_tenants/models.py", line 107, in save
+    super().save(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 814, in save
+    self.save_base(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 892, in save_base
+    post_save.send(
+  File "/usr/local/lib/python3.10/site-packages/django/dispatch/dispatcher.py", line 176, in send
+    return [
+  File "/usr/local/lib/python3.10/site-packages/django/dispatch/dispatcher.py", line 177, in <listcomp>
+    (receiver, receiver(signal=self, sender=sender, **named))
+  File "/usr/src/app/tenants/models.py", line 33, in init_tenant
+    User.objects.create_user(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/manager.py", line 196, in __get__
+    raise AttributeError(
+AttributeError: Manager isn't available; 'auth.User' has been swapped for 'users.User'
+"POST /api/v1/tenants/ HTTP/1.1" 500 19169
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+Bad Request: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 400 50
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.NotNullViolation: null value in column "role_id" of relation "users_user" violates not-null constraint
+DETAIL:  Failing row contains (3, pbkdf2_sha256$600000$B7wZNNwJsMuYEIgtvQt13w$4pmf3tS9blur8BrMi/ca..., null, f, admin, , , admin@polo.com, f, t, 2023-11-24 17:37:03.576074+00, , 2023-11-24 17:37:04.100328+00, 2023-11-24 17:37:04.100341+00, null, null).
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 37, in create
+    tenant = Tenant.objects.create(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/query.py", line 658, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/usr/local/lib/python3.10/site-packages/django_tenants/models.py", line 107, in save
+    super().save(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 814, in save
+    self.save_base(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 892, in save_base
+    post_save.send(
+  File "/usr/local/lib/python3.10/site-packages/django/dispatch/dispatcher.py", line 176, in send
+    return [
+  File "/usr/local/lib/python3.10/site-packages/django/dispatch/dispatcher.py", line 177, in <listcomp>
+    (receiver, receiver(signal=self, sender=sender, **named))
+  File "/usr/src/app/tenants/models.py", line 33, in init_tenant
+    get_user_model().objects.create_user(
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/auth/models.py", line 161, in create_user
+    return self._create_user(username, email, password, **extra_fields)
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/auth/models.py", line 155, in _create_user
+    user.save(using=self._db)
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/auth/base_user.py", line 76, in save
+    super().save(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 814, in save
+    self.save_base(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 877, in save_base
+    updated = self._save_table(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 1020, in _save_table
+    results = self._do_insert(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 1061, in _do_insert
+    return manager._insert(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/query.py", line 1805, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1820, in execute_sql
+    cursor.execute(sql, params)
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 102, in execute
+    return super().execute(sql, params)
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+  File "/usr/local/lib/python3.10/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.IntegrityError: null value in column "role_id" of relation "users_user" violates not-null constraint
+DETAIL:  Failing row contains (3, pbkdf2_sha256$600000$B7wZNNwJsMuYEIgtvQt13w$4pmf3tS9blur8BrMi/ca..., null, f, admin, , , admin@polo.com, f, t, 2023-11-24 17:37:03.576074+00, , 2023-11-24 17:37:04.100328+00, 2023-11-24 17:37:04.100341+00, null, null).
+
+"POST /api/v1/tenants/ HTTP/1.1" 500 22449
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+"POST /api/v1/tenants/ HTTP/1.1" 201 226
+"POST /api/v1/tenants/ HTTP/1.1" 201 230
+Bad Request: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 400 50
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1896
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1896
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1900
+Watching for file changes with StatReloader
+Internal Server Error: /api/v1/tenants/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "users_user_username_key"
+DETAIL:  Key (username)=(joe) already exists.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.10/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/generics.py", line 242, in post
+    return self.create(request, *args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 19, in create
+    self.perform_create(serializer)
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/mixins.py", line 24, in perform_create
+    serializer.save()
+  File "/usr/local/lib/python3.10/site-packages/rest_framework/serializers.py", line 212, in save
+    self.instance = self.create(validated_data)
+  File "/usr/src/app/tenants/serializers.py", line 37, in create
+    tenant = Tenant.objects.create(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/query.py", line 658, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/usr/local/lib/python3.10/site-packages/django_tenants/models.py", line 107, in save
+    super().save(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 814, in save
+    self.save_base(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 892, in save_base
+    post_save.send(
+  File "/usr/local/lib/python3.10/site-packages/django/dispatch/dispatcher.py", line 176, in send
+    return [
+  File "/usr/local/lib/python3.10/site-packages/django/dispatch/dispatcher.py", line 177, in <listcomp>
+    (receiver, receiver(signal=self, sender=sender, **named))
+  File "/usr/src/app/tenants/models.py", line 34, in init_tenant
+    User.objects.create_user(
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/auth/models.py", line 161, in create_user
+    return self._create_user(username, email, password, **extra_fields)
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/auth/models.py", line 155, in _create_user
+    user.save(using=self._db)
+  File "/usr/local/lib/python3.10/site-packages/django/contrib/auth/base_user.py", line 76, in save
+    super().save(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 814, in save
+    self.save_base(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 877, in save_base
+    updated = self._save_table(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 1020, in _save_table
+    results = self._do_insert(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/base.py", line 1061, in _do_insert
+    return manager._insert(
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/query.py", line 1805, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+  File "/usr/local/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1820, in execute_sql
+    cursor.execute(sql, params)
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 102, in execute
+    return super().execute(sql, params)
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+  File "/usr/local/lib/python3.10/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/usr/local/lib/python3.10/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.IntegrityError: duplicate key value violates unique constraint "users_user_username_key"
+DETAIL:  Key (username)=(joe) already exists.
+
+"POST /api/v1/tenants/ HTTP/1.1" 500 21772
+Bad Request: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 400 50
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+Unauthorized: /api/v1/tenants/
+"POST /api/v1/tenants/ HTTP/1.1" 401 183
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1370
+"POST /api/v1/tenants/ HTTP/1.1" 201 230
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+"POST /api/v1/tenants/ HTTP/1.1" 201 230
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+"POST /api/v1/tenants/ HTTP/1.1" 201 230
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+"POST /api/v1/tenants/ HTTP/1.1" 201 230
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+"POST /api/v1/tenants/ HTTP/1.1" 201 230
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 44
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1352
+"OPTIONS /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 73
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader
+/usr/src/app/tenants/models.py changed, reloading.
+Watching for file changes with StatReloader

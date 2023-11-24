@@ -1,9 +1,44 @@
+import re
+
+from django.conf import settings
 from rest_framework import serializers
 
-from .models import Tenant
+from .models import Domain, Tenant
 
 
 class TenantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tenant
         fields = "__all__"
+        read_only_fields = ["created_at", "updated_at", "admin_email", "schema_name"]
+
+    def validate_password(self, value):
+        if len(value) < 6:
+            raise serializers.ValidationError(
+                {"password": ["Password must be atleast 6 characters."]},
+            )
+        return value
+
+    def validate_username(self, value):
+        if not re.match("^[A-Za-z]*$", value):
+            raise serializers.ValidationError(
+                {"username": ["Username must be all letters."]},
+            )
+        if len(value) < 1:
+            raise serializers.ValidationError(
+                {"Username": ["username is required."]},
+            )
+        return value
+
+    def create(self, validated_data):
+        # create tenant and domain from tenant name.
+        schema_name = validated_data["name"]
+        email = f"{validated_data['admin_username']}@{schema_name}.com"
+        tenant = Tenant.objects.create(
+            **validated_data, admin_email=email, schema_name=schema_name
+        )
+        host = settings.HOSTNAME
+        Domain.objects.create(
+            tenant=tenant, domain=f"{tenant.schema_name}.{host}", is_primary=True
+        )
+        return tenant
