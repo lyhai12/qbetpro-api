@@ -1,5 +1,4 @@
-from common.utils import get_market_odd
-from game.models import GameInstance
+from game.utils import get_market_odd
 from rest_framework import serializers
 from users.serializers import UserSerializer
 

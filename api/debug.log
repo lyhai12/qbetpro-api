@@ -1,0 +1,156 @@
+Watching for file changes with StatReloader
+Not Found: /
+"GET / HTTP/1.1" 404 1860
+Not Found: /favicon.ico
+"GET /favicon.ico HTTP/1.1" 404 1780
+"GET / HTTP/1.1" 302 0
+"GET /api/v1 HTTP/1.1" 200 2156
+"GET /static/drf-yasg/style.css HTTP/1.1" 200 1047
+"GET /static/drf-yasg/swagger-ui-init.js HTTP/1.1" 200 14964
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui.css HTTP/1.1" 200 143858
+"GET /static/drf-yasg/insQ.min.js HTTP/1.1" 200 2093
+"GET /static/drf-yasg/immutable.min.js HTTP/1.1" 200 56904
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui-standalone-preset.js HTTP/1.1" 200 324275
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui-bundle.js HTTP/1.1" 200 1086481
+"GET /static/drf-yasg/swagger-ui-dist/favicon-32x32.png HTTP/1.1" 200 628
+"GET /api/v1?format=openapi HTTP/1.1" 200 31690
+Not Found: /
+"GET / HTTP/1.1" 404 1872
+Not Found: /favicon.ico
+"GET /favicon.ico HTTP/1.1" 404 1792
+"GET / HTTP/1.1" 302 0
+"GET /api/v1 HTTP/1.1" 200 2156
+"GET /api/v1?format=openapi HTTP/1.1" 200 31690
+Not Found: /api/v1
+"GET /api/v1 HTTP/1.1" 404 1871
+"GET /api/v1 HTTP/1.1" 200 2156
+"GET /static/drf-yasg/style.css HTTP/1.1" 200 1047
+"GET /static/drf-yasg/swagger-ui-init.js HTTP/1.1" 200 14964
+"GET /static/drf-yasg/swagger-ui-dist/favicon-32x32.png HTTP/1.1" 200 628
+"GET /api/v1?format=openapi HTTP/1.1" 200 31683
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 58
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 44
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1370
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 176
+"GET /api/v1/users/ HTTP/1.1" 200 258
+"GET /api/v1 HTTP/1.1" 200 2156
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui-bundle.js HTTP/1.1" 304 0
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui-standalone-preset.js HTTP/1.1" 304 0
+"GET /static/drf-yasg/insQ.min.js HTTP/1.1" 304 0
+"GET /static/drf-yasg/immutable.min.js HTTP/1.1" 304 0
+"GET /static/drf-yasg/swagger-ui-init.js HTTP/1.1" 304 0
+"GET /static/drf-yasg/style.css HTTP/1.1" 200 1047
+"GET /static/drf-yasg/swagger-ui-dist/swagger-ui.css HTTP/1.1" 200 143858
+"GET /static/drf-yasg/swagger-ui-dist/favicon-32x32.png HTTP/1.1" 200 628
+"GET /api/v1?format=openapi HTTP/1.1" 200 31690
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/users/
+"GET /api/v1/users/ HTTP/1.1" 401 51
+Unauthorized: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 401 51
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1362
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1900
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1914
+Not Found: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 404 1900
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 44
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1362
+"OPTIONS /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 73
+"OPTIONS /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 250
+"OPTIONS /api/v1/users/roles/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/users/roles/?page=1&page_size=10 HTTP/1.1" 200 599
+"OPTIONS /api/v1/shops/ HTTP/1.1" 200 0
+"POST /api/v1/shops/ HTTP/1.1" 201 186
+"GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 259
+"OPTIONS /api/v1/users/ HTTP/1.1" 200 0
+"POST /api/v1/users/ HTTP/1.1" 201 167
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 418
+"OPTIONS /api/v1/users/3/ HTTP/1.1" 200 0
+"PATCH /api/v1/users/3/ HTTP/1.1" 200 170
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 421
+"PATCH /api/v1/users/3/ HTTP/1.1" 200 167
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 418
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1055
+"OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+Bad Request: /api/v1/auth/login/
+"POST /api/v1/auth/login/ HTTP/1.1" 400 43
+"POST /api/v1/auth/login/ HTTP/1.1" 201 1360
+"OPTIONS /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 73
+"OPTIONS /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 248
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 248
+"OPTIONS /api/v1/users/roles/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/users/roles/?page=1&page_size=10 HTTP/1.1" 200 599
+"OPTIONS /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 0
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2148
+"OPTIONS /api/v1/auth/modules/ HTTP/1.1" 200 0
+"GET /api/v1/auth/modules/ HTTP/1.1" 200 69
+"OPTIONS /api/v1/auth/permissions/21/ HTTP/1.1" 200 0
+Bad Request: /api/v1/auth/permissions/21/
+"PATCH /api/v1/auth/permissions/21/ HTTP/1.1" 400 61
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2148
+"OPTIONS /api/v1/auth/permissions/ HTTP/1.1" 200 0
+"POST /api/v1/auth/permissions/ HTTP/1.1" 201 210
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2152
+"POST /api/v1/auth/permissions/ HTTP/1.1" 201 211
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2153
+"OPTIONS /api/v1/auth/permissions/22/ HTTP/1.1" 200 0
+"DELETE /api/v1/auth/permissions/22/ HTTP/1.1" 204 0
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2153
+"OPTIONS /api/v1/auth/permissions/23/ HTTP/1.1" 200 0
+"DELETE /api/v1/auth/permissions/23/ HTTP/1.1" 204 0
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2148
+"POST /api/v1/auth/permissions/ HTTP/1.1" 201 213
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2155
+"OPTIONS /api/v1/auth/permissions/24/ HTTP/1.1" 200 0
+"PATCH /api/v1/auth/permissions/24/ HTTP/1.1" 200 208
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2150
+"DELETE /api/v1/auth/permissions/24/ HTTP/1.1" 204 0
+"GET /api/v1/auth/permissions/?page=1&page_size=10 HTTP/1.1" 200 2148
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 248
+"GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 73
+"OPTIONS /api/v1/users/1/ HTTP/1.1" 200 0
+"PATCH /api/v1/users/1/ HTTP/1.1" 200 180
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 253
+Forbidden: /api/v1/users/1/
+"PATCH /api/v1/users/1/ HTTP/1.1" 403 75
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 253
+Forbidden: /api/v1/users/1/
+"PATCH /api/v1/users/1/ HTTP/1.1" 403 75
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 253
+"GET /api/v1/users/roles/?page=1&page_size=10 HTTP/1.1" 200 599
+"GET /api/v1/shops/?page=1&page_size=10 HTTP/1.1" 200 73
+"GET /api/v1/users/?page=1&page_size=10 HTTP/1.1" 200 248

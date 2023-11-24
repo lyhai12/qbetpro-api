@@ -2,7 +2,7 @@ import datetime
 
 from auths.models import Modules
 from auths.permissions import IsAuthorized
-from common.utils import parse_result
+from game.utils import parse_result
 from rest_framework import generics
 from rest_framework.response import Response
 

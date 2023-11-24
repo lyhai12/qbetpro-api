@@ -70,6 +70,8 @@ services:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data/
+    ports:
+      - "5400:5432"
     networks:
       - qbet-network
 

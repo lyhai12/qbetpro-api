@@ -2,7 +2,6 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from tenant.models import Tenant
 from users.models import Role
 
 from .models import Permission
@@ -12,11 +11,6 @@ class AuthTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
-
-        # tenant name atatched with token
-        tenant = Tenant.objects.filter().first()
-        token["tenant"] = tenant.name
-
         return token
 
 

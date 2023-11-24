@@ -1,5 +1,5 @@
-from common import tasks
 from django.core.management.base import BaseCommand
+from game import tasks
 
 
 class Command(BaseCommand):
