@@ -1,9 +1,9 @@
-from django.conf import settings
 from django.core.management import call_command
 from django.db import models
 from django_tenants.models import DomainMixin, TenantMixin
 from django_tenants.signals import post_schema_sync
 from django_tenants.utils import tenant_context
+from rest_framework import serializers
 from users.models import Role, User
 
 
@@ -18,6 +18,13 @@ class Tenant(TenantMixin):
 
     auto_create_schema = True
     auto_drop_schema = True
+
+    def delete(self, force_drop=False, *args, **kwargs):
+        if self.schema_name == "public":
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Public schema can not be deleted."]},
+            )
+        return super().delete(force_drop, *args, **kwargs)
 
 
 class Domain(DomainMixin):
