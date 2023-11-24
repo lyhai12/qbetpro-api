@@ -43,3 +43,10 @@ class TenantSerializer(serializers.ModelSerializer):
             is_primary=True,
         )
         return tenant
+
+    def update(self, instance, validated_data):
+        # check if the user updated is_active and update that field only
+        if "is_active" in validated_data:
+            instance.is_active = validated_data["is_active"]
+            instance.save()
+        return instance
