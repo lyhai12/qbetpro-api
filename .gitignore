@@ -63,3 +63,6 @@ data/raw_files/*
 data/embedings/*
 media/
 static/
+
+# logs
+*.log
