@@ -4,12 +4,11 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
 from shop.serializers import ShopSerializer
 from users.serializers import UserSerializer
 
 from .models import Permission, Token
-from .modules import Modules
+from .modules import AdminModules, Modules
 from .permissions import IsAuthorized
 from .serializers import (
     AuthTokenObtainPairSerializer,
@@ -103,5 +102,8 @@ class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):
 
 class ModulesList(generics.RetrieveAPIView):
     def get(self, request, *args, **kwargs):
-        data = [item.value for item in Modules]
+        modules = Modules
+        if request.tenant.schema_name == "public":
+            modules = AdminModules
+        data = [item.value for item in modules]
         return Response(data=data, status=status.HTTP_200_OK)

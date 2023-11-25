@@ -1,0 +1,8 @@
+{
+    "roles": [
+        "admin"
+    ],
+    "ultimate_roles": ["admin"],
+    "permissions": []
+        
+}
