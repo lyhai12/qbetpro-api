@@ -45,6 +45,11 @@ class TenantSerializer(serializers.ModelSerializer):
         return tenant
 
     def update(self, instance, validated_data):
+        # throw error if public schema is being edited
+        if instance.schema_name == "public":
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Public schema can not be updated."]},
+            )
         # check if the user updated is_active and update that field only
         if "is_active" in validated_data:
             instance.is_active = validated_data["is_active"]
