@@ -5,15 +5,18 @@ from users.models import User
 
 
 class Bet(models.Model):
-    shop = models.ForeignKey(to=Shop, related_name="bets", on_delete=models.PROTECT)
+    shop = models.ForeignKey(
+        to=Shop, related_name="bets", on_delete=models.PROTECT, null=False, blank=False
+    )
     status = models.CharField(
         blank=False,
         null=False,
         default="PENDING",
         choices=[["CANCELLED", "CANCELLED"], ["REDEEMED", "REDEEMED"]],
     )
-    owner = models.ForeignKey(to=User, related_name="bets", on_delete=models.PROTECT)
-    is_active = models.BooleanField(default=True)
+    owner = models.ForeignKey(
+        to=User, related_name="bets", on_delete=models.PROTECT, null=False, blank=False
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

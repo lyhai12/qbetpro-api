@@ -1,5 +1,5 @@
 from django.core.management import call_command
-from django.db import models
+from django.db import connection, models
 from django_tenants.models import DomainMixin, TenantMixin
 from django_tenants.signals import post_schema_sync
 from django_tenants.utils import tenant_context
@@ -39,6 +39,7 @@ def init_tenant(sender, tenant, **kwargs):
         )
         call_command("tenant_command", "init_games", schema_name=tenant.schema_name)
         with tenant_context(tenant):
+            # todo: create super_admin role
             role = Role.objects.get(name="admin")
             User.objects.create_user(
                 username=tenant.admin_username,
@@ -46,6 +47,9 @@ def init_tenant(sender, tenant, **kwargs):
                 password=tenant.admin_password,
                 role=role,
             )
+            # init bet id to: 6810220
+            with connection.cursor() as cursor:
+                cursor.execute("ALTER SEQUENCE bet_bet RESTART WITH 6810220")
 
 
 post_schema_sync.connect(init_tenant, sender=TenantMixin)
