@@ -26,7 +26,6 @@ class Permission(models.Model):
         max_length=20,
         null=False,
         blank=False,
-        choices=[[item.value, item.value] for item in Modules],
     )
     is_immutable = models.BooleanField(default=False, null=False, blank=False)
     read = models.BooleanField(default=False, null=False, blank=False)
