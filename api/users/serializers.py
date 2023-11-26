@@ -1,6 +1,7 @@
 import string
 from secrets import choice
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
@@ -26,16 +27,16 @@ class UserSerializer(serializers.ModelSerializer):
             "is_active",
             "created_at",
         ]
-        read_only_fields = ["id", "is_active", "created_at"]
-
-    def validate_email(self, value):
-        lower_email = value.lower()
-        if get_user_model().objects.filter(email__iexact=lower_email).exists():
-            raise serializers.ValidationError("Email Address Already in Use")
-        return lower_email
+        read_only_fields = ["id", "is_active", "created_at", "email"]
 
     def create(self, validated_data):
-        obj = get_user_model().objects.create_user(**validated_data)
+        request = self.context.get("request")
+        tenant = request.tenant
+        username = validated_data["username"]
+        email = f"{username}@{request.tenant.schema_name}.com"
+        if tenant.schema_name == "public":
+            email = f"{username}@{settings.HOSTNAME}.com"
+        obj = get_user_model().objects.create_user(**validated_data, email=email)
         return obj
 
 
