@@ -1,14 +1,14 @@
 from datetime import datetime, time, timedelta
 from time import sleep
 
-from celery import shared_task
+from config.celery import app
 from game.models import Game, GameInstance
 
 from . import game_constants
 from .utils import create_keno_result, update_bets
 
 
-@shared_task
+@app.task
 def manage_keno(**args):
     cdm = game_constants.KENO_CDM
     while True:
@@ -48,6 +48,6 @@ def manage_keno(**args):
             sleep(1)
 
 
-@shared_task
+@app.task
 def async_update_bets(**args):
     update_bets(args["args"][0])

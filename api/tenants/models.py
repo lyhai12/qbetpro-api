@@ -37,6 +37,7 @@ def init_tenant(sender, tenant, **kwargs):
         call_command(
             "tenant_command", "init_permissions", schema_name=tenant.schema_name
         )
+        call_command("tenant_command", "init_games", schema_name=tenant.schema_name)
         with tenant_context(tenant):
             role = Role.objects.get(name="admin")
             User.objects.create_user(

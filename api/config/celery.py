@@ -1,11 +1,10 @@
 import os
 
-from celery import Celery
-
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-app = Celery("config")
+from django.conf import settings
+from tenant_schemas_celery.app import CeleryApp as TenantAwareCeleryApp
 
-app.config_from_object("django.conf:settings", namespace="CELERY")
-
-app.autodiscover_tasks()
+app = TenantAwareCeleryApp()
+app.config_from_object("django.conf:settings")
+app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
