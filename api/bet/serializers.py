@@ -26,7 +26,7 @@ class BetItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"non_field_errors": ["Too late to place bet, events closed."]}
             )
-        return game
+        return super().validate(game)
 
 
 class BetSerializer(serializers.ModelSerializer):
@@ -47,6 +47,14 @@ class BetSerializer(serializers.ModelSerializer):
         bet = Bet.objects.create(shop=shop, owner=user)
         for bet_item in validated_data["bet_items"]:
             bet_item["bet"] = bet
+            # validate min and max stake with shop
+            if (
+                float(bet_item.stake) < shop.min_stake
+                or float(bet_item.stake) > shop.max_stake
+            ):
+                raise serializers.ValidationError(
+                    {"non_field_errors": ["You have provided invalid stake amount."]}
+                )
             # get odd based on game
             bet_item["odd"] = get_market_odd(bet_item["market"], bet_item["picks"])
             BetItem.objects.create(**bet_item)
