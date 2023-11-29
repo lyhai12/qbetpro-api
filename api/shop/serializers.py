@@ -94,10 +94,14 @@ class RecallBetSerializer(serializers.ModelSerializer):
 
     def get_stake(self, data):
         stake = BetItem.objects.filter(bet=data).aggregate(Sum("stake"))["stake__sum"]
+        stake = stake if stake is not None else 0
         return "{:.2f}".format(stake)
 
     def get_desc(self, data):
-        game_instance = data.bet_items.first().game
-        game_number = game_instance.game_number
-        name = game_instance.game.name
+        name = ""
+        game_number = ""
+        if data.bet_items.first() is not None:
+            game_instance = data.bet_items.first().game
+            game_number = game_instance.game_number
+            name = game_instance.game.name
         return f"Single, {name}-{game_number}"

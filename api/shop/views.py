@@ -32,11 +32,11 @@ class Summary(generics.ListAPIView):
         request = self.request
         user = request.user
         # get only shop users
-        queryset = self.queryset.filter(shop=user.shop)
+        self.queryset = self.queryset.filter(shop=user.shop)
         # if user role is cashier filter only that users queryset
         if user.role.name == "cashier":
-            return queryset.filter(id=user.id)
-        return queryset
+            self.queryset = self.queryset.filter(id=user.id)
+        return super().get_queryset()
 
 
 class RecallBet(generics.ListAPIView):
@@ -45,6 +45,14 @@ class RecallBet(generics.ListAPIView):
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
     def get_queryset(self):
+        # filter all shop users or cashier only
+        request = self.request
+        user = request.user
+        # get only shop users
+        self.queryset = self.queryset.filter(shop=user.shop)
+        # if user role is cashier filter only that users queryset
+        if user.role.name == "cashier":
+            self.queryset = self.queryset.filter(owner=user)
         # filter today bets
         today = datetime.now().date()
         tomorrow = today + timedelta(1)

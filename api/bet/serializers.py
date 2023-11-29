@@ -49,8 +49,8 @@ class BetSerializer(serializers.ModelSerializer):
             bet_item["bet"] = bet
             # validate min and max stake with shop
             if (
-                float(bet_item.stake) < shop.min_stake
-                or float(bet_item.stake) > shop.max_stake
+                float(bet_item["stake"]) < shop.min_stake
+                or float(bet_item["stake"]) > shop.max_stake
             ):
                 raise serializers.ValidationError(
                     {"non_field_errors": ["You have provided invalid stake amount."]}
