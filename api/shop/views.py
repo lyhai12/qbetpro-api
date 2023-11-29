@@ -28,6 +28,16 @@ class Summary(generics.ListAPIView):
     # todo: filter results based on roles(shop, super_visor, cashier)
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
+    def get_queryset(self):
+        request = self.request
+        user = request.user
+        # get only shop users
+        queryset = self.queryset.filter(shop=user.shop)
+        # if user role is cashier filter only that users queryset
+        if user.role.name == "cashier":
+            return queryset.filter(id=user.id)
+        return queryset
+
 
 class RecallBet(generics.ListAPIView):
     queryset = Bet.objects.all().order_by("-id")

@@ -47,11 +47,21 @@ class UserSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         tenant = request.tenant
         username = validated_data["username"]
-        email = f"{username}@{request.tenant.schema_name}.com"
+        email = f"{username}@{tenant.schema_name}.com"
         if tenant.schema_name == "public":
             email = f"{username}@{settings.HOSTNAME}.com"
         obj = get_user_model().objects.create_user(**validated_data, email=email)
         return obj
+
+    def update(self, instance, validated_data):
+        if "username" in validated_data:
+            request = self.context.get("request")
+            tenant = request.tenant
+            username = validated_data["username"]
+            email = f"{username}@{tenant.schema_name}.com"
+            validated_data["email"] = email
+
+        return super().update(instance, validated_data)
 
 
 class UserActivationSerializer(serializers.ModelSerializer):
