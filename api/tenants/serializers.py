@@ -12,21 +12,38 @@ class TenantSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ["created_at", "updated_at", "admin_email", "schema_name"]
 
+    def validate_name(self, value):
+        if not re.match("^[a-zA-Z0-9]*$", value):
+            raise serializers.ValidationError(
+                {
+                    "name": [
+                        "Invalid operator name! It must only contain alphanumeric characters."
+                    ]
+                },
+            )
+        return value
+
     def validate_admin_password(self, value):
         if len(value) < 6:
             raise serializers.ValidationError(
-                {"password": ["Password must be atleast 6 characters."]},
+                {"admin_password": ["Password must be atleast 6 characters."]},
             )
         return value
 
     def validate_admin_username(self, value):
-        if not re.match("^[A-Za-z]*$", value):
+        if not re.match(
+            "^(?=.{1,20}$)(?![_.])(?!.*[_.]{2})[a-zA-Z0-9._]+(?<![_.])$", value
+        ):
             raise serializers.ValidationError(
-                {"username": ["Username must be all letters."]},
+                {
+                    "admin_username": [
+                        "Invalid username type! Usernames must only contain alphanumeric characters, underscore and dot."
+                    ]
+                },
             )
         if len(value) < 1:
             raise serializers.ValidationError(
-                {"Username": ["username is required."]},
+                {"admin_username": ["username is required."]},
             )
         return value
 

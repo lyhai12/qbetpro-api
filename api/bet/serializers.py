@@ -26,7 +26,7 @@ class BetItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"non_field_errors": ["Too late to place bet, events closed."]}
             )
-        return super().validate(game)
+        return game
 
 
 class BetSerializer(serializers.ModelSerializer):

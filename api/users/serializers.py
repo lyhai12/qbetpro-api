@@ -1,3 +1,4 @@
+import re
 import string
 from secrets import choice
 
@@ -12,6 +13,19 @@ from .models import Role
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
     role = serializers.SlugRelatedField(queryset=Role.objects.all(), slug_field="name")
+
+    def validate_username(self, value):
+        if not re.match(
+            "^(?=.{1,20}$)(?![_.])(?!.*[_.]{2})[a-zA-Z0-9._]+(?<![_.])$", value
+        ):
+            raise serializers.ValidationError(
+                {
+                    "username": [
+                        "Invalid username type! Usernames must only contain alphanumeric characters, underscore and dot."
+                    ]
+                },
+            )
+        return value
 
     class Meta:
         model = get_user_model()
