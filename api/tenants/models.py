@@ -13,6 +13,7 @@ class Tenant(TenantMixin):
     admin_email = models.EmailField(max_length=50, blank=False, null=False)
     admin_password = models.CharField(max_length=25, blank=False, null=False)
     is_active = models.BooleanField(default=True)
+    is_ready = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -50,6 +51,9 @@ def init_tenant(sender, tenant, **kwargs):
             # init bet id to: 6810220
             with connection.cursor() as cursor:
                 cursor.execute("ALTER SEQUENCE bet_bet_id_seq RESTART WITH 6810220")
+    # ready identifier to track tenant status
+    tenant.is_ready = True
+    tenant.save()
 
 
 post_schema_sync.connect(init_tenant, sender=TenantMixin)
