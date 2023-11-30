@@ -1,6 +1,6 @@
 from datetime import datetime, time, timedelta
 
-from auths.models import Modules
+from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from bet.models import Bet
 from rest_framework import generics

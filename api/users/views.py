@@ -1,4 +1,4 @@
-from auths.models import Modules
+from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from django.contrib.auth import get_user_model
 from rest_framework import generics, status

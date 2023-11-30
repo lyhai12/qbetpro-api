@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 
 from django.db import models
-from django.db.models import F, Q, Sum
+from django.db.models import Q, Sum
 
 
 class Shop(models.Model):

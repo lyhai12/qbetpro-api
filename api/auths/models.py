@@ -3,8 +3,6 @@ from django.db import models
 from rest_framework.authtoken.models import Token as AuthToken
 from users.models import Role
 
-from .modules import Modules
-
 
 class Token(AuthToken):
     key = models.CharField(max_length=40, db_index=True, unique=True)

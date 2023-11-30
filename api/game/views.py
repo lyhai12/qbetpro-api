@@ -1,6 +1,6 @@
 import datetime
 
-from auths.models import Modules
+from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from game.utils import parse_result
 from rest_framework import generics
