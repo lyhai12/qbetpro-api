@@ -13,6 +13,7 @@ from .permissions import IsAuthorized
 from .serializers import (
     AuthTokenObtainPairSerializer,
     LoginSerializer,
+    ModuleSerializer,
     PermissionSerializer,
 )
 
@@ -101,6 +102,8 @@ class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 class ModulesList(generics.RetrieveAPIView):
+    serializer_class = ModuleSerializer
+
     def get(self, request, *args, **kwargs):
         modules = Modules
         if request.tenant.schema_name == "public":

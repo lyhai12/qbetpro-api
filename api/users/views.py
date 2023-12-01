@@ -1,11 +1,27 @@
+import coreapi
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from django.contrib.auth import get_user_model
 from rest_framework import generics, status
+from rest_framework.filters import BaseFilterBackend
 from rest_framework.response import Response
 
 from .models import Role
 from .serializers import RoleSerializer, UserSerializer
+
+
+class CustomFilterBackend(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        return [
+            coreapi.Field(name="query", location="query", required=False, type="string")
+        ]
+
+    def filter_queryset(self, request, queryset, view):
+        params = request.query_params
+        if "query" in params:
+            query = params["query"]
+            return queryset.filter(name__icontains=query)
+        return queryset
 
 
 class UserList(generics.ListCreateAPIView):
@@ -21,6 +37,7 @@ class UserDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 class RoleList(generics.ListCreateAPIView):
+    filter_backends = [CustomFilterBackend]
     queryset = Role.objects.all().order_by("-id")
     serializer_class = RoleSerializer
     permission_classes = [IsAuthorized.with_module(Modules.ROLE.value)]

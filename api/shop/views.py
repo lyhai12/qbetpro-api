@@ -1,16 +1,33 @@
 from datetime import datetime, time, timedelta
 
+import coreapi
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from bet.models import Bet
 from rest_framework import generics
+from rest_framework.filters import BaseFilterBackend
 from users.models import User
 
 from .models import Shop
 from .serializers import RecallBetSerializer, ShopSerializer, SummarySerializer
 
 
+class CustomFilterBackend(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        return [
+            coreapi.Field(name="query", location="query", required=False, type="string")
+        ]
+
+    def filter_queryset(self, request, queryset, view):
+        params = request.query_params
+        if "query" in params:
+            query = params["query"]
+            return queryset.filter(name__icontains=query)
+        return queryset
+
+
 class ShopList(generics.ListCreateAPIView):
+    filter_backends = [CustomFilterBackend]
     queryset = Shop.objects.all().order_by("-id")
     serializer_class = ShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]

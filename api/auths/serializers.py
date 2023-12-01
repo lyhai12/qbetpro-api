@@ -57,3 +57,7 @@ class PermissionSerializer(serializers.ModelSerializer):
                 {"non_field_errors": ["System permissions can't be updated."]}
             )
         return super().update(instance, validated_data)
+
+
+class ModuleSerializer(serializers.Serializer):
+    pass
