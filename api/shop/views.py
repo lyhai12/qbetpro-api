@@ -70,10 +70,13 @@ class RecallBet(generics.ListAPIView):
         # if user role is cashier filter only that users queryset
         if user.role.name == "cashier":
             self.queryset = self.queryset.filter(owner=user)
+        # filter by username
+        username = self.request.query_params.get("username", "")
+        self.queryset = self.queryset.filter(owner__username__contains=username)
         # filter today bets
         today = datetime.now().date()
         tomorrow = today + timedelta(1)
         start = datetime.combine(today, time())
         end = datetime.combine(tomorrow, time())
         self.queryset = self.queryset.filter(created_at__lte=end, created_at__gte=start)
-        return super().get_queryset()
+        return self.queryset

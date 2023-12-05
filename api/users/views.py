@@ -29,6 +29,16 @@ class UserList(generics.ListCreateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthorized.with_module(Modules.USER.value)]
 
+    def get_queryset(self):
+        # filter users by logged in user role type
+        user = self.request.user
+        # if it's cashier only show return it self
+        if user.role.name == "cashier":
+            self.queryset = self.queryset.filter(id=user.id)
+        elif user.role.name == "supervisor":
+            self.queryset = self.queryset.filter(shop=user.shop)
+        return self.queryset
+
 
 class UserDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = get_user_model().objects.all().order_by("-id")
