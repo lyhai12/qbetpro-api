@@ -24,16 +24,17 @@ class SummarySerializer(serializers.ModelSerializer):
         fields = ["summary"]
 
     def get_summary(self, data):
-        date_format = "%m/%d/%Y %H:%M:%S"
+        date_format = "%d/%m/%Y %H:%M:%S"
+        params = self.context["request"].query_params
+
         today = datetime.now().date()
         tomorrow = today + timedelta(1)
         start = datetime.combine(today, time())
         end = datetime.combine(tomorrow, time())
 
-        params = self.context["request"].query_params
-        if "start" in params and "end" in "params":
-            start = datetime.strptime(start, date_format)
-            end = datetime.strptime(end, date_format)
+        if "from" in params and "to" in params:
+            start = datetime.strptime(params["from"], date_format)
+            end = datetime.strptime(params["to"], date_format)
 
         start_balance = 0
         deposits = 0
