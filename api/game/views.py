@@ -27,12 +27,21 @@ class GameInstanceList(generics.ListCreateAPIView):
     serializer_class = GameInstanceSerializer
     permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
-    def get(self, request, *args, **kwargs):
-        params = request.query_params
+    def get_queryset(self):
+        date_format = "%d/%m/%Y %H:%M:%S"
+        params = self.request.query_params
         game_number = params.get("gameNumber", None)
-        if game_number != None:
+        start = params.get("from", None)
+        end = params.get("to", None)
+        if game_number is not None:
             self.queryset = self.queryset.filter(game_number=int(game_number))
-        return super().get(request, *args, **kwargs)
+        if start is not None and end is not None:
+            start = datetime.datetime.strptime(params["from"], date_format)
+            end = datetime.datetime.strptime(params["to"], date_format)
+            self.queryset = self.queryset.filter(
+                created_at__lte=end, created_at__gte=start
+            )
+        return self.queryset
 
 
 class GameInstanceDetail(generics.RetrieveUpdateDestroyAPIView):
