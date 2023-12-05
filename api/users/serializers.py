@@ -27,11 +27,6 @@ class UserSerializer(serializers.ModelSerializer):
                     ]
                 },
             )
-        # check username already exists in tenant user
-        if AllTenantUser.objects.filter(username=value).exists():
-            raise serializers.ValidationError(
-                {"username": ["Username already exists, please pick another one."]},
-            )
 
         return value
 
@@ -55,6 +50,11 @@ class UserSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         tenant = request.tenant
         username = validated_data["username"]
+        # check username already exists in tenant user
+        if AllTenantUser.objects.filter(username=username).exists():
+            raise serializers.ValidationError(
+                {"username": ["Username already exists, please pick another one."]},
+            )
         email = f"{username}@{tenant.schema_name}.com"
         if tenant.schema_name == "public":
             email = f"{username}@{settings.HOSTNAME}.com"
@@ -73,6 +73,14 @@ class UserSerializer(serializers.ModelSerializer):
             validated_data["email"] = email
             # check if username is getting updated and update the tenant username
             if username != instance.username:
+                if AllTenantUser.objects.filter(username=username).exists():
+                    raise serializers.ValidationError(
+                        {
+                            "username": [
+                                "Username already exists, please pick another one."
+                            ]
+                        },
+                    )
                 tenant_user = AllTenantUser.objects.get(username=username)
                 tenant_user.username = username
                 tenant_user.save()

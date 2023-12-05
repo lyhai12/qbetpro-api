@@ -53,6 +53,14 @@ class TenantSerializer(serializers.ModelSerializer):
         # create tenant and domain from tenant name.
         schema_name = validated_data["name"]
         username = validated_data["admin_username"]
+        if AllTenantUser.objects.filter(username=username).exists():
+            raise serializers.ValidationError(
+                {
+                    "admin_username": [
+                        "Username already exists, please pick another one."
+                    ]
+                },
+            )
         email = f"{username}@{schema_name}.com"
         tenant = Tenant.objects.create(
             **validated_data, admin_email=email, schema_name=schema_name
