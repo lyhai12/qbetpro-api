@@ -36,7 +36,6 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
         tenant = None
         # if request is to login route, get the tenant directly from username
         if request.path == "/api/v1/auth/login/":
-            print("LOGIN.....")
             try:
                 raw_body_decoded = request.body.decode("utf-8")
                 body = json.loads(raw_body_decoded)
