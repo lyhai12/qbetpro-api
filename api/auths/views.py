@@ -34,6 +34,7 @@ class Login(generics.CreateAPIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         if serializer.is_valid(raise_exception=True):
+            tenant = request.tenant
             user = serializer.validated_data["user"]
             user = serializer.validated_data["user"]
             tokens = get_tokens_for_user(user)
@@ -54,6 +55,7 @@ class Login(generics.CreateAPIView):
                 {
                     "tokens": tokens,
                     "user": UserSerializer(user).data,
+                    "tenant": tenant.schema_name,
                     "shop": ShopSerializer(user.shop).data,
                     "permissions": permissions,
                 },
