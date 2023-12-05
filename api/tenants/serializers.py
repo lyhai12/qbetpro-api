@@ -3,7 +3,7 @@ import re
 from django.conf import settings
 from rest_framework import serializers
 
-from .models import Domain, Tenant
+from .models import AllTenantUser, Domain, Tenant
 
 
 class TenantSerializer(serializers.ModelSerializer):
@@ -21,6 +21,7 @@ class TenantSerializer(serializers.ModelSerializer):
                     ]
                 },
             )
+
         return value
 
     def validate_admin_password(self, value):
@@ -45,12 +46,14 @@ class TenantSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"admin_username": ["username is required."]},
             )
+
         return value
 
     def create(self, validated_data):
         # create tenant and domain from tenant name.
         schema_name = validated_data["name"]
-        email = f"{validated_data['admin_username']}@{schema_name}.com"
+        username = validated_data["admin_username"]
+        email = f"{username}@{schema_name}.com"
         tenant = Tenant.objects.create(
             **validated_data, admin_email=email, schema_name=schema_name
         )
@@ -59,6 +62,7 @@ class TenantSerializer(serializers.ModelSerializer):
             domain=f"{tenant.schema_name}.{settings.HOSTNAME}",
             is_primary=True,
         )
+        AllTenantUser.objects.create(username=username, tenant=tenant)
         return tenant
 
     def update(self, instance, validated_data):

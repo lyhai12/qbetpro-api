@@ -1,12 +1,10 @@
 import re
-import string
-from secrets import choice
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
 from shop.models import Shop
+from tenants.models import AllTenantUser
 
 from .models import Role
 
@@ -29,6 +27,12 @@ class UserSerializer(serializers.ModelSerializer):
                     ]
                 },
             )
+        # check username already exists in tenant user
+        if AllTenantUser.objects.filter(username=value).exists():
+            raise serializers.ValidationError(
+                {"username": ["Username already exists, please pick another one."]},
+            )
+
         return value
 
     class Meta:
@@ -54,8 +58,11 @@ class UserSerializer(serializers.ModelSerializer):
         email = f"{username}@{tenant.schema_name}.com"
         if tenant.schema_name == "public":
             email = f"{username}@{settings.HOSTNAME}.com"
-        obj = get_user_model().objects.create_user(**validated_data, email=email)
-        return obj
+        user = get_user_model().objects.create_user(**validated_data, email=email)
+        # create the user in tenant
+        AllTenantUser.objects.create(username=user.username, tenant=tenant)
+
+        return user
 
     def update(self, instance, validated_data):
         if "username" in validated_data:
@@ -64,41 +71,13 @@ class UserSerializer(serializers.ModelSerializer):
             username = validated_data["username"]
             email = f"{username}@{tenant.schema_name}.com"
             validated_data["email"] = email
+            # check if username is getting updated and update the tenant username
+            if username != instance.username:
+                tenant_user = AllTenantUser.objects.get(username=username)
+                tenant_user.username = username
+                tenant_user.save()
 
         return super().update(instance, validated_data)
-
-
-class UserActivationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = ["password"]
-
-    def validate(self, data):
-        request = self.context.get("request")
-        user = get_user_model().objects.filter(username=request.user.username).first()
-        password = data["password"]
-        if user is not None:
-            if user.role not in ["admin"]:
-                raise serializers.ValidationError("Access denied")
-            elif not check_password(password, user.password):
-                raise serializers.ValidationError(
-                    "Invalid Credentials", code="Authorization"
-                )
-        else:
-            raise serializers.ValidationError(
-                "User doesn't exist", code="Authorization"
-            )
-        data["user"] = user
-        return data
-
-    def save(self, instance):
-        instance.is_active = True
-        temp_password = "".join(
-            [choice(string.ascii_uppercase + string.digits) for _ in range(10)]
-        )
-        instance.set_password(temp_password)
-        instance.save()
-        return instance
 
 
 class PasswordSetSerializer(serializers.ModelSerializer):

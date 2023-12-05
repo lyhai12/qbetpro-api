@@ -32,6 +32,17 @@ class Domain(DomainMixin):
     pass
 
 
+class AllTenantUser(models.Model):
+    username = models.CharField(max_length=50, null=False, blank=False, unique=True)
+    tenant = models.ForeignKey(
+        to=Tenant,
+        on_delete=models.CASCADE,
+        null=False,
+        blank=False,
+        related_name="users",
+    )
+
+
 # initialize tenant data after creation
 def init_tenant(sender, tenant, **kwargs):
     if tenant.schema_name != "public":

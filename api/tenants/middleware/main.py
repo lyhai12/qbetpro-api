@@ -6,17 +6,20 @@ from django.http import HttpResponse
 from django_tenants.middleware.main import TenantMainMiddleware
 from django_tenants.utils import get_tenant_domain_model
 from rest_framework.exceptions import AuthenticationFailed
+from tenants.models import AllTenantUser
 
 
 class CustomTenantMainMiddleware(TenantMainMiddleware):
     def get_tenant(self, domain_model, hostname):
         domain = domain_model.objects.select_related("tenant").get(domain=hostname)
         tenant = domain.tenant
+        return tenant
+
+    def is_tenant_active(self, tenant):
         # check if tenant is active
         if not tenant.is_active:
             # raise domain_model.DoesNotExist()
             raise AuthenticationFailed(detail="Operator is blocked.", code=401)
-        return tenant
 
     def process_request(self, request):
         # Connection needs first to be at the public schema, as this is where
@@ -30,9 +33,25 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
 
             return HttpResponseNotFound()
 
+        tenant = None
+        # if request is to login route, get the tenant directly from username
+        if request.path == "/api/v1/auth/login/":
+            print("LOGIN.....")
+            try:
+                raw_body_decoded = request.body.decode("utf-8")
+                body = json.loads(raw_body_decoded)
+                username = body.get("username", None)
+                if username is not None:
+                    user = AllTenantUser.objects.get(username=username)
+                    tenant = user.tenant
+            except Exception:
+                pass
+
         domain_model = get_tenant_domain_model()
         try:
-            tenant = self.get_tenant(domain_model, hostname)
+            if tenant is None:
+                tenant = self.get_tenant(domain_model, hostname)
+            self.is_tenant_active(tenant)
         except domain_model.DoesNotExist:
             self.no_tenant_found(request, hostname)
             return

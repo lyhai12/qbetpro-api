@@ -26,7 +26,7 @@ API_PATH = "api/v1"
 urlpatterns = [
     path("", lambda request: redirect(f"{API_PATH}")),
     path(
-        f"{API_PATH}",
+        f"{API_PATH}/",
         schema_view.with_ui("swagger", cache_timeout=0),
         name="schema-swagger-ui",
     ),
