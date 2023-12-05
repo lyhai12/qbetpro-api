@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from rest_framework import serializers
+from shop.models import Shop
 
 from .models import Role
 
@@ -13,6 +14,9 @@ from .models import Role
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
     role = serializers.SlugRelatedField(queryset=Role.objects.all(), slug_field="name")
+    shop = serializers.SlugRelatedField(
+        queryset=Shop.objects.all(), slug_field="name", required=False
+    )
 
     def validate_username(self, value):
         if not re.match(

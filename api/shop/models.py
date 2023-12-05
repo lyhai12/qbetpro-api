@@ -5,7 +5,7 @@ from django.db.models import Q, Sum
 
 
 class Shop(models.Model):
-    name = models.CharField(null=False, blank=True)
+    name = models.CharField(null=False, blank=True, unique=True)
     min_stake = models.DecimalField(
         blank=False, null=False, decimal_places=2, max_digits=10
     )
