@@ -15,14 +15,14 @@ class AuthTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.CharField(max_length=100)
+    username = serializers.CharField(max_length=50)
     password = serializers.CharField(max_length=20)
 
     def validate(self, data):
-        email = data.get("email")
+        username = data.get("username")
         password = data.get("password")
-        if email and password:
-            user = get_user_model().objects.filter(email=email).first()
+        if username and password:
+            user = get_user_model().objects.filter(username=username).first()
             if user is not None:
                 if not check_password(password, user.password):
                     raise serializers.ValidationError(
