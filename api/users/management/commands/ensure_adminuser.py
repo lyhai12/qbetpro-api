@@ -2,6 +2,7 @@ import os
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+from tenants.models import AllTenantUser, Tenant
 from users.models import Role
 
 
@@ -25,6 +26,9 @@ class Command(BaseCommand):
             options["password"] = os.environ.get("SUPERUSER_PASSWORD")
 
         if not User.objects.filter(username=options["username"]).exists():
+            tenant = Tenant.objects.get(schema_name="public")
+            # ensure the username is listed on all tenant users
+            AllTenantUser.objects.create(username=options["username"], tenant=tenant)
             admin = Role.objects.get(name="admin")
             User.objects.create_superuser(
                 username=options["username"],
