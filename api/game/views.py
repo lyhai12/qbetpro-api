@@ -2,6 +2,8 @@ import datetime
 
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
+from django.conf import settings
+from game import game_constants
 from game.utils import parse_result
 from rest_framework import generics
 from rest_framework.response import Response
@@ -28,7 +30,7 @@ class GameInstanceList(generics.ListCreateAPIView):
     permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
     def get_queryset(self):
-        date_format = "%d/%m/%Y %H:%M:%S"
+        date_format = settings.DATE_FORMAT
         params = self.request.query_params
         game_number = params.get("gameNumber", None)
         start = params.get("from", None)
@@ -36,8 +38,8 @@ class GameInstanceList(generics.ListCreateAPIView):
         if game_number is not None:
             self.queryset = self.queryset.filter(game_number=int(game_number))
         if start is not None and end is not None:
-            start = datetime.datetime.strptime(params["from"], date_format)
-            end = datetime.datetime.strptime(params["to"], date_format)
+            start = datetime.datetime.strptime(params["from"], date_format).date()
+            end = datetime.datetime.strptime(params["to"], date_format).date()
             self.queryset = self.queryset.filter(
                 created_at__lte=end, created_at__gte=start
             )
@@ -86,6 +88,8 @@ class OpenGame(generics.RetrieveAPIView):
             "openGame": {
                 "id": open.id,
                 "gameNumber": open.game_number,
+                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                "cdm": game_constants.KENO_CDM,
             },
             "lastGame": {"gameNumber": last_game_no},
             "recent": [
@@ -144,6 +148,8 @@ class GameResult(generics.RetrieveAPIView):
             "openGame": {
                 "id": open.id,
                 "gameNumber": open.game_number,
+                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                "cdm": game_constants.KENO_CDM,
             },
             "recent": [
                 {

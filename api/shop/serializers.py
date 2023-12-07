@@ -1,6 +1,7 @@
 from datetime import datetime, time, timedelta
 
 from bet.models import Bet, BetItem
+from django.conf import settings
 from django.db.models import Sum
 from rest_framework import serializers
 from users.models import User
@@ -24,7 +25,7 @@ class SummarySerializer(serializers.ModelSerializer):
         fields = ["summary"]
 
     def get_summary(self, data):
-        date_format = "%d/%m/%Y %H:%M:%S"
+        date_format = settings.DATE_FORMAT
         params = self.context["request"].query_params
 
         today = datetime.now().date()
@@ -33,8 +34,8 @@ class SummarySerializer(serializers.ModelSerializer):
         end = datetime.combine(tomorrow, time())
 
         if "from" in params and "to" in params:
-            start = datetime.strptime(params["from"], date_format)
-            end = datetime.strptime(params["to"], date_format)
+            start = datetime.strptime(params["from"], date_format).date()
+            end = datetime.strptime(params["to"], date_format).date()
 
         start_balance = 0
         deposits = 0
