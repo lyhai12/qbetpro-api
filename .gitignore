@@ -66,3 +66,5 @@ static/
 
 # logs
 *.log
+
+celerybeat-schedule

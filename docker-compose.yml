@@ -31,40 +31,6 @@ services:
     container_name: redis
     networks:
       - qbet-network
-  celery:
-    build:
-      context: .
-    container_name: celery
-    env_file:
-      - ".env"
-    command: >
-      bash -c
-      "celery -A config.celery worker -l INFO &&
-      celery -A config.celery beat -l INFO
-      "
-    volumes:
-      - ./api:/usr/src/app
-    depends_on:
-      - api
-      - redis
-    networks:
-      - qbet-network
-  # flower:
-  #   build:
-  #     context: .
-  #   command: 'celery -A config worker flower'
-  #   env_file:
-  #     - '.env'
-  #   ports:
-  #     - "5555:5555"
-  #   volumes:
-  #     - ./api:/usr/src/app
-  #   depends_on:
-  #     - api
-  #     - redis
-  #     - celery
-  #   networks:
-  #     - qbet-network
   db:
     image: docker.io/postgres:15.1-alpine
     container_name: db
@@ -76,6 +42,27 @@ services:
       - pgdata:/var/lib/postgresql/data/
     ports:
       - "5400:5432"
+    networks:
+      - qbet-network
+  celery:
+    build:
+      context: .
+    container_name: celery
+    env_file:
+      - ".env"
+    command: >
+      bash -c
+      "celery -A config.celery worker --detach &&
+      celery -A config.celery beat --detach &&
+      celery -A config.celery flower --detach
+      "
+    volumes:
+      - ./api:/usr/src/app
+    ports:
+      - "5555:5555"
+    depends_on:
+      - api
+      - redis
     networks:
       - qbet-network
 
