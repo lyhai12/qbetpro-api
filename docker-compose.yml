@@ -10,10 +10,10 @@ services:
       python manage.py makemigrations &&
       python manage.py migrate &&
       python manage.py init_public_tenant &&
-      python manage.py start_keno &&
       python manage.py init_admin_permissions &&
       python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
       --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
+      python manage.py keno_handler &&
       python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./api:/usr/src/app
@@ -39,7 +39,9 @@ services:
       - ".env"
     command: >
       bash -c
-      "celery -A config.celery worker -l INFO"
+      "celery -A config.celery worker -l INFO &&
+      celery -A config.celery beat -l INFO
+      "
     volumes:
       - ./api:/usr/src/app
     depends_on:

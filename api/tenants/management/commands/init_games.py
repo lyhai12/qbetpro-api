@@ -10,4 +10,3 @@ class Command(BaseCommand):
         # check if keno game exists and create geame
         if not Game.objects.filter(name="keno").exists():
             Game.objects.create(name="keno", icon="http://localhost/media/keno.icon")
-            tasks.manage_keno.delay()
