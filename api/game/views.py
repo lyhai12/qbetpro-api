@@ -69,14 +69,14 @@ class OpenGame(generics.RetrieveAPIView):
         )
         last_games = GameInstance.objects.filter(
             game=keno, created_at__gt=start_date, status="CLOSED"
-        ).order_by("-created_at")[:10]
+        ).order_by("-created_at")[:5]
         open = GameInstance.objects.filter(status="OPEN").order_by("-created_at")[:1]
         if not open:
             # if no open game found
             return Response(data={}, status=400)
         open = open[0]
         last_game_res = []
-        last_game_no = 0
+        last_game_no = game_constants.KENO_INIT_NUMBER
         if len(last_games) > 0:
             last_game_res = parse_result(last_games[0].result)
             last_game_no = last_games[0].game_number
@@ -131,26 +131,30 @@ class GameResult(generics.RetrieveAPIView):
         if game.status != "CLOSED":
             # game result not available yet
             return Response(data={}, status=400)
-        open = GameInstance.objects.filter(status="OPEN").order_by("-created_at")[:1]
-        if not open:
-            # if no open game found
-            return Response(data={}, status=400)
-        open = open[0]
         # get last keno game of today
         last_games = GameInstance.objects.filter(
             game=keno, created_at__gt=start_date, status="CLOSED"
-        ).order_by("-created_at")[:10]
+        ).order_by("-created_at")[:5]
+
+        # get open game
+        open = GameInstance.objects.filter(status="OPEN").order_by("-created_at")[:1]
+        if not open:
+            # if no open game found
+            open_game = {}
+        else:
+            open = open[0]
+            open_game = {
+                "id": open.id,
+                "gameNumber": open.game_number,
+                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                "cdm": game_constants.KENO_CDM,
+            }
 
         data = {
             "game": {
                 "gameNumber": game.game_number,
             },
-            "openGame": {
-                "id": open.id,
-                "gameNumber": open.game_number,
-                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
-                "cdm": game_constants.KENO_CDM,
-            },
+            "openGame": open_game,
             "recent": [
                 {
                     "gameNumber": last_game.game_number,
