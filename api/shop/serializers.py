@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, time, timedelta
 
 from bet.models import Bet, BetItem
@@ -10,6 +11,13 @@ from .models import Shop
 
 
 class ShopSerializer(serializers.ModelSerializer):
+    def validate_name(self, value):
+        if not re.match("^[a-zA-Z0-9]*$", value):
+            raise serializers.ValidationError(
+                {"name": ["Shop name should only contain alphanumeric characters."]},
+            )
+        return value
+
     balance = serializers.DecimalField(decimal_places=2, max_digits=10, read_only=True)
 
     class Meta:
