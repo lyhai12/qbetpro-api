@@ -37,7 +37,7 @@ class UserList(generics.ListCreateAPIView):
             self.queryset = self.queryset.filter(id=user.id)
         elif user.role.name == "supervisor":
             self.queryset = self.queryset.filter(shop=user.shop)
-        return self.queryset
+        return super().get_queryset()
 
 
 class UserDetail(generics.RetrieveUpdateDestroyAPIView):

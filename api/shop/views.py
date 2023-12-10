@@ -79,4 +79,4 @@ class RecallBet(generics.ListAPIView):
         start = datetime.combine(today, time())
         end = datetime.combine(tomorrow, time())
         self.queryset = self.queryset.filter(created_at__lte=end, created_at__gte=start)
-        return self.queryset
+        return super().get_queryset()
