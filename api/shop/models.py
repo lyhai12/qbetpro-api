@@ -1,5 +1,6 @@
 from datetime import datetime, time, timedelta
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q, Sum
 
@@ -11,6 +12,21 @@ class Shop(models.Model):
     )
     max_stake = models.DecimalField(
         blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    deposit = models.DecimalField(
+        default=0, decimal_places=2, max_digits=10, blank=False, null=False
+    )
+    min_retaintion = models.IntegerField(
+        blank=False,
+        null=False,
+        default=10,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    max_retaintion = models.IntegerField(
+        blank=False,
+        null=False,
+        default=20,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
