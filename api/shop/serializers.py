@@ -11,6 +11,16 @@ from .models import Shop
 
 
 class ShopSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        min_r = attrs.get("min_retaintion")
+        max_r = attrs.get("max_retaintion")
+        if not min_r < max_r:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["min retaintion value must be less than max."]},
+            )
+
+        return super().validate(attrs)
+
     def validate_name(self, value):
         if not re.match("^[a-zA-Z0-9]*$", value):
             raise serializers.ValidationError(
