@@ -19,12 +19,12 @@ urlpatterns = [
         name="get-update-delete",
     ),
     path(
-        "game-instances/keno/shop/game/open/",
+        "game-instances/keno/<str:shop_name>/game/open/",
         OpenGame.as_view(),
         name="get",
     ),
     path(
-        "game-instances/keno/shop/game/result/game-number",
+        "game-instances/keno/<str:shop_name>/game/result/game-number",
         GameResult.as_view(),
         name="get",
     ),
