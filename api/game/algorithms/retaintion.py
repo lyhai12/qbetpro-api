@@ -1,0 +1,173 @@
+import random
+from collections import defaultdict
+from itertools import combinations
+
+from .bet_item import BetItem
+from .keno import Keno, calc_max_win
+from .utils import calc_game_turnover
+
+
+class SelectionsWin:
+    def __init__(self, bets: list[BetItem]):
+        self.bets = bets
+        self.s_wins = defaultdict(int)
+        self.sub_wins = defaultdict(int)
+        self.ht_wins = defaultdict(int)
+        self.unselected = [str(item) for item in range(1, 81)]
+        self.get_bets_selections_win()
+
+    def calc_win_selections_win(self, bet: BetItem):
+        picks = bet.picks.split(",")
+        # remove picks from unselected
+        for p in picks:
+            try:
+                self.unselected.remove(p)
+            except ValueError:
+                pass
+        # get every possible combination of picks
+        calc_max_win(bet, self.s_wins, self.sub_wins)
+
+    def calc_ht_selections_win(self, bet: BetItem):
+        calc_max_win(bet, self.ht_wins, self.sub_wins)
+
+    def get_bets_selections_win(self):
+        # iterate throgh bets and calcualte every selection win
+        for bet in self.bets:
+            # check the market and calculate selections win
+            if bet.market == "Heads and Tails":
+                self.calc_ht_selections_win(bet)
+            else:
+                self.calc_win_selections_win(bet)
+        # sort items
+        self.s_wins = dict(sorted(self.s_wins.items(), key=lambda x: x[1]))
+        if len(self.unselected) > 1:
+            self.unselected.sort()
+        return self.s_wins
+
+
+class GenerateResult:
+    def __init__(
+        self, selections_win: SelectionsWin, max_net: int, bets: list[BetItem]
+    ) -> None:
+        self.s_wins = selections_win.s_wins
+        self.sub_wins = selections_win.sub_wins
+        self.s_wins_cpy = selections_win.s_wins.copy()
+        self.selection: list[int] = []
+        self.max_net = max_net
+        self.net = 0
+        self.bets = bets
+        self.nums = [str(n) for n in range(1, 81)]
+        self.unselected: list[int] = selections_win.unselected
+        self.gen_result()
+
+    def get_total_win(self, temp_s: set, selections: set) -> float:
+        total = 0
+        subs = defaultdict(list)
+        merged_s = temp_s.copy()
+        for s in selections:
+            merged_s.add(s)
+        merged_s = sorted(merged_s)
+        combs = []
+        for i in range(1, len(merged_s) + 1):
+            combs += list(combinations(merged_s, i))
+
+        for c in combs:
+            id = ",".join(c)
+            win = self.s_wins.get(id, 0)
+            total += win
+            subs[str(len(c))].append(id)
+            for k, v in subs.items():
+                if k == str(len(c)):
+                    continue
+                for sub_id in v:
+                    sub_win = self.sub_wins.get(f"{id}|{sub_id}", 0)
+                    total = total - sub_win
+
+        return total
+
+    def get_num(self, temp_s: set, count: int):
+        for k, v in self.s_wins_cpy.items():
+            selections = k.split(",")
+            temp_net = self.get_total_win(temp_s, selections)
+            total_net = temp_net + self.net
+            if total_net <= self.max_net:
+                for s in selections:
+                    temp_s.add(s)
+            elif total_net > self.max_net or len(temp_s) >= count:
+                return temp_s
+
+    def sub_select(self):
+        """
+        Select numbers from s_win/unselected and remove it from either unselected/s_win
+        """
+        # iterate sub selections times and select nums
+        temp_s = set()
+        sub = set()
+        for v in self.get_num(sub, 5):
+            temp_s.add(v)
+        if len(temp_s) > 20:
+            temp_s = list(temp_s)
+            diff = len(temp_s) - 20
+            for i in range(diff):
+                temp_s.pop()
+        else:
+            diff = 20 - len(temp_s)
+            for i in range(diff):
+                # todo: there might be no unselected items
+                if len(self.unselected) == 0:
+                    break
+                temp_s.add(
+                    self.unselected.pop(random.randint(0, len(self.unselected) - 1))
+                )
+
+        self.remove_selected(temp_s)
+
+        diff = 20 - len(temp_s)
+        if diff > 0:
+            new_selections = self.get_random(diff)
+            self.remove_selected(new_selections)
+            for s in new_selections:
+                temp_s.add(s)
+
+        return temp_s
+
+    def remove_selected(self, selected: list[str]) -> None:
+        for s in selected:
+            self.nums.remove(s)
+
+    def get_random(self, count) -> list[str]:
+        rand_selection = []
+        for i in range(count):
+            index = random.randint(0, len(self.nums) - 1)
+            s = self.nums.pop(index)
+            rand_selection.append(s)
+        return rand_selection
+
+    def get_best_selection(self, selections: dict) -> str:
+        selection = selections["s1"]
+        game = Keno("0", "0", selection)
+        net = calc_game_turnover(game, self.bets)
+        s_min = abs(self.max_net - net["win"])
+
+        for k, v in selections.items():
+            if k == "s1":
+                continue
+            game = Keno("0", "0", v)
+            net = calc_game_turnover(game, self.bets)
+            new_min = abs(self.max_net - net["win"])
+            if new_min < s_min:
+                s_min = new_min
+                selection = v
+
+        return selection
+
+    def gen_result(self):
+        # generate 4 selections and choose the one that has close to net outcome
+        selections = {
+            "s1": list(map(int, self.sub_select())),
+            "s2": list(map(int, self.get_random(20))),
+            "s3": list(map(int, self.get_random(20))),
+            "s4": list(map(int, self.nums)),
+        }
+        s = self.get_best_selection(selections)
+        self.selection = s

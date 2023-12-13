@@ -4,7 +4,11 @@ import random
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
+from django.db.models import Q, Sum
 from game.models import GameInstance
+
+from .algorithms.retaintion import GenerateResult, SelectionsWin
+from .algorithms.utils import get_max_net, get_retaintion
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
 with open(keno_odds_path, "r") as file:
@@ -56,9 +60,41 @@ def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
     return c
 
 
+def get_result(game: GameInstance) -> list[int]:
+    shop = game.shop
+    # generate result
+    bets = BetItem.objects.filter(game=game)
+    l_shop_bets = BetItem.objects.filter(
+        shop=shop, game__created_at__lte=game.created_at
+    )
+    l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
+    l_stake = l_stake if l_stake is not None else 0
+    l_win = l_shop_bets.aggregate(Sum("win"))["win__sum"]
+    l_win = l_win if l_win is not None else 0
+    c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
+    c_stake = c_stake if c_stake is not None else 0
+
+    s_wins = SelectionsWin(
+        bets=bets,
+    )
+    # r = get_retaintion(
+    #     r1=shop.min_retaintion,
+    #     r2=shop.max_retaintion,
+    #     avg_bets_count=10,
+    #     avg_bets_games_count=10,
+    #     lm_bet_games_count=10,
+    #     c_bets_count=bets.count(),
+    # )
+    r = (shop.max_retaintion - shop.min_retaintion) / 100
+    max_net = get_max_net(r=r, l_stake=l_stake, l_win=l_win, c_stake=c_stake)
+    gen = GenerateResult(selections_win=s_wins, max_net=max_net, bets=bets)
+    return gen.selection
+
+
 def update_bets(id: int) -> None:
     game = GameInstance.objects.get(pk=id)
-    result = list(map(int, game.result.split(",")))
+    # get result
+    result = get_result(game)
     heads_c = 0
     tails_c = 0
     # sort, calculate evens odd
