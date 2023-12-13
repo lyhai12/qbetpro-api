@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand
 from users.models import Role
 
 seed_perms_path = os.path.join(
-    BASE_DIR, "auths/management/commands/seed_admin_permissions.json"
+    BASE_DIR, "auths/management/commands/seed_public_permissions.json"
 )
 with open(seed_perms_path, "r") as file:
     raw = file.read()

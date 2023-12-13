@@ -15,17 +15,17 @@
         {
             "role": "agent",
             "module": "shop",
-            "access": ["read", "create", "update"]
+            "access": ["read", "create"]
         },
         {
             "role": "agent",
             "module": "user",
-            "access": ["read", "create", "update"]
+            "access": ["read"]
         },
         {
             "role": "supervisor",
             "module": "bet",
-            "access": ["read", "create"]
+            "access": ["read", "create", "update"]
         },
         {
             "role": "supervisor",
@@ -50,7 +50,7 @@
         {
             "role": "cashier",
             "module": "bet",
-            "access": ["read", "create"]
+            "access": ["read", "create", "update"]
         },
         {
             "role": "cashier",
