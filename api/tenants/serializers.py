@@ -13,11 +13,11 @@ class TenantSerializer(serializers.ModelSerializer):
         read_only_fields = ["created_at", "updated_at", "admin_email", "schema_name"]
 
     def validate_name(self, value):
-        if not re.match("^[a-zA-Z0-9]*$", value):
+        if not re.match("^[a-z0-9]*$", value):
             raise serializers.ValidationError(
                 {
                     "name": [
-                        "Invalid operator name! It must only contain alphanumeric characters."
+                        "Operator name should only contain alphanumeric lower-case characters."
                     ]
                 },
             )

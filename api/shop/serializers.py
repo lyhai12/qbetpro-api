@@ -22,9 +22,13 @@ class ShopSerializer(serializers.ModelSerializer):
         return super().validate(attrs)
 
     def validate_name(self, value):
-        if not re.match("^[a-zA-Z0-9]*$", value):
+        if not re.match("^[a-z0-9]*$", value):
             raise serializers.ValidationError(
-                {"name": ["Shop name should only contain alphanumeric characters."]},
+                {
+                    "name": [
+                        "Shop name should only contain alphanumeric lower-case characters."
+                    ]
+                },
             )
         return value
 
