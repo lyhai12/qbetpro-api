@@ -13,6 +13,8 @@ class GameSerializer(serializers.ModelSerializer):
 
 
 class GameInstanceSerializer(serializers.ModelSerializer):
+    game = serializers.SlugRelatedField(queryset=Game.objects.all(), slug_field="name")
+
     class Meta:
         model = GameInstance
         fields = "__all__"

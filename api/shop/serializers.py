@@ -54,10 +54,12 @@ class SummarySerializer(serializers.ModelSerializer):
         tomorrow = today + timedelta(1)
         start = datetime.combine(today, time())
         end = datetime.combine(tomorrow, time())
+        from_date = params.get("from", None)
+        to_date = params.get("to", None)
 
-        if "from" in params and "to" in params:
-            start = datetime.strptime(params["from"], date_format).date()
-            end = datetime.strptime(params["to"], date_format).date()
+        if from_date is not None and to_date is not None:
+            start = datetime.strptime(from_date, date_format)
+            end = datetime.strptime(to_date, date_format)
 
         start_balance = 0
         deposits = 0

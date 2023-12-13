@@ -41,8 +41,8 @@ class GameInstanceList(generics.ListCreateAPIView):
         if game_number is not None:
             self.queryset = self.queryset.filter(game_number=int(game_number))
         if start is not None and end is not None:
-            start = datetime.datetime.strptime(params["from"], date_format).date()
-            end = datetime.datetime.strptime(params["to"], date_format).date()
+            start = datetime.datetime.strptime(start, date_format)
+            end = datetime.datetime.strptime(end, date_format)
             self.queryset = self.queryset.filter(
                 created_at__lte=end, created_at__gte=start
             )
