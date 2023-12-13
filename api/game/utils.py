@@ -5,10 +5,9 @@ import random
 from bet.models import BetItem
 from config.settings import BASE_DIR
 from django.db.models import Q, Sum
+from game.algorithms.retaintion import GenerateResult, SelectionsWin
+from game.algorithms.utils import get_max_net, get_retaintion
 from game.models import GameInstance
-
-from .algorithms.retaintion import GenerateResult, SelectionsWin
-from .algorithms.utils import get_max_net, get_retaintion
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
 with open(keno_odds_path, "r") as file:
@@ -65,14 +64,14 @@ def get_result(game: GameInstance) -> list[int]:
     # generate result
     bets = BetItem.objects.filter(game=game)
     l_shop_bets = BetItem.objects.filter(
-        shop=shop, game__created_at__lte=game.created_at
+        bet__shop=shop, game__created_at__lte=game.created_at
     )
     l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
-    l_stake = l_stake if l_stake is not None else 0
+    l_stake = float(l_stake) if l_stake is not None else 0
     l_win = l_shop_bets.aggregate(Sum("win"))["win__sum"]
-    l_win = l_win if l_win is not None else 0
+    l_win = float(l_win) if l_win is not None else 0
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
-    c_stake = c_stake if c_stake is not None else 0
+    c_stake = float(c_stake) if c_stake is not None else 0
 
     s_wins = SelectionsWin(
         bets=bets,

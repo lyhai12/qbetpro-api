@@ -94,7 +94,8 @@ class GenerateResult:
                 for s in selections:
                     temp_s.add(s)
             elif total_net > self.max_net or len(temp_s) >= count:
-                return temp_s
+                break
+        return temp_s
 
     def sub_select(self):
         """
