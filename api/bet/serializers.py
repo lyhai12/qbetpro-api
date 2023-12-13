@@ -21,6 +21,24 @@ class BetItemSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["win", "bet", "odd"]
 
+    def validate(self, attrs):
+        hts = ["HEADS", "TAILS", "EVENS"]
+        if attrs["market"] == "Win":
+            nums = map(int, attrs["picks"].split(","))
+            for num in nums:
+                if num > 80 or num < 1:
+                    raise serializers.ValidationError(
+                        {"non_field_errors": ["Invalid bet selections."]}, code=400
+                    )
+        else:
+            pick = attrs["picks"]
+            if pick not in hts:
+                raise serializers.ValidationError(
+                    {"non_field_errors": ["Invalid bet selections."]}, code=400
+                )
+
+        return super().validate(attrs)
+
     def validate_game(self, game):
         if game.status != "OPEN":
             raise serializers.ValidationError(
