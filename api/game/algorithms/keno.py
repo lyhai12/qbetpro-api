@@ -57,7 +57,7 @@ class Keno:
     def calc_win(self, bet: BetItem) -> float:
         # handle based on market type
         if bet.market == "Heads and Tails":
-            return self.hte_result[bet.picks] * bet.stake
+            return self.hte_result[bet.picks] * int(bet.stake)
         else:
             picks = list(map(int, bet.picks.split(",")))
             picks.sort()
@@ -70,7 +70,7 @@ class Keno:
                     odd = keno_odds["Win"][str(total)][str(c)]
                 except KeyError:
                     odd = 0
-                win = odd * float(bet.stake)
+                win = odd * int(bet.stake)
                 return win
             return 0
 
@@ -92,7 +92,7 @@ def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
 
 def calc_max_win(bet: BetItem, wins: dict, sub_wins: dict):
     if bet.market == "Heads and Tails":
-        win = keno_odds["Heads and Tails"][bet.picks] * bet.stake
+        win = keno_odds["Heads and Tails"][bet.picks] * int(bet.stake)
         id = bet.picks
         wins[id] += win
     else:
@@ -107,7 +107,7 @@ def calc_max_win(bet: BetItem, wins: dict, sub_wins: dict):
             combs = combinations(picks, int(r))
             # for each combination calculate win
             for c in combs:
-                win = odd * float(bet.stake)
+                win = odd * int(bet.stake)
                 id = ",".join(c)
                 wins[id] += win
                 # add to sub wins
@@ -116,7 +116,7 @@ def calc_max_win(bet: BetItem, wins: dict, sub_wins: dict):
                 continue
             sub_combs = combinations(picks, int(sub_r))
             for sub_c in sub_combs:
-                sub_win = sub_odd * float(bet.stake)
+                sub_win = sub_odd * int(bet.stake)
                 sub_id = ",".join(sub_c)
 
                 sub_wins[f"{total_id}|{sub_id}"] += sub_win

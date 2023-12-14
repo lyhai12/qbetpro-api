@@ -8,7 +8,7 @@ def calc_game_turnover(game: Keno, bets: list[BetItem]):
     stake = 0
     win = 0
     for bet in bets:
-        stake += bet.stake
+        stake += int(bet.stake)
         win += game.calc_win(bet)
     if stake == 0:
         r = 100

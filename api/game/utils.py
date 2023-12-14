@@ -5,7 +5,7 @@ from datetime import datetime, time, timedelta
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from game.algorithms.retaintion import GenerateResult, SelectionsWin
 from game.algorithms.utils import get_max_net, get_retaintion
 from game.models import GameInstance
@@ -82,7 +82,7 @@ def get_result(game: GameInstance) -> list[int]:
         bet__shop=shop,
         game__created_at__lte=game.created_at,
         game__created_at__gte=from_time,
-    )
+    ).filter(~Q(bet__status="CANCELLED"))
     l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
     l_stake = float(l_stake) if l_stake is not None else 0
     l_win = l_shop_bets.aggregate(Sum("win"))["win__sum"]
