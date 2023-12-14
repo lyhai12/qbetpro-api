@@ -13,12 +13,11 @@ services:
       python manage.py init_public_permissions &&
       python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
       --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
-      python manage.py keno_handler &&
       python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./api:/usr/src/app
     ports:
-      - "8000:8000"
+      - "5500:8000"
     env_file:
       - ".env"
     depends_on:
