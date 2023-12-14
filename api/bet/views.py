@@ -16,11 +16,25 @@ class BetItemList(generics.ListCreateAPIView):
     serializer_class = BetItemSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
+    def get_queryset(self):
+        user = self.request.user
+        if user.shop is not None:
+            self.queryset = self.queryset.filter(bet__shop=user.shop)
+
+        return super().get_queryset()
+
 
 class BetItemDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = BetItem.objects.all().order_by("-id")
+    queryset = BetItem.objects.all()
     serializer_class = BetItemSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.shop is not None:
+            self.queryset = self.queryset.filter(bet__shop=user.shop)
+
+        return super().get_queryset()
 
 
 class BetList(generics.ListCreateAPIView):
@@ -28,11 +42,25 @@ class BetList(generics.ListCreateAPIView):
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
+    def get_queryset(self):
+        user = self.request.user
+        if user.shop is not None:
+            self.queryset = self.queryset.filter(shop=user.shop)
+
+        return super().get_queryset()
+
 
 class BetDetail(generics.RetrieveAPIView):
-    queryset = Bet.objects.all().order_by("-id")
+    queryset = Bet.objects.all()
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.shop is not None:
+            self.queryset = self.queryset.filter(shop=user.shop)
+
+        return super().get_queryset()
 
 
 class CancelBet(generics.UpdateAPIView):
