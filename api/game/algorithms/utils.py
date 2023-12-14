@@ -30,8 +30,7 @@ def get_retaintion(
     r1: int,
     r2: int,
     avg_bets_count: int,
-    avg_bets_games_count: int,
-    lm_bet_games_count: int,
+    max_bets_count: int,
     c_bets_count: int,
 ) -> float:
     # retaintion value based on game temprature
@@ -39,14 +38,18 @@ def get_retaintion(
     r_diff = r2 - r1
     r_mid = r_diff / 2
     r = r1
+    if avg_bets_count == 0:
+        return r
+
     if c_bets_count >= avg_bets_count:
         r += r_mid
         # get number of games whith bets count greater than the current value
-        offset_r = lm_bet_games_count / avg_bets_games_count
-        offset_r = 1 - offset_r
-        offset = r_mid * offset_r
-        r += offset
+        if c_bets_count >= max_bets_count:
+            offset_r = 1
+        else:
+            offset_r = c_bets_count / max_bets_count
+        r = r + (r_mid * offset_r)
     else:
-        offset_r = lm_bet_games_count / avg_bets_games_count
+        offset_r = c_bets_count / avg_bets_count
         r = r + (r_mid * offset_r)
     return r / 100

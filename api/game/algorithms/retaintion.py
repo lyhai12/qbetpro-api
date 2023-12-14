@@ -114,7 +114,6 @@ class GenerateResult:
         else:
             diff = 20 - len(temp_s)
             for i in range(diff):
-                # todo: there might be no unselected items
                 if len(self.unselected) == 0:
                     break
                 temp_s.add(
@@ -163,7 +162,7 @@ class GenerateResult:
         return selection
 
     def gen_result(self):
-        # generate 4 selections and choose the one that has close to net outcome
+        # generate 4 selections and choose the one that is close to net outcome
         selections = {
             "s1": list(map(int, self.sub_select())),
             "s2": list(map(int, self.get_random(20))),

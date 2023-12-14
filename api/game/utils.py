@@ -4,7 +4,7 @@ import random
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
-from django.db.models import Q, Sum
+from django.db.models import Count, Sum
 from game.algorithms.retaintion import GenerateResult, SelectionsWin
 from game.algorithms.utils import get_max_net, get_retaintion
 from game.models import GameInstance
@@ -76,15 +76,25 @@ def get_result(game: GameInstance) -> list[int]:
     s_wins = SelectionsWin(
         bets=bets,
     )
-    # r = get_retaintion(
-    #     r1=shop.min_retaintion,
-    #     r2=shop.max_retaintion,
-    #     avg_bets_count=10,
-    #     avg_bets_games_count=10,
-    #     lm_bet_games_count=10,
-    #     c_bets_count=bets.count(),
-    # )
-    r = (shop.max_retaintion - shop.min_retaintion) / 100
+    max_bets_count = 0
+    avg_bets_count = 0
+    c_sum = 0
+    bets_count = l_shop_bets.values("game__id").annotate(count=Count("game__id"))
+    if len(bets_count) > 0:
+        for bet_count in bets_count:
+            count = bet_count["count"]
+            c_sum += count
+            if count > max_bets_count:
+                max_bets_count = count
+        avg_bets_count = c_sum / len(bets_count)
+
+    r = get_retaintion(
+        r1=shop.min_retaintion,
+        r2=shop.max_retaintion,
+        avg_bets_count=avg_bets_count,
+        max_bets_count=max_bets_count,
+        c_bets_count=bets.count(),
+    )
     max_net = get_max_net(r=r, l_stake=l_stake, l_win=l_win, c_stake=c_stake)
     gen = GenerateResult(selections_win=s_wins, max_net=max_net, bets=bets)
     return gen.selection
