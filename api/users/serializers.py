@@ -81,7 +81,7 @@ class UserSerializer(serializers.ModelSerializer):
                             ]
                         },
                     )
-                tenant_user = AllTenantUser.objects.get(username=username)
+                tenant_user = AllTenantUser.objects.get(username=instance.username)
                 tenant_user.username = username
                 tenant_user.save()
 
