@@ -18,11 +18,23 @@ def calc_game_turnover(game: Keno, bets: list[BetItem]):
     return {"stake": stake, "win": win, "retaintion": r}
 
 
-def get_max_net(r, l_stake, l_win, c_stake) -> float:
-    offset = (l_stake - l_win) - (l_stake * r)
-    c_max_net = c_stake - (r * c_stake)
+def get_max_net(r1, r2, temp_r, l_stake, l_win, offset, c_stake) -> float:
+    avg_r = (r1 + r2 / 2) / 100
+    offset = (l_stake - l_win) - (l_stake * avg_r)
+    pos_offset = abs(offset)
+    c_max_net = c_stake - (temp_r * c_stake)
     # add % of offset based on max_net and current total_stake
-    max_net = c_max_net + (offset * r)
+    # 0.2 is taken in order to mitigate offset within 5 games
+    r_offset = c_stake / pos_offset
+    if r_offset < 1:
+        offset_value = (r_offset * 0.2) * offset
+    else:
+        if r_offset > 5:
+            offset_value = offset
+        else:
+            offset_value = offset * r_offset / 5
+
+    max_net = c_max_net + offset_value
     return max_net
 
 

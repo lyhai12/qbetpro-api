@@ -105,14 +105,21 @@ def get_result(game: GameInstance) -> list[int]:
                 max_bets_count = count
         avg_bets_count = c_sum / len(bets_count)
 
-    r = get_retaintion(
+    temp_r = get_retaintion(
         r1=shop.min_retaintion,
         r2=shop.max_retaintion,
         avg_bets_count=avg_bets_count,
         max_bets_count=max_bets_count,
         c_bets_count=bets.count(),
     )
-    max_net = get_max_net(r=r, l_stake=l_stake, l_win=l_win, c_stake=c_stake)
+    max_net = get_max_net(
+        r1=shop.min_retaintion,
+        r2=shop.max_retaintion,
+        temp_r=temp_r,
+        l_stake=l_stake,
+        l_win=l_win,
+        c_stake=c_stake,
+    )
     gen = GenerateResult(selections_win=s_wins, max_net=max_net, bets=bets)
     return gen.selection
 
