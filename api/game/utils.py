@@ -1,6 +1,7 @@
 import json
 import os
 import random
+from datetime import datetime, time, timedelta
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
@@ -59,12 +60,28 @@ def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
     return c
 
 
+def get_starting_time(choice: str) -> datetime:
+    now = datetime.now()
+    if choice == "hourly":
+        return now + timedelta(hours=-1)
+    elif choice == "daily":
+        return now + timedelta(days=-1)
+    elif choice == "weekly":
+        return now + timedelta(days=-7)
+    else:
+        return now + timedelta(days=-30)
+
+
 def get_result(game: GameInstance) -> list[int]:
     shop = game.shop
+    # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
+    from_time = get_starting_time(shop.duration)
     # generate result
     bets = BetItem.objects.filter(game=game)
     l_shop_bets = BetItem.objects.filter(
-        bet__shop=shop, game__created_at__lte=game.created_at
+        bet__shop=shop,
+        game__created_at__lte=game.created_at,
+        game__created_at__gte=from_time,
     )
     l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
     l_stake = float(l_stake) if l_stake is not None else 0

@@ -28,6 +28,18 @@ class Shop(models.Model):
         default=20,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
+    duration = models.CharField(
+        default="daily",
+        max_length=10,
+        choices=[
+            ["hourly", "hourly"],
+            ["daily", "daily"],
+            ["weekly", "weekly"],
+            ["monthly", "monthly"],
+        ],
+        null=False,
+        blank=False,
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
