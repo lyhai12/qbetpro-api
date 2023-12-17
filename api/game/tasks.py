@@ -6,7 +6,7 @@ from game.models import Game, GameInstance
 from shop.models import Shop
 
 from . import game_constants
-from .utils import create_keno_result, update_bets
+from .utils import update_game_instance
 
 
 @app.task
@@ -43,11 +43,7 @@ def manage_keno(**args):
                     else:
                         last_game = last_game[0]
                         game_number = last_game.game_number + 1
-                        rand_results = create_keno_result()
-                        last_game.result = ",".join(map(str, rand_results))
-                        last_game.status = "CLOSED"
-                        last_game.save()
-                        async_update_bets.delay(args=[last_game.id])
+                        async_update_game_instance.delay(args=[last_game.id])
                     # create new keno game
                     GameInstance.objects.create(
                         shop=shop, game=keno, game_number=game_number
@@ -55,5 +51,5 @@ def manage_keno(**args):
 
 
 @app.task
-def async_update_bets(**args):
-    update_bets(args["args"][0])
+def async_update_game_instance(**args):
+    update_game_instance(args["args"][0])

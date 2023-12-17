@@ -124,10 +124,13 @@ def get_result(game: GameInstance) -> list[int]:
     return gen.selection
 
 
-def update_bets(id: int) -> None:
+def update_game_instance(id: int) -> None:
     game = GameInstance.objects.get(pk=id)
     # get result
     result = get_result(game)
+    game.result = ",".join(map(str, result))
+    game.status = "CLOSED"
+    game.save()
     heads_c = 0
     tails_c = 0
     # sort, calculate evens odd
