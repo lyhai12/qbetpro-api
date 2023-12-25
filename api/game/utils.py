@@ -129,7 +129,10 @@ def update_game_instance(id: int) -> None:
     # get result
     result = get_result(game)
     random.shuffle(result)
+    # update result and result timestamp
+    now = datetime.now()
     game.result = ",".join(map(str, result))
+    game.result_timestamp = now
     game.status = "CLOSED"
     game.save()
     heads_c = 0

@@ -18,4 +18,14 @@ class GameInstanceSerializer(serializers.ModelSerializer):
     class Meta:
         model = GameInstance
         fields = "__all__"
-        read_only_fields = ["status", "result"]
+        read_only_fields = [
+            "id",
+            "game",
+            "shop",
+            "game_number",
+            "status",
+            "result",
+            "created_at",
+            "updated_at",
+            "result_timestamp",
+        ]

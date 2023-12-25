@@ -22,5 +22,6 @@ class GameInstance(models.Model):
     shop = models.ForeignKey(
         to=Shop, related_name="game_instances", on_delete=models.CASCADE, null=False
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
+    updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
+    result_timestamp = models.DateTimeField(null=True, blank=False)

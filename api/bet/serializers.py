@@ -1,8 +1,28 @@
+from game.serializers import GameInstanceSerializer
 from game.utils import get_market_odd
 from rest_framework import serializers
 from users.serializers import UserSerializer
 
 from .models import Bet, BetItem
+
+
+class BetItemReadSerializer(serializers.ModelSerializer):
+    game = GameInstanceSerializer(read_only=True)
+
+    class Meta:
+        model = BetItem
+        fields = [
+            "id",
+            "market",
+            "stake",
+            "picks",
+            "odd",
+            "game",
+            "win",
+            "bet",
+            "created_at",
+        ]
+        read_only_fields = ["win", "bet", "odd"]
 
 
 class BetItemSerializer(serializers.ModelSerializer):
@@ -47,6 +67,19 @@ class BetItemSerializer(serializers.ModelSerializer):
         return game
 
 
+class BetReadSerializer(serializers.ModelSerializer):
+    bet_items = BetItemReadSerializer(many=True, required=True)
+    owner = UserSerializer(
+        default=serializers.CreateOnlyDefault(serializers.CurrentUserDefault()),
+        read_only=True,
+    )
+
+    class Meta:
+        model = Bet
+        fields = "__all__"
+        read_only_fields = ["status", "owner", "shop", "owner"]
+
+
 class BetSerializer(serializers.ModelSerializer):
     bet_items = BetItemSerializer(many=True, required=True)
     owner = UserSerializer(
@@ -57,7 +90,7 @@ class BetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bet
         fields = "__all__"
-        read_only_fields = ["status", "owner", "is_active", "shop", "owner"]
+        read_only_fields = ["status", "owner", "shop", "owner"]
 
     def create(self, validated_data):
         user = self.context["request"].user
@@ -75,6 +108,7 @@ class BetSerializer(serializers.ModelSerializer):
                 )
             # get odd based on game
             bet_item["odd"] = get_market_odd(bet_item["market"], bet_item["picks"])
+
             BetItem.objects.create(**bet_item)
         return bet
 

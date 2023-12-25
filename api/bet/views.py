@@ -4,7 +4,9 @@ from rest_framework import generics
 
 from .models import Bet, BetItem
 from .serializers import (
+    BetItemReadSerializer,
     BetItemSerializer,
+    BetReadSerializer,
     BetSerializer,
     CancelBetSerializer,
     RedeemBetSerializer,
@@ -15,6 +17,11 @@ class BetItemList(generics.ListCreateAPIView):
     queryset = BetItem.objects.all().order_by("-id")
     serializer_class = BetItemSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            return BetItemReadSerializer
+        return super().get_serializer_class()
 
     def get_queryset(self):
         user = self.request.user
@@ -29,6 +36,11 @@ class BetItemDetail(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = BetItemSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            return BetItemReadSerializer
+        return super().get_serializer_class()
+
     def get_queryset(self):
         user = self.request.user
         if user.shop is not None:
@@ -42,6 +54,11 @@ class BetList(generics.ListCreateAPIView):
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            return BetReadSerializer
+        return super().get_serializer_class()
+
     def get_queryset(self):
         user = self.request.user
         if user.shop is not None:
@@ -54,6 +71,11 @@ class BetDetail(generics.RetrieveAPIView):
     queryset = Bet.objects.all()
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            return BetReadSerializer
+        return super().get_serializer_class()
 
     def get_queryset(self):
         user = self.request.user
