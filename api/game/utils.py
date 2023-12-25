@@ -128,6 +128,7 @@ def update_game_instance(id: int) -> None:
     game = GameInstance.objects.get(pk=id)
     # get result
     result = get_result(game)
+    random.shuffle(result)
     game.result = ",".join(map(str, result))
     game.status = "CLOSED"
     game.save()
