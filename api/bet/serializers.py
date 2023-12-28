@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from game.serializers import GameInstanceSerializer
 from game.utils import get_market_odd
 from rest_framework import serializers
@@ -73,6 +75,11 @@ class BetReadSerializer(serializers.ModelSerializer):
         default=serializers.CreateOnlyDefault(serializers.CurrentUserDefault()),
         read_only=True,
     )
+    now = serializers.SerializerMethodField("get_now", read_only=True)
+
+    def get_now(self, data):
+        now = datetime.now(tz=timezone.utc).isoformat()
+        return now
 
     class Meta:
         model = Bet
