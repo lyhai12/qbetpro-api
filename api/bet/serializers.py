@@ -8,40 +8,11 @@ from users.serializers import UserSerializer
 from .models import Bet, BetItem
 
 
-class BetItemReadSerializer(serializers.ModelSerializer):
-    game = GameInstanceSerializer(read_only=True)
-
-    class Meta:
-        model = BetItem
-        fields = [
-            "id",
-            "market",
-            "stake",
-            "picks",
-            "odd",
-            "game",
-            "win",
-            "bet",
-            "created_at",
-        ]
-        read_only_fields = ["win", "bet", "odd"]
-
-
 class BetItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = BetItem
-        fields = [
-            "id",
-            "market",
-            "stake",
-            "picks",
-            "odd",
-            "game",
-            "win",
-            "bet",
-            "created_at",
-        ]
-        read_only_fields = ["win", "bet", "odd"]
+        fields = "__all__"
+        read_only_fields = ["id", "win", "bet", "odd", "created_at", "updated_at"]
 
     def validate(self, attrs):
         hts = ["HEADS", "TAILS", "EVENS"]
@@ -69,22 +40,8 @@ class BetItemSerializer(serializers.ModelSerializer):
         return game
 
 
-class BetReadSerializer(serializers.ModelSerializer):
-    bet_items = BetItemReadSerializer(many=True, required=True)
-    owner = UserSerializer(
-        default=serializers.CreateOnlyDefault(serializers.CurrentUserDefault()),
-        read_only=True,
-    )
-    now = serializers.SerializerMethodField("get_now", read_only=True)
-
-    def get_now(self, data):
-        now = datetime.now(tz=timezone.utc).isoformat()
-        return now
-
-    class Meta:
-        model = Bet
-        fields = "__all__"
-        read_only_fields = ["status", "owner", "shop", "owner"]
+class BetItemReadSerializer(BetItemSerializer):
+    game = GameInstanceSerializer(read_only=True)
 
 
 class BetSerializer(serializers.ModelSerializer):
@@ -97,7 +54,7 @@ class BetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bet
         fields = "__all__"
-        read_only_fields = ["status", "owner", "shop", "owner"]
+        read_only_fields = ["id", "status", "owner", "shop", "created_at", "updated_at"]
 
     def create(self, validated_data):
         user = self.context["request"].user
@@ -120,14 +77,16 @@ class BetSerializer(serializers.ModelSerializer):
         return bet
 
 
-class CancelBetSerializer(serializers.ModelSerializer):
-    bet_items = BetItemSerializer(many=True, required=False, read_only=True)
+class BetReadSerializer(BetSerializer):
+    bet_items = BetItemReadSerializer(many=True, required=True)
+    now = serializers.SerializerMethodField("get_now", read_only=True)
 
-    class Meta:
-        model = Bet
-        fields = ["id", "shop", "status", "bet_items"]
-        read_only_fields = ["shop", "status", "bet_items"]
+    def get_now(self, data):
+        now = datetime.now(tz=timezone.utc).isoformat()
+        return now
 
+
+class CancelBetSerializer(BetReadSerializer):
     def update(self, instance, validated_data):
         # validate
         if instance.status != "PENDING":
@@ -146,14 +105,7 @@ class CancelBetSerializer(serializers.ModelSerializer):
         return instance
 
 
-class RedeemBetSerializer(serializers.ModelSerializer):
-    bet_items = BetItemSerializer(many=True, required=False, read_only=True)
-
-    class Meta:
-        model = Bet
-        fields = ["id", "shop", "status", "bet_items"]
-        read_only_fields = ["shop", "status", "bet_items"]
-
+class RedeemBetSerializer(BetReadSerializer):
     def update(self, instance, validated_data):
         if instance.status != "PENDING":
             raise serializers.ValidationError(
