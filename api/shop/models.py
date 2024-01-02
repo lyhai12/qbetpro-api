@@ -70,3 +70,42 @@ class Shop(models.Model):
 
         balance = total_stake - redeemed
         return balance
+
+
+class Jackpot(models.Model):
+    amount = models.DecimalField(
+        blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    accessed_at = models.DateTimeField(blank=False, null=True)
+    is_accessed = models.BooleanField(default=False)
+    shop = models.ForeignKey(
+        to=Shop,
+        related_name="jackpots",
+        on_delete=models.PROTECT,
+        null=False,
+        blank=False,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class Deposit(models.Model):
+    amount = models.DecimalField(
+        blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    type = models.CharField(
+        max_length=10,
+        default="deposit",
+        blank=False,
+        null=False,
+        choices=[["jackpot", "jackpot"], ["deposit", "deposit"]],
+    )
+    shop = models.ForeignKey(
+        to=Shop,
+        related_name="deposits",
+        on_delete=models.PROTECT,
+        null=False,
+        blank=False,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

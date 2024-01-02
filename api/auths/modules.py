@@ -5,6 +5,7 @@ class Modules(Enum):
     BET = "bet"
     DASHBOARD = "dashboard"
     GAME = "game"
+    JACKPOT = "jackpot"
     PERMISSION = "permission"
     ROLE = "role"
     SHOP = "shop"

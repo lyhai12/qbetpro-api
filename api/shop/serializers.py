@@ -7,7 +7,7 @@ from django.db.models import Sum
 from rest_framework import serializers
 from users.models import User
 
-from .models import Shop
+from .models import Jackpot, Shop
 
 
 class ShopSerializer(serializers.ModelSerializer):
@@ -131,3 +131,23 @@ class RecallBetSerializer(serializers.ModelSerializer):
             game_number = game_instance.game_number
             name = game_instance.game.name
         return f"Single, {name}-{game_number}"
+
+
+class JackpotSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Jackpot
+        fields = "__all__"
+        read_only_fields = [
+            "id",
+            "shop",
+            "is_accessed",
+            "accessed_at",
+            "created_at",
+            "updated_at",
+        ]
+
+    def create(self, validated_data):
+        shop_id = self.context.get("request").parser_context.get("kwargs").get("shop")
+        shop = Shop.objects.get(pk=shop_id)
+        validated_data["shop"] = shop
+        return super().create(validated_data)

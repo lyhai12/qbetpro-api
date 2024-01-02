@@ -8,8 +8,13 @@ from rest_framework import generics
 from rest_framework.filters import BaseFilterBackend
 from users.models import User
 
-from .models import Shop
-from .serializers import RecallBetSerializer, ShopSerializer, SummarySerializer
+from .models import Jackpot, Shop
+from .serializers import (
+    JackpotSerializer,
+    RecallBetSerializer,
+    ShopSerializer,
+    SummarySerializer,
+)
 
 
 class CustomFilterBackend(BaseFilterBackend):
@@ -79,4 +84,28 @@ class RecallBet(generics.ListAPIView):
         start = datetime.combine(today, time())
         end = datetime.combine(tomorrow, time())
         self.queryset = self.queryset.filter(created_at__lte=end, created_at__gte=start)
+        return super().get_queryset()
+
+
+class JackpotList(generics.ListCreateAPIView):
+    queryset = Jackpot.objects.all().order_by("-id")
+    serializer_class = JackpotSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.JACKPOT.value)]
+
+    def get_queryset(self):
+        # filter by shop id
+        shop_id = self.request.parser_context.get("kwargs").get("shop")
+        self.queryset = self.queryset.filter(shop=shop_id)
+        return super().get_queryset()
+
+
+class JackpotDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Jackpot.objects.all()
+    serializer_class = JackpotSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.JACKPOT.value)]
+
+    def get_queryset(self):
+        # filter by shop id
+        shop_id = self.request.parser_context.get("kwargs").get("shop")
+        self.queryset = self.queryset.filter(shop=shop_id)
         return super().get_queryset()
