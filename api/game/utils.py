@@ -6,9 +6,11 @@ from datetime import datetime, time, timedelta
 from bet.models import BetItem
 from config.settings import BASE_DIR
 from django.db.models import Count, Q, Sum
+from game.algorithms.jackpot import select_jackpot
 from game.algorithms.retaintion import GenerateResult, SelectionsWin
-from game.algorithms.utils import get_max_net, get_retaintion
+from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
 from game.models import GameInstance
+from shop.models import Jackpot
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
 with open(keno_odds_path, "r") as file:
@@ -87,6 +89,13 @@ def get_result(game: GameInstance) -> list[int]:
     l_stake = float(l_stake) if l_stake is not None else 0
     l_win = l_shop_bets.aggregate(Sum("win"))["win__sum"]
     l_win = float(l_win) if l_win is not None else 0
+    l_jackpot_total = Jackpot.objects.filter(
+        shop=shop,
+        is_active=False,
+        accessed_at__lte=game.created_at,
+        accessed_at__gte=from_time,
+    ).aggregate(Sum("amount"))["amount__sum"]
+    l_jackpot_total = float(l_jackpot_total) if l_jackpot_total is not None else 0
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
 
@@ -105,12 +114,13 @@ def get_result(game: GameInstance) -> list[int]:
                 max_bets_count = count
         avg_bets_count = c_sum / len(bets_count)
 
-    temp_r = get_retaintion(
-        r1=shop.min_retaintion,
-        r2=shop.max_retaintion,
+    temperature = get_temperature(
         avg_bets_count=avg_bets_count,
         max_bets_count=max_bets_count,
         c_bets_count=bets.count(),
+    )
+    temp_r = get_retaintion(
+        r1=shop.min_retaintion, r2=shop.max_retaintion, temperature=temperature
     )
     max_net = get_max_net(
         r1=shop.min_retaintion,
@@ -118,14 +128,33 @@ def get_result(game: GameInstance) -> list[int]:
         temp_r=temp_r,
         l_stake=l_stake,
         l_win=l_win,
+        l_jackpot_total=l_jackpot_total,
         c_stake=c_stake,
     )
-    gen = GenerateResult(selections_win=s_wins, max_net=max_net, bets=bets)
+    # select from active jackpots
+    jackpots = Jackpot.objects.filter(shop=game.shop, is_active=True)
+    jackpot, jackpot_selections = select_jackpot(
+        jackpots=jackpots, bet_items=bets, temperature=temperature
+    )
+    if jackpot is not None:
+        jackpot.is_active = False
+        jackpot.accessed_at = datetime.now()
+        jackpot.save()
+
+    jackpot_amount = float(jackpot.amount) if jackpot is not None else 0
+    gen = GenerateResult(
+        selections_win=s_wins,
+        max_net=max_net,
+        bets=bets,
+        jackpot_selections=jackpot_selections,
+        jackpot_amount=jackpot_amount,
+    )
     return gen.selection
 
 
 def update_game_instance(id: int) -> None:
     game = GameInstance.objects.get(pk=id)
+
     # get result
     result = get_result(game)
     random.shuffle(result)

@@ -45,7 +45,7 @@ def manage_keno(**args):
                         game_number = last_game.game_number + 1
                         async_update_game_instance.delay(args=[last_game.id])
                     # create new keno game
-                    result_timestamp = now.date() + timedelta(
+                    result_timestamp = datetime.now() + timedelta(
                         minutes=game_constants.KENO_CDM
                     )
                     GameInstance.objects.create(

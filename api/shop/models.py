@@ -77,7 +77,7 @@ class Jackpot(models.Model):
         blank=False, null=False, decimal_places=2, max_digits=10
     )
     accessed_at = models.DateTimeField(blank=False, null=True)
-    is_accessed = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
     shop = models.ForeignKey(
         to=Shop,
         related_name="jackpots",

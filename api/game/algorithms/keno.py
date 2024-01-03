@@ -1,6 +1,7 @@
 import json
 import os
 import random
+from collections import defaultdict
 from itertools import combinations
 
 from config.settings import BASE_DIR
@@ -120,3 +121,20 @@ def calc_max_win(bet: BetItem, wins: dict, sub_wins: dict):
                 sub_id = ",".join(sub_c)
 
                 sub_wins[f"{total_id}|{sub_id}"] += sub_win
+
+
+def get_bets_max_win_without_ht(bet_items: list[BetItem]) -> dict:
+    # not considering heads and tails selections
+    bet_max_win = defaultdict(list)
+    for bet in bet_items:
+        # if not number selction remove it from result
+        if bet.market != "Win":
+            continue
+        # calculate max win and append it to the dictionary
+        total_len = len(bet.picks.split(","))
+        odd = keno_odds["Win"][str(total_len)][str(total_len)]
+        max_win = bet.stake * odd
+        max_win = str(int(max_win))
+        bet_max_win[max_win].append(bet)
+
+    return bet_max_win

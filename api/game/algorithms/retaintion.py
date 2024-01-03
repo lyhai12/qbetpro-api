@@ -47,17 +47,25 @@ class SelectionsWin:
 
 class GenerateResult:
     def __init__(
-        self, selections_win: SelectionsWin, max_net: int, bets: list[BetItem]
+        self,
+        selections_win: SelectionsWin,
+        max_net: int,
+        bets: list[BetItem],
+        jackpot_selections: list[str],
+        jackpot_amount: float,
     ) -> None:
         self.s_wins = selections_win.s_wins
         self.sub_wins = selections_win.sub_wins
         self.s_wins_cpy = selections_win.s_wins.copy()
         self.selection: list[int] = []
         self.max_net = max_net
+        self.max_net_with_jackpot = max_net + jackpot_amount
         self.net = 0
         self.bets = bets
         self.nums = [str(n) for n in range(1, 81)]
         self.unselected: list[int] = selections_win.unselected
+        self.jackpot_selections = set(map(int, jackpot_selections))
+        self.jackpot_amount = jackpot_amount
         self.gen_result()
 
     def get_total_win(self, temp_s: set, selections: set) -> float:
@@ -144,30 +152,55 @@ class GenerateResult:
         return rand_selection
 
     def get_best_selection(self, selections: dict) -> str:
-        selection = selections["s1"]
+        selections_ls = {}
+        for k, v in selections.items():
+            selections_ls[k] = list(v)
+        selection = selections_ls["s1"]
         game = Keno("0", "0", selection)
         net = calc_game_turnover(game, self.bets)
-        s_min = abs(self.max_net - net["win"])
+        s_min = abs(self.max_net_with_jackpot - net["win"])
 
-        for k, v in selections.items():
+        for k, v in selections_ls.items():
             if k == "s1":
                 continue
             game = Keno("0", "0", v)
             net = calc_game_turnover(game, self.bets)
-            new_min = abs(self.max_net - net["win"])
+            new_min = abs(self.max_net_with_jackpot - net["win"])
             if new_min < s_min:
                 s_min = new_min
                 selection = v
 
         return selection
 
+    def selections_with_jackpot(self, selections: dict):
+        # iteratre through selections and make sure the jackpot selections are present
+        for key, selection in selections.items():
+            for jk in self.jackpot_selections:
+                selections[key].add(jk)
+            overflow = len(selections[key]) - 20
+            if overflow > 0:
+                for i in range(overflow):
+                    j = 0
+                    while True:
+                        item = selections[key][j]
+                        if item not in self.jackpot_selections:
+                            selection[key].remove(item)
+                            break
+                        j += 1
+        return selections
+
     def gen_result(self):
         # generate 4 selections and choose the one that is close to net outcome
+        s1 = list(map(int, self.sub_select()))
+        s1.reverse()
         selections = {
-            "s1": list(map(int, self.sub_select())),
-            "s2": list(map(int, self.get_random(20))),
-            "s3": list(map(int, self.get_random(20))),
-            "s4": list(map(int, self.nums)),
+            "s1": set(s1),
+            "s2": set(map(int, self.get_random(20))),
+            "s3": set(map(int, self.get_random(20))),
+            "s4": set(map(int, self.nums)),
         }
+        # add the jackpot numbers to the selections
+        if len(self.jackpot_selections) > 0:
+            selections = self.selections_with_jackpot(selections)
         s = self.get_best_selection(selections)
-        self.selection = s
+        self.selection = list(s)
