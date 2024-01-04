@@ -179,12 +179,13 @@ class GenerateResult:
                 selections[key].add(jk)
             overflow = len(selections[key]) - 20
             if overflow > 0:
+                selection_list = list(selections[key])
+                j = 0
                 for i in range(overflow):
-                    j = 0
                     while True:
-                        item = selections[key][j]
+                        item = selection_list[j]
                         if item not in self.jackpot_selections:
-                            selection[key].remove(item)
+                            selections[key].remove(item)
                             break
                         j += 1
         return selections
