@@ -8,12 +8,13 @@ from shop.models import Jackpot
 def get_jackpot_bet(bet_items: list[BetItem], bets_count: dict) -> BetItem:
     # return the bet item that was placed at first
     selected_bet_item = None
-    min_time = datetime.now()
     for bet_item in bet_items:
         if bets_count[bet_item.picks] == 1:
-            if bet_item.created_at < min_time:
-                min_time = bet_item.created_at
+            if selected_bet_item is None:
                 selected_bet_item = bet_item
+            else:
+                if bet_item.created_at < selected_bet_item.created_at:
+                    selected_bet_item = bet_item
     return selected_bet_item
 
 
