@@ -1,14 +1,19 @@
+from datetime import datetime
+
 from bet.models import BetItem
-from game.algorithms.keno import get_bets_max_win_without_ht
+from game.algorithms.keno import get_bets_max_win_and_count_without_ht
 from shop.models import Jackpot
 
 
-def get_jackpot_bet(bet_items: list[BetItem]) -> BetItem:
+def get_jackpot_bet(bet_items: list[BetItem], bets_count: dict) -> BetItem:
     # return the bet item that was placed at first
-    selected_bet_item = bet_items[0]
+    selected_bet_item = None
+    min_time = datetime.now()
     for bet_item in bet_items:
-        if bet_item.created_at < selected_bet_item.created_at:
-            selected_bet_item = bet_item
+        if bets_count[bet_item.picks] == 1:
+            if bet_item.created_at < min_time:
+                min_time = bet_item.created_at
+                selected_bet_item = bet_item
     return selected_bet_item
 
 
@@ -26,7 +31,7 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
     # if there is no jackpot return
     if len(jackpots) == 0:
         return selected_jackpot, selected_nums
-    bets_max_win = get_bets_max_win_without_ht(bet_items)
+    bets_max_win, bets_count = get_bets_max_win_and_count_without_ht(bet_items)
     # if temperature is lower than average don't access jackpots
 
     # ignore temprature for now
@@ -37,8 +42,11 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
         # check if jackpot amount is found in bets_max_win
         str_amount = str(int(jackpot.amount))
         if str_amount in bets_max_win:
+            jk = get_jackpot_bet(bets_max_win[str_amount], bets_count)
+            if jk is None:
+                return selected_jackpot, selected_nums
             selected_jackpot = jackpot
-            selected_nums = get_jackpot_bet(bets_max_win[str_amount]).picks.split(",")
-            break
+            selected_nums = jk.picks.split(",")
+            return selected_jackpot, selected_nums
 
     return selected_jackpot, selected_nums
