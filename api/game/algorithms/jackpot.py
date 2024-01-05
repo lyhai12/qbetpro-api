@@ -1,15 +1,24 @@
 from datetime import datetime
 
 from bet.models import BetItem
-from game.algorithms.keno import get_bets_max_win_and_count_without_ht
+from game.algorithms.keno import max_win_and_selections_count_without_ht
 from shop.models import Jackpot
 
 
-def get_jackpot_bet(bet_items: list[BetItem], bets_count: dict) -> BetItem:
+def is_bet_unique(bet_item: BetItem, selections_count: dict) -> bool:
+    selections = bet_item.picks.split(",")
+    for selection in selections:
+        if selections_count[selection] > 1:
+            return False
+
+    return True
+
+
+def get_jackpot_bet(bet_items: list[BetItem], selections_count: dict) -> BetItem:
     # return the bet item that was placed at first
     selected_bet_item = None
     for bet_item in bet_items:
-        if bets_count[bet_item.picks] == 1:
+        if is_bet_unique(bet_item, selections_count):
             if selected_bet_item is None:
                 selected_bet_item = bet_item
             else:
@@ -32,7 +41,7 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
     # if there is no jackpot return
     if len(jackpots) == 0:
         return selected_jackpot, selected_nums
-    bets_max_win, bets_count = get_bets_max_win_and_count_without_ht(bet_items)
+    bets_max_win, selections_count = max_win_and_selections_count_without_ht(bet_items)
     # if temperature is lower than average don't access jackpots
 
     # ignore temprature for now
@@ -43,7 +52,7 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
         # check if jackpot amount is found in bets_max_win
         str_amount = str(int(jackpot.amount))
         if str_amount in bets_max_win:
-            jk = get_jackpot_bet(bets_max_win[str_amount], bets_count)
+            jk = get_jackpot_bet(bets_max_win[str_amount], selections_count)
             if jk is None:
                 return selected_jackpot, selected_nums
             selected_jackpot = jackpot

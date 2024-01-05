@@ -123,21 +123,23 @@ def calc_max_win(bet: BetItem, wins: dict, sub_wins: dict):
                 sub_wins[f"{total_id}|{sub_id}"] += sub_win
 
 
-def get_bets_max_win_and_count_without_ht(bet_items: list[BetItem]) -> dict:
+def max_win_and_selections_count_without_ht(bet_items: list[BetItem]) -> dict:
     # not considering heads and tails selections
     bets_max_win = defaultdict(list)
-    bets_count = defaultdict(int)
+    selections_count = defaultdict(int)
     for bet in bet_items:
         # if not number selction remove it from result
         if bet.market != "Win":
             continue
         # update count
-        bets_count[bet.picks] += 1
         # calculate max win and append it to the dictionary
-        total_len = len(bet.picks.split(","))
+        selections = bet.picks.split(",")
+        total_len = len(selections)
+        for selection in selections:
+            selections_count[selection] += 1
         odd = keno_odds["Win"][str(total_len)][str(total_len)]
         max_win = float(bet.stake) * odd
         max_win = str(int(max_win))
         bets_max_win[max_win].append(bet)
 
-    return bets_max_win, bets_count
+    return bets_max_win, selections_count
