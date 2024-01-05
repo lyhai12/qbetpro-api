@@ -182,12 +182,12 @@ class GenerateResult:
                 selection_list = list(selections[key])
                 j = 0
                 for i in range(overflow):
-                    while True:
-                        item = selection_list[j]
+                    for z in range(j, len(selection_list)):
+                        j += 1
+                        item = selection_list[z]
                         if item not in self.jackpot_selections:
                             selections[key].remove(item)
                             break
-                        j += 1
         return selections
 
     def gen_result(self):

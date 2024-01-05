@@ -28,8 +28,11 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
         return selected_jackpot, selected_nums
     bets_max_win = get_bets_max_win_without_ht(bet_items)
     # if temperature is lower than average don't access jackpots
-    if temperature < 0.5:
-        return selected_jackpot, selected_nums
+
+    # ignore temprature for now
+    # if temperature < 0.5:
+    #     return selected_jackpot, selected_nums
+
     for jackpot in jackpots:
         # check if jackpot amount is found in bets_max_win
         str_amount = str(int(jackpot.amount))
