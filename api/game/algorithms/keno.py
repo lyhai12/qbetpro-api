@@ -136,7 +136,7 @@ def get_bets_max_win_and_count_without_ht(bet_items: list[BetItem]) -> dict:
         # calculate max win and append it to the dictionary
         total_len = len(bet.picks.split(","))
         odd = keno_odds["Win"][str(total_len)][str(total_len)]
-        max_win = bet.stake * odd
+        max_win = float(bet.stake) * odd
         max_win = str(int(max_win))
         bets_max_win[max_win].append(bet)
 
