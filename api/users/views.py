@@ -10,7 +10,7 @@ from .models import Role
 from .serializers import RoleSerializer, UserSerializer
 
 
-class CustomFilterBackend(BaseFilterBackend):
+class RoleFilterBackend(BaseFilterBackend):
     def get_schema_fields(self, view):
         return [
             coreapi.Field(name="query", location="query", required=False, type="string")
@@ -24,7 +24,22 @@ class CustomFilterBackend(BaseFilterBackend):
         return queryset
 
 
+class UserFilterBackend(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        return [
+            coreapi.Field(name="shop", location="query", required=False, type="string")
+        ]
+
+    def filter_queryset(self, request, queryset, view):
+        params = request.query_params
+        if "shop" in params:
+            shop = params["shop"]
+            return queryset.filter(shop__id=shop)
+        return queryset
+
+
 class UserList(generics.ListCreateAPIView):
+    filter_backends = [UserFilterBackend]
     queryset = get_user_model().objects.all().order_by("-id")
     serializer_class = UserSerializer
     permission_classes = [IsAuthorized.with_module(Modules.USER.value)]
@@ -47,7 +62,7 @@ class UserDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 class RoleList(generics.ListCreateAPIView):
-    filter_backends = [CustomFilterBackend]
+    filter_backends = [RoleFilterBackend]
     queryset = Role.objects.all().order_by("-id")
     serializer_class = RoleSerializer
     permission_classes = [IsAuthorized.with_module(Modules.ROLE.value)]
