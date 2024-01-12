@@ -56,7 +56,7 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
             if jk is None:
                 return selected_jackpot, selected_nums
             selected_jackpot = jackpot
-            selected_nums = jk.picks.split(",")
+            selected_nums = map(int, jk.picks.split(","))
             return selected_jackpot, selected_nums
 
     return selected_jackpot, selected_nums

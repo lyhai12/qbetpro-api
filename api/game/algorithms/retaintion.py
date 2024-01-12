@@ -51,7 +51,7 @@ class GenerateResult:
         selections_win: SelectionsWin,
         max_net: int,
         bets: list[BetItem],
-        jackpot_selections: list[str],
+        jackpot_selections: list[int],
         jackpot_amount: float,
     ) -> None:
         self.s_wins = selections_win.s_wins

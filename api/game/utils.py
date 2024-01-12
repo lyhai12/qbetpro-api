@@ -136,11 +136,6 @@ def get_result(game: GameInstance) -> list[int]:
     jackpot, jackpot_selections = select_jackpot(
         jackpots=jackpots, bet_items=bets, temperature=temperature
     )
-    if jackpot is not None:
-        jackpot.is_active = False
-        jackpot.accessed_at = datetime.now()
-        jackpot.save()
-
     jackpot_amount = float(jackpot.amount) if jackpot is not None else 0
     gen = GenerateResult(
         selections_win=s_wins,
@@ -149,7 +144,17 @@ def get_result(game: GameInstance) -> list[int]:
         jackpot_selections=jackpot_selections,
         jackpot_amount=jackpot_amount,
     )
-    return gen.selection
+    result = gen.selection
+    random.shuffle(result)
+    if jackpot is not None:
+        jackpot.is_active = False
+        jackpot.accessed_at = datetime.now()
+        jackpot.save()
+        jk1 = jackpot_selections[0]
+        result.remove(jk1)
+        result.append(jk1)
+
+    return result
 
 
 def update_game_instance(id: int) -> None:
@@ -157,7 +162,6 @@ def update_game_instance(id: int) -> None:
 
     # get result
     result = get_result(game)
-    random.shuffle(result)
     # update result and result timestamp
     now = datetime.now()
     game.result = ",".join(map(str, result))
