@@ -6,6 +6,7 @@ from auths.permissions import IsAuthorized
 from bet.models import Bet
 from rest_framework import generics
 from rest_framework.filters import BaseFilterBackend
+from rest_framework.serializers import ValidationError
 from users.models import User
 
 from .models import Jackpot, Shop
@@ -109,3 +110,10 @@ class JackpotDetail(generics.RetrieveUpdateDestroyAPIView):
         shop_id = self.request.parser_context.get("kwargs").get("shop")
         self.queryset = self.queryset.filter(shop=shop_id)
         return super().get_queryset()
+
+    def perform_destroy(self, instance):
+        if not instance.is_active:
+            raise ValidationError(
+                {"non_field_errors": ["Jackpot is not active anymore"]},
+            )
+        return super().perform_destroy(instance)
