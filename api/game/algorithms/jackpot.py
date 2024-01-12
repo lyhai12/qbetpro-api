@@ -54,7 +54,7 @@ def select_jackpot(jackpots: Jackpot, bet_items: list[BetItem], temperature: flo
         if str_amount in bets_max_win:
             jk = get_jackpot_bet(bets_max_win[str_amount], selections_count)
             if jk is None:
-                return selected_jackpot, selected_nums
+                continue
             selected_jackpot = jackpot
             selected_nums = map(int, jk.picks.split(","))
             return selected_jackpot, selected_nums
