@@ -1,5 +1,5 @@
 from django.db import models
-from shop.models import Shop
+from shop.models import Jackpot, Shop
 
 
 class Game(models.Model):
@@ -21,6 +21,12 @@ class GameInstance(models.Model):
     result = models.CharField(max_length=100, null=False, blank=True, default="")
     shop = models.ForeignKey(
         to=Shop, related_name="game_instances", on_delete=models.CASCADE, null=False
+    )
+    jackpot = models.ForeignKey(
+        to=Jackpot,
+        related_name="game_instance",
+        on_delete=models.DO_NOTHING,
+        null=False,
     )
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)

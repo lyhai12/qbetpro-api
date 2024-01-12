@@ -147,6 +147,7 @@ def get_result(game: GameInstance) -> list[int]:
     result = gen.selection
     random.shuffle(result)
     if jackpot is not None:
+        game.jackpot = jackpot
         jackpot.is_active = False
         jackpot.accessed_at = datetime.now()
         jackpot.save()

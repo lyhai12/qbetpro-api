@@ -24,6 +24,7 @@ class GameInstanceSerializer(serializers.ModelSerializer):
             "shop",
             "game_number",
             "status",
+            "jackpot",
             "result",
             "created_at",
             "updated_at",
