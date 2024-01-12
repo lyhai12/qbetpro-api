@@ -1,7 +1,7 @@
 import json
 import os
 import random
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
