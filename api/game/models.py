@@ -26,7 +26,7 @@ class GameInstance(models.Model):
         to=Jackpot,
         related_name="game_instance",
         on_delete=models.DO_NOTHING,
-        null=False,
+        null=True,
     )
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
