@@ -17,6 +17,10 @@ with open(keno_odds_path, "r") as file:
     raw = file.read()
     keno_odds = json.loads(raw)
 
+odds = set()
+for k, v in keno_odds["Win"].items():
+    odds.add(v[k])
+
 
 class ShopSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
@@ -156,10 +160,6 @@ class JackpotSerializer(serializers.ModelSerializer):
 
     def validate_amount(self, amount):
         # check if amount is divisible by keno odds
-        odds = set()
-        for k_odds in keno_odds["Win"].values():
-            for odd in k_odds.values():
-                odds.add(odd)
         for odd in odds:
             if amount % odd == 0:
                 return amount
