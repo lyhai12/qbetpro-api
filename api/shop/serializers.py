@@ -161,7 +161,7 @@ class JackpotSerializer(serializers.ModelSerializer):
     def validate_amount(self, amount):
         # check if amount is divisible by keno odds
         for odd in odds:
-            if amount % odd == 0:
+            if float(amount) % odd == 0:
                 return amount
         raise serializers.ValidationError(
             {
