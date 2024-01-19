@@ -83,6 +83,7 @@ TEST_RUNNER = "django.test.runner.DiscoverRunner"
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
 
+SUB_DOMAIN_ROUTING = False
 
 # Middlewares
 

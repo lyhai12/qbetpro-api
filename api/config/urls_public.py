@@ -20,7 +20,10 @@ schema_view = get_schema_view(
     permission_classes=(permissions.AllowAny,),
 )
 
-API_PATH = "api/v1"
+if settings.SUB_DOMAIN_ROUTING:
+    API_PATH = "api/v1"
+else:
+    API_PATH = "api/v1/<str:schema_name>"
 
 
 urlpatterns = [
