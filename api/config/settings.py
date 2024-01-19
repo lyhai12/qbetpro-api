@@ -73,6 +73,7 @@ TENANT_APPS = [
     "shop",
     "game",
     "bet",
+    "dashboard",
 ]
 
 TENANT_MODEL = "tenants.tenant"

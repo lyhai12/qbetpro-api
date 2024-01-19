@@ -44,6 +44,7 @@ urlpatterns = [
     path(f"{API_PATH}/tenants/", include("tenants.urls"), name="tenants"),
     path(f"{API_PATH}/shops/", include("shop.urls"), name="shops"),
     path(f"{API_PATH}/bets/", include("bet.urls"), name="bets"),
+    path(f"{API_PATH}/dashboard/", include("dashboard.urls"), name="dashboard"),
 ]
 
 if settings.DEBUG:

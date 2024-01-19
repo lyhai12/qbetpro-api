@@ -71,6 +71,7 @@ class Profile(generics.RetrieveUpdateAPIView):
 
 class Password(generics.UpdateAPIView):
     serializer_class = PasswordSerializer
+    permission_classes = [IsAuthenticated]
 
     def update_password(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)

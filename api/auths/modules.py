@@ -13,7 +13,7 @@ class Modules(Enum):
 
 
 class AdminModules(Enum):
-    DASHBOARD = "dashboard"
+    ADMIN_DASHBOARD = "admin_dashboard"
     PERMISSION = "permission"
     ROLE = "role"
     TENANT = "tenant"
