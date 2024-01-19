@@ -1,4 +1,4 @@
-def get_monthly_revenue():
+def get_monthly_profit():
     data = [
         {
             "jan": 150000,
@@ -23,6 +23,13 @@ def get_monthly_revenue():
     return data
 
 
-def get_daily_revenue():
-    data = [100, 200, 150, 300, 100, 500, 250]
+def get_daily_profit():
+    data = [
+        {"1": 200},
+        {"2": 175},
+        {"3": 125},
+        {"4": 250},
+        {"5": 500},
+        {"today": 400},
+    ]
     return data

@@ -3,7 +3,7 @@ from auths.permissions import IsAuthorized
 from rest_framework import generics, status
 from rest_framework.response import Response
 
-from .utils import get_daily_revenue, get_monthly_revenue
+from .utils import get_daily_profit, get_monthly_profit
 
 
 class Dashboard(generics.RetrieveAPIView):
@@ -34,8 +34,8 @@ class Dashboard(generics.RetrieveAPIView):
                 "this_month": 150,
                 "change": -0.5,
             },
-            "monthly_revenue": get_monthly_revenue(),
-            "daily_revenue": get_daily_revenue(),
+            "monthly_profit": get_monthly_profit(),
+            "daily_profit": get_daily_profit(),
             "shops_location": shops_location,
         }
         return Response(
