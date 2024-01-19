@@ -3,6 +3,13 @@ from rest_framework import permissions
 from .models import Permission
 
 
+class IsOwnSelve(permissions.BasePermission):
+    message = "Access Denied: can't perform actions on other user data"
+
+    def has_object_permission(self, request, view, obj):
+        return bool(obj.id == request.user.id)
+
+
 class IsOwner(permissions.BasePermission):
     message = "Access Denied: Owner user only"
 

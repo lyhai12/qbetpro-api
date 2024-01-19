@@ -88,10 +88,9 @@ class UserSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
 
-class PasswordSetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = ["password"]
+class PasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(max_length=50, required=True)
+    new_password = serializers.CharField(max_length=50, required=True)
 
 
 class RoleSerializer(serializers.ModelSerializer):

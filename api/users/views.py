@@ -1,13 +1,15 @@
 import coreapi
 from auths.modules import Modules
-from auths.permissions import IsAuthorized
+from auths.permissions import IsAuthenticated, IsAuthorized, IsOwnSelve
 from django.contrib.auth import get_user_model
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.filters import BaseFilterBackend
 from rest_framework.response import Response
 
 from .models import Role
-from .serializers import RoleSerializer, UserSerializer
+from .serializers import PasswordSerializer, RoleSerializer, UserSerializer
+
+User = get_user_model()
 
 
 class RoleFilterBackend(BaseFilterBackend):
@@ -40,7 +42,7 @@ class UserFilterBackend(BaseFilterBackend):
 
 class UserList(generics.ListCreateAPIView):
     filter_backends = [UserFilterBackend]
-    queryset = get_user_model().objects.all().order_by("-id")
+    queryset = User.objects.all().order_by("-id")
     serializer_class = UserSerializer
     permission_classes = [IsAuthorized.with_module(Modules.USER.value)]
 
@@ -56,9 +58,52 @@ class UserList(generics.ListCreateAPIView):
 
 
 class UserDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = get_user_model().objects.all().order_by("-id")
+    queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [IsAuthorized.with_module(Modules.USER.value)]
+
+
+class Profile(generics.RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated, IsOwnSelve]
+
+
+class Password(generics.UpdateAPIView):
+    serializer_class = PasswordSerializer
+
+    def update_password(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        user = request.user
+        if serializer.is_valid(raise_exception=True):
+            new_password = serializer.validated_data["new_password"]
+            current_password = serializer.validated_data["current_password"]
+            if not user.check_password(current_password):
+                raise serializers.ValidationError(
+                    {"current_password": ["Wrong current password."]}
+                )
+            user.set_password(new_password)
+            user.save()
+            return Response(
+                {
+                    "message": "Password updated.",
+                },
+                status=status.HTTP_200_OK,
+            )
+        return Response(
+            {
+                "non_field_errors": [
+                    "Something went wrong while updating your password."
+                ]
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    def put(self, request, *args, **kwargs):
+        return self.update_password(request, *args, **kwargs)
+
+    def patch(self, request, *args, **kwargs):
+        return self.update_password(request, *args, **kwargs)
 
 
 class RoleList(generics.ListCreateAPIView):
@@ -69,7 +114,7 @@ class RoleList(generics.ListCreateAPIView):
 
 
 class RoleDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Role.objects.all().order_by("-id")
+    queryset = Role.objects.all()
     serializer_class = RoleSerializer
     permission_classes = [IsAuthorized.with_module(Modules.ROLE.value)]
 

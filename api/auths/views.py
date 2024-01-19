@@ -62,7 +62,7 @@ class Login(generics.CreateAPIView):
                 status=status.HTTP_201_CREATED,
             )
         return Response(
-            {"non_field_errors": ["invalid credentials"]},
+            {"non_field_errors": ["Invalid credentials."]},
             status=status.HTTP_401_UNAUTHORIZED,
         )
 
