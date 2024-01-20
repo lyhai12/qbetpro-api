@@ -16,11 +16,6 @@ class Dashboard(generics.RetrieveAPIView):
     permission_classes = [IsAuthorized.with_module(Modules.DASHBOARD.value)]
 
     def get(self, request, *args, **kwargs):
-        shops_location = {
-            "addis_ababa": 2,
-            "hawassa": 10,
-        }
-
         data = {
             "profit": {
                 "all_time": 200000.0,
@@ -46,11 +41,14 @@ class Dashboard(generics.RetrieveAPIView):
                 "this_month": 707302,
                 "change": 0.4,
             },
-            "monthly_profit": get_monthly_profit(),
-            "daily_profit": get_daily_profit(),
-            "region_profit": get_profit_by_region(),
-            "region_shops": get_shops_by_region(),
-            "region_users": get_users_by_region(),
+            "monthly": {"profit": get_monthly_profit()},
+            "daily": {"profit": get_daily_profit()},
+            "region": {
+                "profit": get_profit_by_region(),
+                "shops": get_shops_by_region(),
+                "users": get_users_by_region(),
+                "stakes": get_users_by_region(),
+            },
         }
         return Response(
             data=data,
