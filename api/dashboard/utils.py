@@ -33,3 +33,39 @@ def get_daily_profit():
         {"today": 400},
     ]
     return data
+
+
+def get_profit_by_region():
+    data = [
+        {"1": 200},
+        {"2": 175},
+        {"3": 125},
+        {"4": 250},
+        {"5": 500},
+        {"today": 400},
+    ]
+    return data
+
+
+def get_shops_by_region():
+    data = [
+        {"1": 200},
+        {"2": 175},
+        {"3": 125},
+        {"4": 250},
+        {"5": 500},
+        {"today": 400},
+    ]
+    return data
+
+
+def get_users_by_region():
+    data = [
+        {"1": 200},
+        {"2": 175},
+        {"3": 125},
+        {"4": 250},
+        {"5": 500},
+        {"today": 400},
+    ]
+    return data
