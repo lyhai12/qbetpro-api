@@ -4,11 +4,11 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 
 from .utils import (
-    get_daily_profit,
-    get_monthly_profit,
+    get_daily_profit_stake,
+    get_monthly_profit_stake,
+    get_profit_and_stake,
     get_profit_by_region,
-    get_shops_by_region,
-    get_users_by_region,
+    get_shops_and_users,
 )
 
 
@@ -16,38 +16,28 @@ class Dashboard(generics.RetrieveAPIView):
     permission_classes = [IsAuthorized.with_module(Modules.DASHBOARD.value)]
 
     def get(self, request, *args, **kwargs):
+        profit_and_stake = get_profit_and_stake()
+        shops_and_users = get_shops_and_users()
+        daily_profit_stake = get_daily_profit_stake()
+        monthly_profit_stake = get_monthly_profit_stake()
         data = {
-            "profit": {
-                "all_time": 200000.0,
-                "last_month": 50000,
-                "this_month": 70000,
-                "change": 0.2,
+            "profit": profit_and_stake["profit"],
+            "shops": shops_and_users["shops"],
+            "users": shops_and_users["users"],
+            "stakes": profit_and_stake["stakes"],
+            "monthly": {
+                "profits": monthly_profit_stake["balance"],
+                "stakes": monthly_profit_stake["stake"],
             },
-            "shops": {
-                "all_time": 100.0,
-                "last_month": 110,
-                "this_month": 150,
-                "change": -0.1,
+            "daily": {
+                "profits": daily_profit_stake["balance"],
+                "stakes": daily_profit_stake["stake"],
             },
-            "users": {
-                "all_time": 300.0,
-                "last_month": 200,
-                "this_month": 150,
-                "change": -0.5,
-            },
-            "stakes": {
-                "all_time": 2000000.0,
-                "last_month": 523450,
-                "this_month": 707302,
-                "change": 0.4,
-            },
-            "monthly": {"profit": get_monthly_profit()},
-            "daily": {"profit": get_daily_profit()},
             "region": {
                 "profit": get_profit_by_region(),
-                "shops": get_shops_by_region(),
-                "users": get_users_by_region(),
-                "stakes": get_users_by_region(),
+                "shops": get_profit_by_region(),
+                "users": get_profit_by_region(),
+                "stakes": get_profit_by_region(),
             },
         }
         return Response(
