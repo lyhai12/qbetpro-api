@@ -44,11 +44,64 @@ class ShopSerializer(serializers.ModelSerializer):
             )
         return value
 
-    balance = serializers.DecimalField(decimal_places=2, max_digits=10, read_only=True)
-
     class Meta:
         model = Shop
         fields = "__all__"
+
+
+class GetShopSerializer(ShopSerializer):
+    summary = serializers.SerializerMethodField("get_summary", read_only=True)
+
+    def get_summary(self, shop: Shop):
+        date_format = settings.DATE_FORMAT
+        params = self.context["request"].query_params
+
+        today = datetime.now().date()
+        tomorrow = today + timedelta(1)
+        start = datetime.combine(today, time())
+        end = datetime.combine(tomorrow, time())
+        from_date = params.get("from", None)
+        to_date = params.get("to", None)
+
+        if from_date is not None and to_date is not None:
+            start = datetime.strptime(from_date, date_format)
+            end = datetime.strptime(to_date, date_format)
+
+        start_balance = 0
+        deposits = 0
+        withdraws = 0
+        bets = BetItem.objects.filter(
+            bet__shop=shop, created_at__lte=end, created_at__gte=start
+        ).aggregate(Sum("stake"))["stake__sum"]
+        bets = bets if bets is not None else 0
+        cancellations = BetItem.objects.filter(
+            bet__shop=shop,
+            created_at__lte=end,
+            created_at__gte=start,
+            bet__status="CANCELLED",
+        ).aggregate(Sum("stake"))["stake__sum"]
+        cancellations = cancellations if cancellations is not None else 0
+        redeemed = BetItem.objects.filter(
+            bet__shop=shop,
+            created_at__lte=end,
+            created_at__gte=start,
+            bet__status="REDEEMED",
+        ).aggregate(Sum("win"))["win__sum"]
+        redeemed = redeemed if redeemed is not None else 0
+
+        end_balance = bets - cancellations - redeemed
+        res = {
+            "from": start.strftime(date_format),
+            "to": end.strftime(date_format),
+            "start_balance": "{:.2f}".format(start_balance),
+            "deposits": "{:.2f}".format(deposits),
+            "bets": "{:.2f}".format(bets),
+            "cancellations": "{:.2f}".format(cancellations),
+            "redeemed": "{:.2f}".format(redeemed),
+            "withdraws": "{:.2f}".format(withdraws),
+            "end_balance": "{:.2f}".format(end_balance),
+        }
+        return res
 
 
 class SummarySerializer(serializers.ModelSerializer):

@@ -2,7 +2,6 @@ from datetime import datetime, time, timedelta
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Q, Sum
 
 
 class Shop(models.Model):
@@ -43,33 +42,6 @@ class Shop(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    def balance(self):
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        today_start = datetime.combine(today, time())
-        today_end = datetime.combine(tomorrow, time())
-        # all bet items staked today minus
-        # all bet items redeemed today
-        from bet.models import BetItem
-
-        total_stake = (
-            BetItem.objects.filter(bet__shop__id=self.id)
-            .filter(created_at__lte=today_end, created_at__gte=today_start)
-            .filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
-            .aggregate(Sum("stake"))["stake__sum"]
-        )
-        total_stake = total_stake if total_stake is not None else 0
-        redeemed = (
-            BetItem.objects.filter(bet__shop__id=self.id)
-            .filter(created_at__lte=today_end, created_at__gte=today_start)
-            .filter(bet__status="REDEEMED")
-            .aggregate(Sum("win"))["win__sum"]
-        )
-        redeemed = redeemed if redeemed is not None else 0
-
-        balance = total_stake - redeemed
-        return balance
 
 
 class Jackpot(models.Model):

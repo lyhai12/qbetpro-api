@@ -17,6 +17,7 @@ from users.models import User
 
 from .models import Jackpot, Shop
 from .serializers import (
+    GetShopSerializer,
     JackpotSerializer,
     RecallBetSerializer,
     ShopSerializer,
@@ -41,13 +42,13 @@ class CustomFilterBackend(BaseFilterBackend):
 class ShopList(generics.ListCreateAPIView):
     filter_backends = [CustomFilterBackend]
     queryset = Shop.objects.all().order_by("-id")
-    serializer_class = ShopSerializer
+    serializer_class = GetShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Shop.objects.all().order_by("-id")
-    serializer_class = ShopSerializer
+    serializer_class = GetShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
 
