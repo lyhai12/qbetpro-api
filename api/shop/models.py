@@ -1,5 +1,4 @@
-from datetime import datetime, time, timedelta
-
+from common.constants import REGIONS, SHOP_COMISSION
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -38,6 +37,34 @@ class Shop(models.Model):
         ],
         null=False,
         blank=False,
+    )
+    contact_name = models.CharField(
+        max_length=50,
+        null=False,
+        blank=False,
+    )
+    contact_email = models.CharField(max_length=100, null=True, blank=False)
+    contact_phone = models.CharField(
+        max_length=20,
+        null=False,
+        blank=False,
+    )
+    region = models.CharField(
+        max_length=25,
+        null=False,
+        blank=False,
+    )
+    region = models.CharField(
+        max_length=25,
+        choices=[[r, r] for r in REGIONS],
+        null=False,
+        blank=False,
+    )
+    commission = models.IntegerField(
+        blank=False,
+        null=False,
+        default=SHOP_COMISSION,
+        validators=[MinValueValidator(15), MaxValueValidator(100)],
     )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

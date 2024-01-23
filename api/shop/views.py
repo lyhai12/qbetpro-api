@@ -20,7 +20,6 @@ from .serializers import (
     GetShopSerializer,
     JackpotSerializer,
     RecallBetSerializer,
-    ShopSerializer,
     SummarySerializer,
 )
 
