@@ -1,5 +1,6 @@
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
+from django_filters import rest_framework as filters
 from rest_framework import generics
 
 from .models import Bet, BetItem
@@ -53,6 +54,8 @@ class BetList(generics.ListCreateAPIView):
     queryset = Bet.objects.all().order_by("-id")
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_fields = ["shop"]
 
     def get_serializer_class(self):
         if self.request.method == "GET":
