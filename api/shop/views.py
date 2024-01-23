@@ -4,8 +4,14 @@ import coreapi
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from bet.models import Bet
-from rest_framework import generics
+from dashboard.utils import (
+    get_daily_profit_stake,
+    get_monthly_profit_stake,
+    get_profit_and_stake,
+)
+from rest_framework import generics, status
 from rest_framework.filters import BaseFilterBackend
+from rest_framework.response import Response
 from rest_framework.serializers import ValidationError
 from users.models import User
 
@@ -117,3 +123,28 @@ class JackpotDetail(generics.RetrieveUpdateDestroyAPIView):
                 {"non_field_errors": ["Jackpot is not active anymore"]},
             )
         return super().perform_destroy(instance)
+
+
+class ShopDashboard(generics.RetrieveAPIView):
+    permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
+
+    def get(self, request, shop, *args, **kwargs):
+        profit_and_stake = get_profit_and_stake(shop=shop)
+        daily_profit_stake = get_daily_profit_stake(shop=shop)
+        monthly_profit_stake = get_monthly_profit_stake(shop=shop)
+        data = {
+            "profit": profit_and_stake["profit"],
+            "stakes": profit_and_stake["stakes"],
+            "monthly": {
+                "profits": monthly_profit_stake["balance"],
+                "stakes": monthly_profit_stake["stake"],
+            },
+            "daily": {
+                "profits": daily_profit_stake["balance"],
+                "stakes": daily_profit_stake["stake"],
+            },
+        }
+        return Response(
+            data=data,
+            status=status.HTTP_200_OK,
+        )

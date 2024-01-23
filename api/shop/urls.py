@@ -1,6 +1,14 @@
 from django.urls import path
 
-from .views import JackpotDetail, JackpotList, RecallBet, ShopDetail, ShopList, Summary
+from .views import (
+    JackpotDetail,
+    JackpotList,
+    RecallBet,
+    ShopDashboard,
+    ShopDetail,
+    ShopList,
+    Summary,
+)
 
 urlpatterns = [
     path("", ShopList.as_view(), name="list-create"),
@@ -12,5 +20,10 @@ urlpatterns = [
         "<int:shop>/jackpots/<int:pk>/",
         JackpotDetail.as_view(),
         name="get-update-delete",
+    ),
+    path(
+        "<int:shop>/dashboard/",
+        ShopDashboard.as_view(),
+        name="get",
     ),
 ]
