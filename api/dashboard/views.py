@@ -22,22 +22,22 @@ class Dashboard(generics.RetrieveAPIView):
         monthly_profit_stake = get_monthly_profit_stake()
         data = {
             "profit": profit_and_stake["profit"],
+            "stake": profit_and_stake["stake"],
             "shops": shops_and_users["shops"],
             "users": shops_and_users["users"],
-            "stakes": profit_and_stake["stakes"],
             "monthly": {
-                "profits": monthly_profit_stake["balance"],
-                "stakes": monthly_profit_stake["stake"],
+                "profit": monthly_profit_stake["balance"],
+                "stake": monthly_profit_stake["stake"],
             },
             "daily": {
-                "profits": daily_profit_stake["balance"],
-                "stakes": daily_profit_stake["stake"],
+                "profit": daily_profit_stake["balance"],
+                "stake": daily_profit_stake["stake"],
             },
             "region": {
                 "profit": get_profit_by_region(),
                 "shops": get_profit_by_region(),
                 "users": get_profit_by_region(),
-                "stakes": get_profit_by_region(),
+                "stake": get_profit_by_region(),
             },
         }
         return Response(

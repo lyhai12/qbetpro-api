@@ -140,8 +140,8 @@ class ShopDashboard(generics.RetrieveAPIView):
                 "stake": monthly_profit_stake["stake"],
             },
             "daily": {
-                "profits": daily_profit_stake["balance"],
-                "stakes": daily_profit_stake["stake"],
+                "profit": daily_profit_stake["balance"],
+                "stake": daily_profit_stake["stake"],
             },
         }
         return Response(
