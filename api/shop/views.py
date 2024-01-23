@@ -134,10 +134,10 @@ class ShopDashboard(generics.RetrieveAPIView):
         monthly_profit_stake = get_monthly_profit_stake(shop=shop)
         data = {
             "profit": profit_and_stake["profit"],
-            "stakes": profit_and_stake["stakes"],
+            "stake": profit_and_stake["stake"],
             "monthly": {
-                "profits": monthly_profit_stake["balance"],
-                "stakes": monthly_profit_stake["stake"],
+                "profit": monthly_profit_stake["balance"],
+                "stake": monthly_profit_stake["stake"],
             },
             "daily": {
                 "profits": daily_profit_stake["balance"],
