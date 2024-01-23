@@ -16,6 +16,19 @@ class UserSerializer(serializers.ModelSerializer):
         queryset=Shop.objects.all(), slug_field="name", required=False
     )
 
+    def validate_shop(self, shop):
+        # check if there are 10 users assigned to shop while creating
+        count = get_user_model().objects.filter(shop=shop).count()
+        if count >= 10:
+            raise serializers.ValidationError(
+                {
+                    "shop": [
+                        "The shop you selected already has 10 users. The maximum count of users allowed per shop is 10."
+                    ]
+                },
+            )
+        return shop
+
     def validate_username(self, value):
         if not re.match(
             "^(?=.{1,20}$)(?![_.])(?!.*[_.]{2})[a-zA-Z0-9._]+(?<![_.])$", value
@@ -50,6 +63,7 @@ class UserSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         tenant = request.tenant
         username = validated_data["username"]
+
         # check username already exists in tenant user
         if AllTenantUser.objects.filter(username=username).exists():
             raise serializers.ValidationError(
