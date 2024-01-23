@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from bet.models import BetItem
 from dateutil.relativedelta import relativedelta
@@ -7,22 +7,21 @@ from shop.models import Shop
 from users.models import User
 
 
-def get_balance(
-    start_date: datetime = None, end_date: datetime = None, shop: int = None
-):
+def get_balance(date: datetime = None, shop: int = None):
     # return balance based on time filter
     qs = BetItem.objects.all()
 
     if shop is not None:
         qs = qs.filter(bet__shop__id=shop)
 
-    if start_date is not None and end_date is not None:
-        qs = qs.filter(created_at__lte=end_date, created_at__gte=start_date)
+    if date is not None:
+        qs = qs.filter(created_at__month=date.month, created_at__year=date.year)
 
     total_stake = qs.filter(
         Q(bet__status="PENDING") | Q(bet__status="REDEEMED")
     ).aggregate(Sum("stake"))["stake__sum"]
     total_stake = total_stake if total_stake is not None else 0
+
     redeemed = qs.filter(bet__status="REDEEMED").aggregate(Sum("win"))["win__sum"]
     redeemed = redeemed if redeemed is not None else 0
 
@@ -33,33 +32,26 @@ def get_balance(
 
 def get_count(
     model: Model,
-    start_date: datetime = None,
-    end_date: datetime = None,
+    date: datetime = None,
 ):
     # return counts of objects
     qs = model.objects.all()
 
-    if start_date is not None and end_date is not None:
-        qs = qs.filter(created_at__lte=end_date, created_at__gte=start_date)
+    if date is not None:
+        qs = qs.filter(created_at__month=date.month, created_at__year=date.year)
 
     return qs.count()
 
 
-def get_this_month():
+def get_months_date():
     today = datetime.now().date()
     days_passed = today.day
-    start_date = today - timedelta(days_passed)
-    end_date = today + timedelta(1)
-    data = {"start_date": start_date, "end_date": end_date}
-    return data
-
-
-def get_last_month():
-    today = datetime.now().date()
-    days_passed = today.day
-    end_date = today - timedelta(29)
-    start_date = end_date - timedelta(days_passed + 1)
-    data = {"start_date": start_date, "end_date": end_date}
+    this_month_date = today - timedelta(days_passed - 1)
+    last_month_date = this_month_date - relativedelta(months=1)
+    data = {
+        "this_month": this_month_date,
+        "last_month": last_month_date,
+    }
     return data
 
 
@@ -69,17 +61,14 @@ def calc_change(this_month, last_month):
 
 
 def get_profit_and_stake(shop: int = None):
-    last_month_dates = get_last_month()
-    this_month_dates = get_this_month()
+    months_date = get_months_date()
 
     last_month = get_balance(
-        start_date=last_month_dates["start_date"],
-        end_date=last_month_dates["end_date"],
+        date=months_date["last_month"],
         shop=shop,
     )
     this_month = get_balance(
-        start_date=this_month_dates["start_date"],
-        end_date=this_month_dates["end_date"],
+        date=months_date["this_month"],
         shop=shop,
     )
 
@@ -102,28 +91,23 @@ def get_profit_and_stake(shop: int = None):
 
 
 def get_shops_and_users(shop: int = None):
-    last_month_dates = get_last_month()
-    this_month_dates = get_this_month()
+    months_date = get_months_date()
 
     last_month_shops = get_count(
         model=Shop,
-        start_date=last_month_dates["start_date"],
-        end_date=last_month_dates["end_date"],
+        date=months_date["last_month"],
     )
     this_month_shops = get_count(
         model=Shop,
-        start_date=this_month_dates["start_date"],
-        end_date=this_month_dates["end_date"],
+        date=months_date["this_month"],
     )
     last_month_users = get_count(
         model=User,
-        start_date=last_month_dates["start_date"],
-        end_date=last_month_dates["end_date"],
+        date=months_date["last_month"],
     )
     this_month_users = get_count(
         model=User,
-        start_date=this_month_dates["start_date"],
-        end_date=this_month_dates["end_date"],
+        date=months_date["this_month"],
     )
 
     shops = {
@@ -171,7 +155,7 @@ def get_daily_profit_stake(shop: int = None):
     redeem_qs = (
         qs.filter(bet__status="REDEEMED")
         .values(datedate=F("created_at__date"))
-        .annotate(sum=Sum("stake"))
+        .annotate(sum=Sum("win"))
     )
 
     stake_data = {r["datedate"]: r["sum"] for r in stake_qs}
@@ -219,7 +203,7 @@ def get_monthly_profit_stake(shop: int = None):
     redeem_qs = (
         qs.filter(bet__status="REDEEMED")
         .values(datedate=F("created_at__month"))
-        .annotate(sum=Sum("stake"))
+        .annotate(sum=Sum("win"))
     )
 
     stake_data = {r["datedate"]: r["sum"] for r in stake_qs}
