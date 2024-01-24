@@ -42,7 +42,7 @@ class Dashboard(generics.RetrieveAPIView):
                 "stake": profit_stake_by_region["stake"],
                 "shops": get_shops_by_region(),
             },
-            "top_shops": get_top_shops(limit=5),
+            "top_shops": get_top_shops(),
         }
         return Response(
             data=data,

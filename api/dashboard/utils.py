@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta
+from decimal import Decimal
 
 from bet.models import BetItem
 from common.constants import REGIONS
 from dateutil.relativedelta import relativedelta
-from django.db.models import Count, F, Model, Q, Sum
+from django.db.models import Case, Count, F, Model, Q, Sum, Value, When
 from shop.models import Shop
 from users.models import User
 
@@ -276,8 +277,58 @@ def get_shops_by_region():
     return data
 
 
-def get_top_shops(limit: int = 5):
-    data = []
+def get_top_shops():
+    data = {"this_month": [], "all_time": []}
+    init_qs = BetItem.objects.all()
+
+    qs = (
+        init_qs.filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
+        .annotate(
+            r_win=Case(
+                When(
+                    bet__status="PENDING",
+                    then=Value(Decimal(0)),
+                ),
+                When(
+                    bet__status="REDEEMED",
+                    then="win",
+                ),
+            )
+        )
+        .values(balance=F("stake") - F("r_win"))
+        .values(shop=F("bet__shop__name"))
+        .annotate(sum=Sum("balance"))
+        .order_by("-sum")[:5]
+    )
+
+    for bet in qs:
+        data["all_time"].append({"shop": bet["shop"], "sum": bet["sum"]})
+
+    today = datetime.today().date()
+    init_qs = init_qs.filter(created_at__month=today.month, created_at__year=today.year)
+    qs = (
+        init_qs.filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
+        .annotate(
+            r_win=Case(
+                When(
+                    bet__status="PENDING",
+                    then=Value(Decimal(0)),
+                ),
+                When(
+                    bet__status="REDEEMED",
+                    then="win",
+                ),
+            )
+        )
+        .values(balance=F("stake") - F("r_win"))
+        .values(shop=F("bet__shop__name"))
+        .annotate(sum=Sum("balance"))
+        .order_by("-sum")[:5]
+    )
+
+    for bet in qs:
+        data["this_month"].append({"shop": bet["shop"], "sum": bet["sum"]})
+
     return data
 
 
