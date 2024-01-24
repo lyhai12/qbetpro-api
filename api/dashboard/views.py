@@ -10,6 +10,7 @@ from .utils import (
     get_profit_stake_by_region,
     get_shops_and_users,
     get_shops_by_region,
+    get_top_shops,
 )
 
 
@@ -41,6 +42,7 @@ class Dashboard(generics.RetrieveAPIView):
                 "stake": profit_stake_by_region["stake"],
                 "shops": get_shops_by_region(),
             },
+            "top_shops": get_top_shops(limit=5),
         }
         return Response(
             data=data,
