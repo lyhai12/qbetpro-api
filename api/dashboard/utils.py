@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta
 
 from bet.models import BetItem
+from common.constants import REGIONS
 from dateutil.relativedelta import relativedelta
-from django.db.models import F, Model, Q, Sum
+from django.db.models import Count, F, Model, Q, Sum
 from shop.models import Shop
 from users.models import User
 
@@ -226,13 +227,53 @@ def get_monthly_profit_stake(shop: int = None):
     return data
 
 
-def get_profit_by_region():
-    data = [
-        {"1": 200},
-        {"2": 175},
-        {"3": 125},
-        {"4": 250},
-        {"5": 500},
-        {"today": 400},
-    ]
+def get_profit_stake_by_region():
+    balance_ls = []
+    stake_ls = []
+
+    qs = BetItem.objects.all()
+
+    stake_qs = (
+        qs.filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
+        .values(rgroup=F("bet__shop__region"))
+        .annotate(sum=Sum("stake"))
+    )
+
+    redeem_qs = (
+        qs.filter(bet__status="REDEEMED")
+        .values(rgroup=F("bet__shop__region"))
+        .annotate(sum=Sum("win"))
+    )
+
+    stake_data = {r["rgroup"]: r["sum"] for r in stake_qs}
+    redeem_data = {r["rgroup"]: r["sum"] for r in redeem_qs}
+
+    for region in REGIONS:
+        stake = stake_data.get(region, 0)
+        redeem = redeem_data.get(region, 0)
+        balance = stake - redeem
+        stake_ls.append({region: stake})
+        balance_ls.append({region: balance})
+
+    data = {
+        "balance": balance_ls,
+        "stake": stake_ls,
+    }
+
+    return data
+
+
+def get_shops_by_region():
+    data = []
+
+    today = datetime.now().date()
+    today = today - timedelta(today.day - 1)
+
+    qs = Shop.objects.all().values(rgroup=F("region")).annotate(count=Count("pk"))
+
+    shops_count = {r["rgroup"]: r["count"] for r in qs}
+
+    for region in REGIONS:
+        data.append({region: shops_count.get(region, 0)})
+
     return data

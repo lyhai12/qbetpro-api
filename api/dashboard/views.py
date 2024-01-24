@@ -7,8 +7,9 @@ from .utils import (
     get_daily_profit_stake,
     get_monthly_profit_stake,
     get_profit_and_stake,
-    get_profit_by_region,
+    get_profit_stake_by_region,
     get_shops_and_users,
+    get_shops_by_region,
 )
 
 
@@ -20,6 +21,8 @@ class Dashboard(generics.RetrieveAPIView):
         shops_and_users = get_shops_and_users()
         daily_profit_stake = get_daily_profit_stake()
         monthly_profit_stake = get_monthly_profit_stake()
+        profit_stake_by_region = get_profit_stake_by_region()
+
         data = {
             "profit": profit_and_stake["profit"],
             "stake": profit_and_stake["stake"],
@@ -34,10 +37,9 @@ class Dashboard(generics.RetrieveAPIView):
                 "stake": daily_profit_stake["stake"],
             },
             "region": {
-                "profit": get_profit_by_region(),
-                "shops": get_profit_by_region(),
-                "users": get_profit_by_region(),
-                "stake": get_profit_by_region(),
+                "profit": profit_stake_by_region["balance"],
+                "stake": profit_stake_by_region["stake"],
+                "shops": get_shops_by_region(),
             },
         }
         return Response(

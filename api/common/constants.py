@@ -1,17 +1,17 @@
 REGIONS = [
-    "Tigray",
     "Afar",
+    "Addis Ababa",
     "Amhara",
-    "Oromia",
-    "Somali",
     "Benishangul-Gumuz",
-    "South Ethiopia",
-    "South West Ethiopia",
-    "Sidama",
+    "Dire Dawa",
     "Gambella",
     "Harari",
-    "Dire Dawa",
-    "Addis Ababa",
+    "Oromia",
+    "Sidama",
+    "Somali",
+    "South Ethiopia",
+    "South West Ethiopia",
+    "Tigray",
 ]
 
 SHOP_COMISSION = 20
