@@ -266,9 +266,6 @@ def get_profit_stake_by_region():
 def get_shops_by_region():
     data = []
 
-    today = datetime.now().date()
-    today = today - timedelta(today.day - 1)
-
     qs = Shop.objects.all().values(rgroup=F("region")).annotate(count=Count("pk"))
 
     shops_count = {r["rgroup"]: r["count"] for r in qs}
@@ -281,5 +278,31 @@ def get_shops_by_region():
 
 def get_top_shops(limit: int = 5):
     data = []
+    return data
+
+
+def get_top_bet_stakes(shop: Shop):
+    data = {"this_month": [], "all_time": []}
+    init_qs = BetItem.objects.all()
+
+    qs = (
+        init_qs.values(stake_group=F("stake"))
+        .annotate(count=Count("pk"))
+        .order_by("-count")[:5]
+    )
+
+    for bet in qs:
+        data["all_time"].append({"stake": bet["stake_group"], "count": bet["count"]})
+
+    today = datetime.today().date()
+
+    init_qs = init_qs.filter(created_at__month=today.month, created_at__year=today.year)
+    qs = (
+        init_qs.values(stake_group=F("stake"))
+        .annotate(count=Count("pk"))
+        .order_by("-count")[:5]
+    )
+    for bet in qs:
+        data["this_month"].append({"stake": bet["stake_group"], "count": bet["count"]})
 
     return data

@@ -7,6 +7,7 @@ from dashboard.utils import (
     get_daily_profit_stake,
     get_monthly_profit_stake,
     get_profit_and_stake,
+    get_top_bet_stakes,
 )
 from django_filters import rest_framework as filters
 from rest_framework import generics, status
@@ -126,6 +127,7 @@ class ShopDashboard(generics.RetrieveAPIView):
         profit_and_stake = get_profit_and_stake(shop=shop)
         daily_profit_stake = get_daily_profit_stake(shop=shop)
         monthly_profit_stake = get_monthly_profit_stake(shop=shop)
+        top_bet_stakes = get_top_bet_stakes(shop=shop)
         data = {
             "profit": profit_and_stake["profit"],
             "stake": profit_and_stake["stake"],
@@ -136,6 +138,10 @@ class ShopDashboard(generics.RetrieveAPIView):
             "daily": {
                 "profit": daily_profit_stake["balance"],
                 "stake": daily_profit_stake["stake"],
+            },
+            "top_stakes": {
+                "this_month": top_bet_stakes["this_month"],
+                "all_time": top_bet_stakes["all_time"],
             },
         }
         return Response(
