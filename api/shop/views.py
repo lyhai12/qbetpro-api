@@ -1,6 +1,5 @@
 from datetime import datetime, time, timedelta
 
-import coreapi
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from bet.models import Bet
@@ -9,8 +8,8 @@ from dashboard.utils import (
     get_monthly_profit_stake,
     get_profit_and_stake,
 )
+from django_filters import rest_framework as filters
 from rest_framework import generics, status
-from rest_framework.filters import BaseFilterBackend
 from rest_framework.response import Response
 from rest_framework.serializers import ValidationError
 from users.models import User
@@ -24,25 +23,20 @@ from .serializers import (
 )
 
 
-class CustomFilterBackend(BaseFilterBackend):
-    def get_schema_fields(self, view):
-        return [
-            coreapi.Field(name="query", location="query", required=False, type="string")
-        ]
+class shopFilter(filters.FilterSet):
+    query = filters.CharFilter(field_name="contact_name", lookup_expr="icontains")
 
-    def filter_queryset(self, request, queryset, view):
-        params = request.query_params
-        if "query" in params:
-            query = params["query"]
-            return queryset.filter(name__icontains=query)
-        return queryset
+    class Meta:
+        model = Shop
+        fields = []
 
 
 class ShopList(generics.ListCreateAPIView):
-    filter_backends = [CustomFilterBackend]
     queryset = Shop.objects.all().order_by("-id")
     serializer_class = GetShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = shopFilter
 
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
