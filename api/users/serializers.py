@@ -43,6 +43,14 @@ class UserSerializer(serializers.ModelSerializer):
 
         return value
 
+    def validate_password(self, value):
+        if len(value) < 6:
+            raise serializers.ValidationError(
+                {"password": ["Passwords must be greater than 6 characters."]},
+            )
+
+        return value
+
     class Meta:
         model = get_user_model()
         fields = [
