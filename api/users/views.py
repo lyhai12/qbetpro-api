@@ -84,6 +84,7 @@ class Password(generics.UpdateAPIView):
                     {"current_password": ["Wrong current password."]}
                 )
             user.set_password(new_password)
+            user.password_changed = False
             user.save()
             return Response(
                 {

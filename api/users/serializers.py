@@ -52,12 +52,19 @@ class UserSerializer(serializers.ModelSerializer):
             "username",
             "email",
             "password",
+            "password_changed",
             "role",
             "shop",
             "is_active",
             "created_at",
         ]
-        read_only_fields = ["id", "is_active", "created_at", "email"]
+        read_only_fields = [
+            "id",
+            "is_active",
+            "password_changed",
+            "created_at",
+            "email",
+        ]
 
     def create(self, validated_data):
         request = self.context.get("request")
@@ -98,6 +105,10 @@ class UserSerializer(serializers.ModelSerializer):
                 tenant_user = AllTenantUser.objects.get(username=instance.username)
                 tenant_user.username = username
                 tenant_user.save()
+        if "password" in validated_data:
+            instance.set_password(validated_data["password"])
+            instance.password_changed = True
+            validated_data.pop("passsword")
 
         return super().update(instance, validated_data)
 
