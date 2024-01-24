@@ -282,9 +282,4 @@ def get_shops_by_region():
 def get_top_shops(limit: int = 5):
     data = []
 
-    today = datetime.now().date()
-    today = today - timedelta(today.day - 1)
-
-    qs = Shop.objects.all().limit(limit)
-
     return data
