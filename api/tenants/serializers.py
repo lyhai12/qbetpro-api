@@ -22,6 +22,15 @@ class TenantSerializer(serializers.ModelSerializer):
                 },
             )
 
+        if value in ["api", "retail", "game", "operator", "public", "admin"]:
+            raise serializers.ValidationError(
+                {
+                    "name": [
+                        "Please choose another operator name since this one is already taken."
+                    ]
+                },
+            )
+
         return value
 
     def validate_admin_password(self, value):
