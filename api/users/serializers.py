@@ -108,7 +108,7 @@ class UserSerializer(serializers.ModelSerializer):
         if "password" in validated_data:
             instance.set_password(validated_data["password"])
             instance.password_changed = True
-            validated_data.pop("passsword")
+            validated_data.pop("password")
 
         return super().update(instance, validated_data)
 
