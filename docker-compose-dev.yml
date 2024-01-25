@@ -6,6 +6,8 @@ services:
     container_name: api
     volumes:
       - ./api:/app
+    entrypoint: 
+      - /entrypoint.sh
     ports:
       - "5500:8000"
     env_file:

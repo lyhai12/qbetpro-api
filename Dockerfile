@@ -13,5 +13,5 @@ RUN pip install -r requirements.txt
 
 COPY ./api .
 
-COPY ./api/entrypoint.sh /
+COPY ./entrypoint.sh /
 RUN chmod u+x /entrypoint.sh

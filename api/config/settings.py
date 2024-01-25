@@ -20,8 +20,7 @@ HOSTNAME = os.environ.get("HOSTNAME")
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    os.environ.get("HOSTNAME"),
-    "zemen.localhost",
+    os.environ.get("HOSTNAME", "localhost"),
 ]
 
 CORS_ORIGIN_ALLOW_ALL = True
@@ -261,7 +260,7 @@ LOGGING = {
         "django": {
             "handlers": ["console", "file"],
             "level": LOG_LEVEL,
-            "propagate": False,
+            "propagate": True,
         },
     },
 }
