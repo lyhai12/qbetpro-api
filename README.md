@@ -7,3 +7,4 @@
 
 # Production
 - For redis overcommit_memory issue, it must be solved directly on the docker host, by adding vm.overcommit_memory = 1 in the /etc/sysctl.conf.
+- logs can be found in `/var/log`.
