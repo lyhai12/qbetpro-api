@@ -6,6 +6,7 @@ services:
     container_name: api
     volumes:
       - ./api:/app
+      - logs:/var/log
     entrypoint: 
       - /entrypoint.sh
     ports:
@@ -70,10 +71,9 @@ services:
     depends_on:
       - api
 
-  
-
 volumes:
   pgdata:
+  logs:
 
 networks:
   qbet-network:

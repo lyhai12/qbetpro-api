@@ -249,7 +249,7 @@ LOGGING = {
         "file": {
             "level": LOG_LEVEL,
             "class": "logging.FileHandler",
-            "filename": "./debug.log",
+            "filename": "/var/log/django.log",
         },
     },
     "root": {
