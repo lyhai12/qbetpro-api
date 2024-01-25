@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.conf.urls.static import static
-from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import include, path
 from drf_yasg import openapi
@@ -27,7 +26,17 @@ else:
 
 
 urlpatterns = [
-    path("", lambda request: redirect(f"{API_PATH}")),
+    path(f"{API_PATH}/auth/", include("auths.urls"), name="auth"),
+    path(f"{API_PATH}/users/", include("users.urls"), name="users"),
+    path(f"{API_PATH}/games/", include("game.urls"), name="games"),
+    path(f"{API_PATH}/tenants/", include("tenants.urls"), name="tenants"),
+    path(f"{API_PATH}/shops/", include("shop.urls"), name="shops"),
+    path(f"{API_PATH}/bets/", include("bet.urls"), name="bets"),
+    path(f"{API_PATH}/dashboard/", include("dashboard.urls"), name="dashboard"),
+]
+
+docs = [
+    path("", lambda request: redirect(f"{API_PATH}/")),
     path(
         f"{API_PATH}/",
         schema_view.with_ui("swagger", cache_timeout=0),
@@ -38,14 +47,8 @@ urlpatterns = [
         schema_view.with_ui("redoc", cache_timeout=0),
         name="schema-redoc",
     ),
-    path(f"{API_PATH}/auth/", include("auths.urls"), name="auth"),
-    path(f"{API_PATH}/users/", include("users.urls"), name="users"),
-    path(f"{API_PATH}/games/", include("game.urls"), name="games"),
-    path(f"{API_PATH}/tenants/", include("tenants.urls"), name="tenants"),
-    path(f"{API_PATH}/shops/", include("shop.urls"), name="shops"),
-    path(f"{API_PATH}/bets/", include("bet.urls"), name="bets"),
-    path(f"{API_PATH}/dashboard/", include("dashboard.urls"), name="dashboard"),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += docs

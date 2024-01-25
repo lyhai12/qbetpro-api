@@ -4,18 +4,12 @@ services:
   api:
     build: .
     container_name: api
-    command: >
-      bash -c 
-      "python manage.py collectstatic --no-input &&
-      python manage.py init_public_tenant &&
-      python manage.py init_public_permissions &&
-      python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME 
-      --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD &&
-      python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./api:/usr/src/app
+    entrypoint: 
+      - /entrypoint.sh
     ports:
-      - "5500:8000"
+      - "8000:8000"
     env_file:
       - ".env"
     depends_on:
@@ -51,7 +45,7 @@ services:
       bash -c
       "celery -A config.celery worker --detach &&
       celery -A config.celery beat --detach &&
-      celery -A config.celery flower --detach
+      celery -A config.celery flower --basic_auth=$FLOWER_USERNAME:$FLOWER_PASSWORD --detach
       "
     volumes:
       - ./api:/usr/src/app
@@ -62,6 +56,20 @@ services:
       - redis
     networks:
       - qbet-network
+  nginx:
+    build: 
+      context: ./nginx
+    ports:
+      - "5500:80"
+    volumes:
+      - ./api/static:/static
+      - ./api/media:/media
+    networks:
+      - qbet-network
+    depends_on:
+      - api
+
+  
 
 volumes:
   pgdata:

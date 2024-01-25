@@ -17,7 +17,12 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 DEBUG = os.environ.get("DEBUG") == "True"
 
 HOSTNAME = os.environ.get("HOSTNAME")
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    os.environ.get("HOSTNAME"),
+    "zemen.localhost",
+]
 
 CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True
@@ -84,7 +89,7 @@ TEST_RUNNER = "django.test.runner.DiscoverRunner"
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
 
-SUB_DOMAIN_ROUTING = False
+SUB_DOMAIN_ROUTING = os.environ.get("SUB_DOMAIN_ROUTING", "False") == "True"
 
 # Middlewares
 
