@@ -1,5 +1,6 @@
 import json
 
+from common.tasks import send_mail_async
 from django.conf import settings
 from django.core.exceptions import DisallowedHost
 from django.db import connection
@@ -24,7 +25,10 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
         return tenant
 
     def get_tenant_with_req(self, request):
-        schema_name = self.schema_name_from_req(request)
+        try:
+            schema_name = self.schema_name_from_req(request)
+        except Exception:
+            raise domain_model.DoesNotExist
         tenant = Tenant.objects.get(schema_name=schema_name)
         return tenant
 
