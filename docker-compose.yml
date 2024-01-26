@@ -66,6 +66,7 @@ services:
     volumes:
       - ./api/static:/static
       - ./api/media:/media
+      - logs:/var/log/nginx/
     networks:
       - qbet-network
     depends_on:

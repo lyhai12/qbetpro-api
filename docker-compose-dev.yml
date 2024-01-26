@@ -59,7 +59,7 @@ services:
 
 volumes:
   pgdata:
-
+  
 networks:
   qbet-network:
     driver: bridge
