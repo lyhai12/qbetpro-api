@@ -54,9 +54,10 @@ SHARED_APPS = [
     "rest_framework_simplejwt",
     "corsheaders",
     "drf_yasg",
+    "common",
+    "reports",
     "users",
     "auths",
-    "common",
     "shop",
     "game",
     "bet",
@@ -73,7 +74,6 @@ TENANT_APPS = [
     "drf_yasg",
     "users",
     "auths",
-    "common",
     "shop",
     "game",
     "bet",
@@ -221,6 +221,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND")
 EMAIL_HOST = os.environ.get("EMAIL_HOST")
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 EMAIL_PORT = os.environ.get("EMAIL_PORT")
 EMAIL_USE_TLS = True
@@ -251,6 +252,11 @@ LOGGING = {
             "class": "logging.FileHandler",
             "filename": "/var/log/django.log",
         },
+        "mail_admins": {
+            "level": "ERROR",
+            "class": "common.utils.CustomAdminEmailHandler",
+            "include_html": True,
+        },
     },
     "root": {
         "handlers": ["console"],
@@ -262,5 +268,17 @@ LOGGING = {
             "level": LOG_LEVEL,
             "propagate": True,
         },
+        "django.request": {
+            "handlers": ["mail_admins"],
+            "level": "ERROR",
+            "propagate": True,
+        },
     },
 }
+
+# Admins who get notified for errors
+ADMINS = [("Jordan", "jordanoswork2021@gmail.com")]
+
+
+# Games config
+KENO_CDM = os.environ.get("KENO_CDM", 4)
