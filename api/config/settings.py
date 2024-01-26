@@ -281,4 +281,4 @@ ADMINS = [("Jordan", "jordanoswork2021@gmail.com")]
 
 
 # Games config
-KENO_CDM = os.environ.get("KENO_CDM", 4)
+KENO_CDM = int(os.environ.get("KENO_CDM", 4))
