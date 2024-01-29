@@ -1,4 +1,6 @@
-workers = 1  # Adjust based on your server and traffic
+import os
+
+workers = os.environ.get("GUNICORN_WORKERS", 8)
 bind = "0.0.0.0:8000"  # Bind to all interfaces
 
 syslog = True
