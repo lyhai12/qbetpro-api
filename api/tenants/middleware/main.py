@@ -62,12 +62,17 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
             try:
                 raw_body_decoded = request.body.decode("utf-8")
                 body = json.loads(raw_body_decoded)
-                username = body.get("username", None)
-                if username is not None:
-                    user = AllTenantUser.objects.get(username=username)
-                    tenant = user.tenant
+                username = body["username"]
+                user = AllTenantUser.objects.get(username=username)
+                tenant = user.tenant
+            except domain_model.DoesNotExist:
+                self.no_tenant_found(request, hostname)
+                return
             except Exception:
-                pass
+                return HttpResponse(
+                    json.dumps({"detail": "Incorrect data supplied."}),
+                    status=400,
+                )
         else:
             try:
                 # get tenant based on subdomain or path
