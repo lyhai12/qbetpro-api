@@ -8,6 +8,7 @@ services:
       - ./api:/app
     entrypoint: 
       - /entrypoint.sh
+    restart: unless-stopped
     ports:
       - "5500:8000"
     env_file:
