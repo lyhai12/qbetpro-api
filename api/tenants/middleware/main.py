@@ -1,16 +1,12 @@
 import json
 
-from common.tasks import send_mail_async
 from django.conf import settings
 from django.core.exceptions import DisallowedHost
 from django.db import connection
 from django.http import HttpResponse
 from django_tenants.middleware.main import TenantMainMiddleware
-from django_tenants.utils import get_tenant_domain_model
 from rest_framework.exceptions import AuthenticationFailed
 from tenants.models import AllTenantUser, Tenant
-
-domain_model = get_tenant_domain_model()
 
 if settings.SUB_DOMAIN_ROUTING:
     login_path = "/api/v1/auth/login/"
@@ -20,15 +16,15 @@ else:
 
 class CustomTenantMainMiddleware(TenantMainMiddleware):
     def get_tenant(self, domain_model, hostname):
-        domain = domain_model.objects.select_related("tenant").get(domain=hostname)
+        domain = Tenant.objects.select_related("tenant").get(domain=hostname)
         tenant = domain.tenant
         return tenant
 
-    def get_tenant_with_req(self, request):
+    def get_tenant_with_req(self, domain_model, request):
         try:
             schema_name = self.schema_name_from_req(request)
         except Exception:
-            raise domain_model.DoesNotExist
+            raise Tenant.DoesNotExist
         tenant = Tenant.objects.get(schema_name=schema_name)
         return tenant
 
@@ -57,6 +53,7 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
             return HttpResponseNotFound()
 
         tenant = None
+        domain_model = Tenant
         # if request is to login route, get the tenant directly from username
         if request.path == login_path:
             try:
@@ -65,7 +62,7 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
                 username = body["username"]
                 user = AllTenantUser.objects.get(username=username)
                 tenant = user.tenant
-            except domain_model.DoesNotExist:
+            except Tenant.DoesNotExist:
                 self.no_tenant_found(request, hostname)
                 return
             except Exception:
@@ -79,9 +76,9 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
                 if settings.SUB_DOMAIN_ROUTING:
                     tenant = self.get_tenant(domain_model, hostname)
                 else:
-                    tenant = self.get_tenant_with_req(request)
+                    tenant = self.get_tenant_with_req(domain_model, request)
                 self.is_tenant_active(tenant)
-            except domain_model.DoesNotExist:
+            except Tenant.DoesNotExist:
                 self.no_tenant_found(request, hostname)
                 return
             except AuthenticationFailed as e:
