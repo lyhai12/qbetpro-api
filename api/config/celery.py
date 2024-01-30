@@ -14,6 +14,6 @@ app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
 app.conf.beat_schedule = {
     "keno-games": {
         "task": "game.tasks.manage_keno",
-        "schedule": game_constants.KENO_CDM * 60 - 5,
+        "schedule": (game_constants.KENO_CDM * 60) - 1,
     }
 }
