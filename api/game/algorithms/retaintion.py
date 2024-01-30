@@ -97,11 +97,11 @@ class GenerateResult:
         for k, v in self.s_wins_cpy.items():
             selections = k.split(",")
             temp_net = self.get_total_win(temp_s, selections)
-            total_net = temp_net + self.net
-            if total_net <= self.max_net:
+            self.net = temp_net
+            if temp_net <= self.max_net:
                 for s in selections:
                     temp_s.add(s)
-            elif total_net > self.max_net or len(temp_s) >= count:
+            if temp_net > self.max_net or len(temp_s) >= count:
                 break
         return temp_s
 
@@ -131,9 +131,9 @@ class GenerateResult:
         self.remove_selected(temp_s)
 
         diff = 20 - len(temp_s)
+
         if diff > 0:
             new_selections = self.get_random(diff)
-            self.remove_selected(new_selections)
             for s in new_selections:
                 temp_s.add(s)
 
@@ -190,10 +190,18 @@ class GenerateResult:
                             break
         return selections
 
+    def clean_selection(self, s: list[int]) -> list[int]:
+        random.shuffle(s)
+        # jackpot last number at last
+        if len(self.jackpot_selections) > 0:
+            jk1 = list(self.jackpot_selections)[0]
+            s.remove(jk1)
+            s.append(jk1)
+        return s
+
     def gen_result(self):
         # generate 4 selections and choose the one that is close to net outcome
         s1 = list(map(int, self.sub_select()))
-        s1.reverse()
         selections = {
             "s1": set(s1),
             "s2": set(map(int, self.get_random(20))),
@@ -203,5 +211,8 @@ class GenerateResult:
         # add the jackpot numbers to the selections
         if len(self.jackpot_selections) > 0:
             selections = self.selections_with_jackpot(selections)
-        s = self.get_best_selection(selections)
-        self.selection = list(s)
+        best_selection = self.get_best_selection(selections)
+        best_selection = list(best_selection)
+        # better patterned result
+        s = self.clean_selection(best_selection)
+        self.selection = s

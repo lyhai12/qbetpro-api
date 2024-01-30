@@ -145,15 +145,11 @@ def get_result(game: GameInstance) -> list[int]:
         jackpot_amount=jackpot_amount,
     )
     result = gen.selection
-    random.shuffle(result)
     if jackpot is not None:
         game.jackpot = jackpot
         jackpot.is_active = False
         jackpot.accessed_at = datetime.now()
         jackpot.save()
-        jk1 = jackpot_selections[0]
-        result.remove(jk1)
-        result.append(jk1)
 
     return result
 
