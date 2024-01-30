@@ -176,7 +176,7 @@ REST_FRAMEWORK = {
 # Simple-jwt
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
-    "REFRESH_TOKEN_LIFETIME": timedelta(hours=48),
+    "REFRESH_TOKEN_LIFETIME": timedelta(hours=20),
 }
 
 # Docs using swagger
