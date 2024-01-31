@@ -77,16 +77,12 @@ class OpenGame(generics.RetrieveAPIView):
             second=0,
         )
 
-        last_games = (
-            GameInstance.objects.filter(shop__name=shop_name)
-            .filter(game=keno, created_at__gt=start_date, status="CLOSED")
-            .order_by("-created_at")[:5]
+        keno_qs = GameInstance.objects.filter(
+            shop__name=shop_name, game=keno, created_at__gt=start_date
         )
-        open = (
-            GameInstance.objects.filter(shop__name=shop_name)
-            .filter(status="OPEN")
-            .order_by("-created_at")[:1]
-        )
+        last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
+        open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
+
         if not open:
             # if no open game found
             return Response(data={}, status=400)
@@ -137,31 +133,25 @@ class GameResult(generics.RetrieveAPIView):
         )
 
         keno = Game.objects.get(name="keno")
-        game = (
+        game_qs = (
             GameInstance.objects.filter(shop__name=shop_name)
             .filter(game=keno, created_at__gt=start_date, game_number=game_number)
             .order_by("-created_at")[:1]
         )
-        if not game:
+        if not game_qs:
             # game not found
             return Response(data={}, status=400)
-        game = game[0]
+        game = game_qs[0]
         if game.status != "CLOSED":
             # game result not available yet
             return Response(data={}, status=400)
-        # get last keno game of today
-        last_games = (
-            GameInstance.objects.filter(shop__name=shop_name)
-            .filter(game=keno, created_at__gt=start_date, status="CLOSED")
-            .order_by("-created_at")[:5]
-        )
 
-        # get open game
-        open = (
-            GameInstance.objects.filter(shop__name=shop_name)
-            .filter(status="OPEN")
-            .order_by("-created_at")[:1]
+        # get open and last keno games of today
+        keno_qs = GameInstance.objects.filter(
+            shop__name=shop_name, game=keno, created_at__gt=start_date
         )
+        last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
+        open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
         if not open:
             # if no open game found
             open_game = {}
