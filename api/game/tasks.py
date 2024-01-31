@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, time, timedelta
 
 from config.celery import app
@@ -8,8 +9,8 @@ from shop.models import Shop
 from . import game_constants
 from .utils import update_game_instance
 
-break_h_start = 19
-break_h_end = 3
+GAME_BREAK_START_H = os.environ.get("GAME_BREAK_START_H", 19)
+GAME_BREAK_END_H = os.environ.get("GAME_BREAK_END_H", 3)
 
 
 @app.task
@@ -19,7 +20,7 @@ def manage_keno(**args):
     break_hour = now.hour
     break_minute = now.minute
     # break = utc+3 between 22 - 6
-    if break_hour >= break_h_start and break_hour < break_h_end:
+    if break_hour >= GAME_BREAK_START_H and break_hour < GAME_BREAK_END_H:
         return
 
     # for every tenant that's ready
@@ -58,7 +59,7 @@ def manage_keno(**args):
                             )
 
                     # if break in next few minutes, skip creating new game
-                    if break_hour == break_h_start and break_minute > 60 - (
+                    if break_hour == GAME_BREAK_START_H and break_minute > 60 - (
                         game_constants.KENO_CDM * 2
                     ):
                         continue
