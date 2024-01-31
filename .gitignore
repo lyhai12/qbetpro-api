@@ -68,3 +68,6 @@ static/
 *.log
 
 celerybeat-schedule
+
+# experiments
+exp.py

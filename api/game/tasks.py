@@ -8,9 +8,20 @@ from shop.models import Shop
 from . import game_constants
 from .utils import update_game_instance
 
+break_h_start = 19
+break_h_end = 3
+
 
 @app.task
 def manage_keno(**args):
+    # get time and if it's in break hours exit.
+    now = datetime.now()
+    break_hour = now.hour
+    break_minute = now.minute
+    # break = utc+3 between 22 - 6
+    if break_hour >= break_h_start and break_hour < break_h_end:
+        return
+
     # for every tenant that's ready
     for tenant in (
         get_tenant_model().objects.exclude(schema_name="public").filter(is_ready=True)
@@ -18,17 +29,15 @@ def manage_keno(**args):
         with tenant_context(tenant):
             # if keno game exists
             if Game.objects.filter(name="keno").exists():
-                now = datetime.now()
                 keno = Game.objects.get(name="keno")
+                # get last keno game of today
+                today = now.date()
+                tomorrow = today + timedelta(1)
+                start = datetime.combine(today, time())
+                end = datetime.combine(tomorrow, time())
                 # for every shop run game instance
                 shops = Shop.objects.all()
                 for shop in shops:
-                    # get last keno game of today
-                    today = now.date()
-                    tomorrow = today + timedelta(1)
-                    start = datetime.combine(today, time())
-                    end = datetime.combine(tomorrow, time())
-
                     last_game = GameInstance.objects.filter(
                         shop=shop,
                         game=keno,
@@ -43,7 +52,17 @@ def manage_keno(**args):
                     else:
                         last_game = last_game[0]
                         game_number = last_game.game_number + 1
-                        async_update_game_instance.delay(args=[last_game.id])
+                        if last_game.status == "OPEN":
+                            async_update_game_instance.delay(
+                                game_id=last_game.id, tenant=tenant.schema_name
+                            )
+
+                    # if break in next few minutes, skip creating new game
+                    if break_hour == break_h_start and break_minute > 60 - (
+                        game_constants.KENO_CDM * 2
+                    ):
+                        continue
+
                     # create new keno game
                     result_timestamp = datetime.now() + timedelta(
                         minutes=game_constants.KENO_CDM
@@ -58,4 +77,4 @@ def manage_keno(**args):
 
 @app.task
 def async_update_game_instance(**args):
-    update_game_instance(args["args"][0])
+    update_game_instance(args["game_id"])
