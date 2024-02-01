@@ -178,9 +178,11 @@ if os.environ.get("RATE_LIMIT", "True") == "True":
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ]
-    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = (
-        {"anon": "15/minute", "user": "60/minute"},
-    )
+    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
+        "anon": "15/minute",
+        "user": "60/minute",
+    }
+
 
 # Simple-jwt
 SIMPLE_JWT = {
