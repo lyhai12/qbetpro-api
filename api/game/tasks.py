@@ -9,8 +9,8 @@ from shop.models import Shop
 from . import game_constants
 from .utils import update_game_instance
 
-GAME_BREAK_START_H = os.environ.get("GAME_BREAK_START_H", 19)
-GAME_BREAK_END_H = os.environ.get("GAME_BREAK_END_H", 3)
+GAME_BREAK_START_H = int(os.environ.get("GAME_BREAK_START_H", 19))
+GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
 
 
 @app.task
