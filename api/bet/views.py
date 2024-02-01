@@ -1,5 +1,5 @@
 from auths.modules import Modules
-from auths.permissions import IsAuthorized
+from auths.permissions import IsAuthorized, IsShopUser
 from django_filters import rest_framework as filters
 from rest_framework import generics
 
@@ -89,12 +89,22 @@ class BetDetail(generics.RetrieveAPIView):
 
 
 class CancelBet(generics.UpdateAPIView):
-    queryset = Bet.objects.all().order_by("-id")
+    queryset = Bet.objects.all()
     serializer_class = CancelBetSerializer
-    permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+    permission_classes = [IsAuthorized.with_module(Modules.BET.value), IsShopUser]
+
+    def get_queryset(self):
+        user = self.request.user
+        self.queryset = self.queryset.filter(shop=user.shop)
+        return super().get_queryset()
 
 
 class RedeemBet(generics.UpdateAPIView):
-    queryset = Bet.objects.all().order_by("-id")
+    queryset = Bet.objects.all()
     serializer_class = RedeemBetSerializer
-    permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
+    permission_classes = [IsAuthorized.with_module(Modules.BET.value), IsShopUser]
+
+    def get_queryset(self):
+        user = self.request.user
+        self.queryset = self.queryset.filter(shop=user.shop)
+        return super().get_queryset()

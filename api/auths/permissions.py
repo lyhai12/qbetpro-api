@@ -29,6 +29,13 @@ class IsAnonymous(permissions.BasePermission):
         return request.user.is_anonymous
 
 
+class IsShopUser(permissions.BasePermission):
+    message = "Access Denied: Shop Users Only"
+
+    def has_permission(self, request, view):
+        return request.user.shop is not None
+
+
 class IsAuthorized(permissions.BasePermission):
     message = "Access Denied: You are not authorized to access this resource."
 
