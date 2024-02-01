@@ -61,7 +61,9 @@ def init_tenant(sender, tenant, **kwargs):
             )
             # init bet id to: 6810220
             with connection.cursor() as cursor:
-                cursor.execute("ALTER SEQUENCE bet_bet_id_seq RESTART WITH 6810220")
+                cursor.execute(
+                    "ALTER SEQUENCE bet_bet_id_seq RESTART WITH 53389454358948"
+                )
     # ready identifier to track tenant status
     tenant.is_ready = True
     tenant.save()
