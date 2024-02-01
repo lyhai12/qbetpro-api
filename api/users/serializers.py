@@ -44,9 +44,17 @@ class UserSerializer(serializers.ModelSerializer):
         return value
 
     def validate_password(self, value):
-        if len(value) < 6:
+        if not re.match(
+            """^(?=.*[A-Z|a-z])(?=.*[-._!"`'#%&,:;<>=@{}~\$\(\)\*\+\/\\\?\[\]\^\|])(?=.*[0-9]).{10,}$""",
+            value,
+        ):
             raise serializers.ValidationError(
-                {"password": ["Passwords must be greater than 6 characters."]},
+                {
+                    "password": [
+                        "Must be greater or equal to 10 characters.",
+                        "Must contain at least one letter, one number and one special character.",
+                    ]
+                },
             )
 
         return value
@@ -124,6 +132,20 @@ class UserSerializer(serializers.ModelSerializer):
 class PasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(max_length=50, required=True)
     new_password = serializers.CharField(max_length=50, required=True)
+
+    def validate_new_password(self, value):
+        if not re.match(
+            """^(?=.*[A-Z|a-z])(?=.*[-._!"`'#%&,:;<>=@{}~\$\(\)\*\+\/\\\?\[\]\^\|])(?=.*[0-9]).{10,}$""",
+            value,
+        ):
+            raise serializers.ValidationError(
+                [
+                    "Must be greater or equal to 10 characters.",
+                    "Must contain at least one letter, one number and one special character.",
+                ]
+            )
+
+        return value
 
 
 class RoleSerializer(serializers.ModelSerializer):

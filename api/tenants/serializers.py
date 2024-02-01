@@ -34,10 +34,19 @@ class TenantSerializer(serializers.ModelSerializer):
         return value
 
     def validate_admin_password(self, value):
-        if len(value) < 6:
+        if not re.match(
+            """^(?=.*[A-Z|a-z])(?=.*[-._!"`'#%&,:;<>=@{}~\$\(\)\*\+\/\\\?\[\]\^\|])(?=.*[0-9]).{10,}$""",
+            value,
+        ):
             raise serializers.ValidationError(
-                {"admin_password": ["Password must be atleast 6 characters."]},
+                {
+                    "admin_password": [
+                        "Must be greater or equal to 10 characters.",
+                        "Must contain at least one letter, one number and one special character.",
+                    ]
+                },
             )
+
         return value
 
     def validate_admin_username(self, value):
