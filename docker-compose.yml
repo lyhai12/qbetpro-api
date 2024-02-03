@@ -49,16 +49,31 @@ services:
     command: >
       bash -c
       "celery -A config.celery worker --detach &&
-      celery -A config.celery beat --detach &&
-      celery -A config.celery flower --basic_auth=$FLOWER_USERNAME:$FLOWER_PASSWORD --detach
-      "
+      celery -A config.celery beat"
+    volumes:
+      - ./api:/app
+    depends_on:
+      - api
+      - redis
+    networks:
+      - qbet-network
+  celery_flower:
+    build:
+      context: .
+    container_name: celery_flower
+    restart: unless-stopped
+    env_file:
+      - ".env"
+    command: >
+      bash -c
+      "celery -A config.celery flower --basic_auth=$FLOWER_USERNAME:$FLOWER_PASSWORD"
     volumes:
       - ./api:/app
     ports:
       - "5555:5555"
     depends_on:
-      - api
       - redis
+      - celery
     networks:
       - qbet-network
   nginx:
