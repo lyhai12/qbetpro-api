@@ -48,7 +48,7 @@ services:
       - ".env"
     command: >
       bash -c
-      "celery -A config.celery worker --detach &&
+      "celery -A config.celery worker -n worker1 --detach &&
       celery -A config.celery beat"
     volumes:
       - ./api:/app
