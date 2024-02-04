@@ -15,7 +15,7 @@ else:
 
 
 class CustomTenantMainMiddleware(TenantMainMiddleware):
-    def get_tenant(self, domain_model, hostname):
+    def get_tenant(self, hostname):
         try:
             domain = Domain.objects.select_related("tenant").get(domain=hostname)
             tenant = domain.tenant
@@ -23,7 +23,7 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
         except Exception:
             raise Tenant.DoesNotExist
 
-    def get_tenant_with_req(self, domain_model, request):
+    def get_tenant_with_req(self, request):
         try:
             schema_name = self.schema_name_from_req(request)
         except Exception:
@@ -56,7 +56,6 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
             return HttpResponseNotFound()
 
         tenant = None
-        domain_model = Tenant
         # if request is to login route, get the tenant directly from username
         if request.path == login_path:
             try:
@@ -77,9 +76,9 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
             try:
                 # get tenant based on subdomain or path
                 if settings.SUB_DOMAIN_ROUTING:
-                    tenant = self.get_tenant(domain_model, hostname)
+                    tenant = self.get_tenant(hostname)
                 else:
-                    tenant = self.get_tenant_with_req(domain_model, request)
+                    tenant = self.get_tenant_with_req(request)
                 self.is_tenant_active(tenant)
             except Tenant.DoesNotExist:
                 self.no_tenant_found(request, hostname)
