@@ -27,6 +27,7 @@ else:
 
 
 urlpatterns = [
+    path("", include('django_prometheus.urls')),
     path("admin/", admin.site.urls),
     path(
         f"{API_PATH}/",

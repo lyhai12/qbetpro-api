@@ -50,6 +50,7 @@ SHARED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_celery_beat",
+    "django_prometheus",
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
@@ -93,6 +94,7 @@ SUB_DOMAIN_ROUTING = os.environ.get("SUB_DOMAIN_ROUTING", "False") == "True"
 # Middlewares
 
 MIDDLEWARE = [
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "tenants.middleware.main.CustomTenantMainMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -103,6 +105,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django_prometheus.middleware.PrometheusAfterMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -289,6 +292,10 @@ LOGGING = {
 
 # Admins who get notified for errors
 ADMINS = [("Jordan", "jordanoswork2021@gmail.com")]
+
+# Monitoring
+if not DEBUG:
+    PROMETHEUS_METRICS_EXPORT_PORT_RANGE = range(8001, 8050)
 
 
 # Games config

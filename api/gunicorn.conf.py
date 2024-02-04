@@ -2,8 +2,10 @@ import os
 
 workers = os.environ.get("GUNICORN_WORKERS", 8)
 bind = "0.0.0.0:8000"  # Bind to all interfaces
+preload_app = False
 
 syslog = True
+
 # Access log - records incoming HTTP requests
 accesslog = "/var/log/gunicorn.access.log"
 # Error log - records Gunicorn server goings-on
