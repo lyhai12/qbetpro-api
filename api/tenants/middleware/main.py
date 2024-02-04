@@ -6,7 +6,7 @@ from django.db import connection
 from django.http import HttpResponse
 from django_tenants.middleware.main import TenantMainMiddleware
 from rest_framework.exceptions import AuthenticationFailed
-from tenants.models import AllTenantUser, Tenant
+from tenants.models import AllTenantUser, Domain, Tenant
 
 if settings.SUB_DOMAIN_ROUTING:
     login_path = "/api/v1/auth/login/"
@@ -16,9 +16,12 @@ else:
 
 class CustomTenantMainMiddleware(TenantMainMiddleware):
     def get_tenant(self, domain_model, hostname):
-        domain = Tenant.objects.select_related("tenant").get(domain=hostname)
-        tenant = domain.tenant
-        return tenant
+        try:
+            domain = Domain.objects.select_related("tenant").get(domain=hostname)
+            tenant = domain.tenant
+            return tenant
+        except Exception:
+            raise Tenant.DoesNotExist
 
     def get_tenant_with_req(self, domain_model, request):
         try:
