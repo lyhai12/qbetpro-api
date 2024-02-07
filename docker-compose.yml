@@ -91,13 +91,13 @@ services:
     depends_on:
       - api
   nginx:
-    build: 
-      context: ./nginx
+    image: nginx:stable
     container_name: nginx
     restart: unless-stopped
     ports:
       - "5500:80"
     volumes:
+      - ./nginx/conf:/etc/nginx/conf.d
       - ./api/static:/static
       - ./api/media:/media
       - logs:/var/log/nginx/
