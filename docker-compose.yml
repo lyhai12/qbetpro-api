@@ -57,10 +57,10 @@ services:
       - redis
     networks:
       - qbet-network
-  celery_flower:
+  celery-flower:
     build:
       context: .
-    container_name: celery_flower
+    container_name: celery-flower
     restart: unless-stopped
     env_file:
       - ".env"
@@ -76,6 +76,20 @@ services:
       - celery
     networks:
       - qbet-network
+  statsd-exporter:
+    image: prom/statsd-exporter:v0.26.0
+    container_name: statsd-exporter
+    ports:
+      - "9125:9125"
+      - "9102:9102"
+    volumes:
+      - ./statsd-exporter/statsd.conf:/statsd/statsd.conf
+    command:
+      - "--statsd.mapping-config=/statsd/statsd.conf"
+    networks:
+      - qbet-network
+    depends_on:
+      - api
   nginx:
     build: 
       context: ./nginx

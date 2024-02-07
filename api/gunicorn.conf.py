@@ -6,6 +6,9 @@ preload_app = False
 
 syslog = True
 
+statsd_host = os.environ.get("STATSD_HOST", None)
+statsd_prefix = os.environ.get("STATSD_PREFIX", "")
+
 # Access log - records incoming HTTP requests
 accesslog = "/var/log/gunicorn.access.log"
 # Error log - records Gunicorn server goings-on
