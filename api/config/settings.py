@@ -20,8 +20,8 @@ HOSTNAME = os.environ.get("HOSTNAME")
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    os.environ.get("HOSTNAME", "localhost"),
 ]
+ALLOWED_HOSTS += os.environ.get("ALLOWED_HOSTS", "localhost").split(',')
 
 CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True
@@ -291,8 +291,13 @@ LOGGING = {
 }
 
 # Admins who get notified for errors
-ADMINS = [("Jordan", "jordanoswork2021@gmail.com")]
-
+ADMINS = []
+raw_admins = os.environ.get('ADMINS', None)
+if raw_admins is not None:
+    for admin in raw_admins.split('|'):
+        name, email = admin.split(',')
+        ADMINS.append([name, email])
+    
 # Monitoring
 if not DEBUG:
     PROMETHEUS_METRICS_EXPORT_PORT_RANGE = range(8001, 8050)
