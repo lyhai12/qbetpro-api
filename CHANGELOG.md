@@ -28,10 +28,10 @@ Types of changes
 
 -->
 
-## [Unreleased]
+## [Unreleased](https://github.com/ShegApps/qbetpro-api)
 
 
-## [0.1.0] - 2024-02-11
+## [0.1.0](https://github.com/ShegApps/qbetpro-api/releases/tag/v0.1.0) - 2024-02-11
 ### Added
 
 - First working version
@@ -46,9 +46,3 @@ Types of changes
 - Exporting monitoring data
 - Containerization with docker and docker-compose
 - Build and production configs
-
-
-<!-- versions link -->
-[unreleased]: https://github.com/ShegApps/qbetpro-api
-[0.1.0]: https://github.com/ShegApps/qbetpro-api/releases/tag/v0.1.0
-
