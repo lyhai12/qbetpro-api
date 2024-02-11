@@ -30,6 +30,8 @@ Types of changes
 
 ## [Unreleased]
 
+
+## [0.1.0] - 2024-02-11
 ### Added
 
 - First working version
@@ -48,5 +50,5 @@ Types of changes
 
 <!-- versions link -->
 [unreleased]: https://github.com/ShegApps/qbetpro-api
-
+[0.1.0]: https://github.com/ShegApps/qbetpro-api/releases/tag/v0.1.0
 
