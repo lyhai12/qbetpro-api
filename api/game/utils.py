@@ -65,13 +65,17 @@ def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
 def get_starting_time(choice: str) -> datetime:
     now = datetime.now()
     if choice == "hourly":
-        return now + timedelta(hours=-1)
+        now = now.replace(minute=0, second=0, microsecond=0)
+        return now
     elif choice == "daily":
+        now = now.replace(hour=0, minute=0, second=0, microsecond=0)
         return now + timedelta(days=-1)
     elif choice == "weekly":
-        return now + timedelta(days=-7)
+        now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=datetime.today().isoweekday() % 7)
+        return now
     else:
-        return now + timedelta(days=-30)
+        now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now.day-1)
+        return now
 
 
 def get_result(game: GameInstance) -> list[int]:
