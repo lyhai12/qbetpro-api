@@ -29,11 +29,13 @@ Types of changes
 -->
 
 ## [Unreleased](https://github.com/ShegApps/qbetpro-api)
-
+### Added
+- System jackpots that get created automatically
+### Fixed
+- Max net calculation error
 
 ## [0.1.0](https://github.com/ShegApps/qbetpro-api/releases/tag/v0.1.0) - 2024-02-11
 ### Added
-
 - First working version
 - Authentication and Authorization
 - Multi-tenancy
