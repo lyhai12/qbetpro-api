@@ -15,5 +15,9 @@ app.conf.beat_schedule = {
     "keno-games": {
         "task": "game.tasks.manage_keno",
         "schedule": (game_constants.KENO_CDM * 60) - 1,
+    },
+    "sytem-jackpots": {
+        "task": "game.tasks.async_seed_system_jackpot",
+        "schedule": (3600),
     }
 }
