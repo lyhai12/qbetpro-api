@@ -28,7 +28,7 @@ def get_max_net(
     c_stake: float,
 ) -> float:
     avg_r = (r1 + r2 / 2) / 100
-    offset = (l_stake - l_win - l_jackpot_total) - (l_stake * avg_r)
+    offset = (l_stake + l_jackpot_total - l_win) - (l_stake * avg_r)
     pos_offset = abs(offset)
     c_max_net = c_stake - (temp_r * c_stake)
     offset_value = 0
