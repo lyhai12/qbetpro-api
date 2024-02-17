@@ -93,11 +93,13 @@ def get_result(game: GameInstance) -> list[int]:
     l_stake = float(l_stake) if l_stake is not None else 0
     l_win = l_shop_bets.aggregate(Sum("win"))["win__sum"]
     l_win = float(l_win) if l_win is not None else 0
+    # last user specified jackpots should not be considered for max net calc
     l_jackpot_total = Jackpot.objects.filter(
         shop=shop,
         is_active=False,
         accessed_at__lte=game.created_at,
         accessed_at__gte=from_time,
+        type="user",
     ).aggregate(Sum("amount"))["amount__sum"]
     l_jackpot_total = float(l_jackpot_total) if l_jackpot_total is not None else 0
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
