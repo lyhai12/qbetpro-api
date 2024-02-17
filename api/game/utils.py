@@ -78,30 +78,48 @@ def get_starting_time(choice: str) -> datetime:
         return now
 
 
-def get_result(game: GameInstance) -> list[int]:
-    shop = game.shop
-    # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
-    from_time = get_starting_time(shop.duration)
-    # generate result
-    bets = BetItem.objects.filter(game=game)
-    l_shop_bets = BetItem.objects.filter(
-        bet__shop=shop,
-        game__created_at__lte=game.created_at,
-        game__created_at__gte=from_time,
-    ).filter(~Q(bet__status="CANCELLED"))
+def get_stakes_wins(shop, from_time, to_time) -> dict:
+    l_shop_bets = get_shop_bets_qs(shop, from_time, to_time)
     l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
     l_stake = float(l_stake) if l_stake is not None else 0
     l_win = l_shop_bets.aggregate(Sum("win"))["win__sum"]
     l_win = float(l_win) if l_win is not None else 0
+    return l_stake, l_win
+
+
+def get_jackpot_total(shop, from_time, to_time, jackpot_type):
     # last user specified jackpots should not be considered for max net calc
     l_jackpot_total = Jackpot.objects.filter(
         shop=shop,
         is_active=False,
-        accessed_at__lte=game.created_at,
         accessed_at__gte=from_time,
-        type="user",
+        accessed_at__lte=to_time,
+        type=jackpot_type,
     ).aggregate(Sum("amount"))["amount__sum"]
     l_jackpot_total = float(l_jackpot_total) if l_jackpot_total is not None else 0
+    return l_jackpot_total
+
+
+def get_shop_bets_qs(shop, from_time, to_time):
+    qs = BetItem.objects.filter(
+        bet__shop=shop,
+        created_at__gte=from_time,
+        created_at__lte=to_time,
+    ).filter(~Q(bet__status="CANCELLED"))
+    return qs
+
+
+def get_result(game: GameInstance) -> list[int]:
+    shop = game.shop
+    # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
+    from_time = get_starting_time(shop.duration)
+    to_time = game.created_at
+    # current game bets
+    bets = BetItem.objects.filter(game=game)
+    # get last shop bets that are not cancelled
+    l_shop_bets = get_shop_bets_qs(shop, from_time, to_time)
+    l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
+    l_jackpot_total = get_jackpot_total(shop, from_time, to_time, "user")
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
 

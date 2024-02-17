@@ -8,7 +8,8 @@ from shop.models import Jackpot, Shop
 from tenants.models import Tenant
 
 from . import game_constants
-from .utils import update_game_instance
+from .utils import (get_jackpot_total, get_max_net, get_shop_bets_qs,
+                    get_stakes_wins, get_starting_time, update_game_instance)
 
 GAME_BREAK_START_H = int(os.environ.get("GAME_BREAK_START_H", 19))
 GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
@@ -83,6 +84,15 @@ def async_update_game_instance(**args):
 
 @app.task
 def async_seed_system_jackpots(**args):
+    """
+    system jackpots should consider high odds mostly
+    since low odds are already being selected by the sub_select keno func 
+    """
+    # don't run this func on a break = utc+3 between 22 - 6
+    now = datetime.now()
+    break_hour = now.hour
+    if break_hour >= GAME_BREAK_START_H and break_hour < GAME_BREAK_END_H:
+        return
     tenants = Tenant.objects.exclude(schema_name="public").filter(is_ready=True)
     # for every tenant that's ready
     for tenant in tenants:
@@ -90,7 +100,32 @@ def async_seed_system_jackpots(**args):
             # if the tenant has no keno game exit
             if not Game.objects.filter(name="keno").exists():
                 return
-            # itrte through shops and seed system jackpots
+            # iterate through shops and seed system jackpots
             shops = Shop.objects.all()
+            keno = Game.objects.get(name="keno")
             for shop in shops:
-                pass
+                # get duration
+                from_time = get_starting_time(shop.duration)
+                # get current running keno game and make that the end for duration
+                game = GameInstance.objects.filter(
+                    shop=shop,
+                    game=keno,
+                    status="OPEN"
+                ).order_by("-created_at")[:1]
+                if not game:
+                    to_time = now
+                else:
+                    to_time = game.created_at                    
+                # get net balance = last_stake + user_jackpot - last_win  
+                l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
+                l_jackpot_total = get_jackpot_total(shop, from_time, to_time, "user")
+                max_net = get_max_net(
+                        r1=shop.min_retaintion,
+                        r2=shop.max_retaintion,
+                        temp_r=0.5,
+                        l_stake=l_stake,
+                        l_win=l_win,
+                        l_jackpot_total=l_jackpot_total,
+                        c_stake=0,
+                    )
+                # based on max net create system jackpots, if no system jackpot exists
