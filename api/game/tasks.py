@@ -83,7 +83,7 @@ def async_update_game_instance(**args):
 
 
 @app.task
-def async_seed_system_jackpots(**args):
+def seed_system_jackpots(**args):
     """
     system jackpots should consider high odds mostly
     since low odds are already being selected by the sub_select keno func 
