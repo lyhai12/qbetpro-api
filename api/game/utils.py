@@ -71,10 +71,14 @@ def get_starting_time(choice: str) -> datetime:
         now = now.replace(hour=0, minute=0, second=0, microsecond=0)
         return now + timedelta(days=-1)
     elif choice == "weekly":
-        now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=datetime.today().isoweekday() % 7)
+        now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(
+            days=datetime.today().isoweekday() % 7
+        )
         return now
     else:
-        now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now.day-1)
+        now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(
+            days=now.day - 1
+        )
         return now
 
 
