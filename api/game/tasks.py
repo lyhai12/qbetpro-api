@@ -28,9 +28,9 @@ def manage_keno(**args):
     # for every tenant that's ready
     for tenant in tenants:
         with tenant_context(tenant):
-            # if keno game exists
+            # if tenant has no keno game skip
             if not Game.objects.filter(name="keno").exists():
-                return
+                continue
             keno = Game.objects.get(name="keno")
             # get last keno game of today
             today = now.date()
@@ -97,13 +97,17 @@ def seed_system_jackpots(**args):
     # for every tenant that's ready
     for tenant in tenants:
         with tenant_context(tenant):
-            # if the tenant has no keno game exit
+            # if the tenant has no keno game skip
             if not Game.objects.filter(name="keno").exists():
-                return
+                continue
             # iterate through shops and seed system jackpots
             shops = Shop.objects.all()
             keno = Game.objects.get(name="keno")
             for shop in shops:
+                # check if active system jackpot exist
+                if Jackpot.objects.filter(is_active=True, type="system").exists():
+                    continue
+                # if not create new two system jackpots 
                 # get duration
                 from_time = get_starting_time(shop.duration)
                 # get current running keno game and make that the end for duration
@@ -115,17 +119,8 @@ def seed_system_jackpots(**args):
                 if not game:
                     to_time = now
                 else:
-                    to_time = game.created_at                    
+                    to_time = game[0].created_at                 
                 # get net balance = last_stake + user_jackpot - last_win  
                 l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
                 l_jackpot_total = get_jackpot_total(shop, from_time, to_time, "user")
-                max_net = get_max_net(
-                        r1=shop.min_retaintion,
-                        r2=shop.max_retaintion,
-                        temp_r=0.5,
-                        l_stake=l_stake,
-                        l_win=l_win,
-                        l_jackpot_total=l_jackpot_total,
-                        c_stake=0,
-                    )
                 # based on max net create system jackpots, if no system jackpot exists
