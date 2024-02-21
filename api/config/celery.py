@@ -2,9 +2,13 @@ import os
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
+from datetime import timedelta
+
 from django.conf import settings
 from game import game_constants
 from tenant_schemas_celery.app import CeleryApp as TenantAwareCeleryApp
+
+GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
 
 app = TenantAwareCeleryApp()
 app.config_from_object("django.conf:settings")
@@ -18,6 +22,6 @@ app.conf.beat_schedule = {
     },
     "sytem-jackpots": {
         "task": "game.tasks.seed_system_jackpots",
-        "schedule": 3600,
-    }
+        "schedule": timedelta(hours=GAME_BREAK_END_H - 1),
+    },
 }

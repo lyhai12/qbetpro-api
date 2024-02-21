@@ -8,8 +8,14 @@ from shop.models import Jackpot, Shop
 from tenants.models import Tenant
 
 from . import game_constants
-from .utils import (get_jackpot_total, get_max_net, get_shop_bets_qs,
-                    get_stakes_wins, get_starting_time, update_game_instance)
+from .utils import (
+    get_jackpot_total,
+    get_max_net,
+    get_retaintion,
+    get_stakes_wins,
+    get_starting_time,
+    update_game_instance,
+)
 
 GAME_BREAK_START_H = int(os.environ.get("GAME_BREAK_START_H", 19))
 GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
@@ -86,13 +92,11 @@ def async_update_game_instance(**args):
 def seed_system_jackpots(**args):
     """
     system jackpots should consider high odds mostly
-    since low odds are already being selected by the sub_select keno func 
+    since low odds are already being selected by the sub_select keno func
     """
     # don't run this func on a break = utc+3 between 22 - 6
     now = datetime.now()
-    break_hour = now.hour
-    if break_hour >= GAME_BREAK_START_H and break_hour < GAME_BREAK_END_H:
-        return
+    yesterday = now - timedelta(days=1)
     tenants = Tenant.objects.exclude(schema_name="public").filter(is_ready=True)
     # for every tenant that's ready
     for tenant in tenants:
@@ -102,25 +106,24 @@ def seed_system_jackpots(**args):
                 continue
             # iterate through shops and seed system jackpots
             shops = Shop.objects.all()
-            keno = Game.objects.get(name="keno")
             for shop in shops:
-                # check if active system jackpot exist
-                if Jackpot.objects.filter(is_active=True, type="system").exists():
-                    continue
-                # if not create new two system jackpots 
-                # get duration
-                from_time = get_starting_time(shop.duration)
-                # get current running keno game and make that the end for duration
-                game = GameInstance.objects.filter(
-                    shop=shop,
-                    game=keno,
-                    status="OPEN"
-                ).order_by("-created_at")[:1]
-                if not game:
-                    to_time = now
+                # get sys_jk order_them by -created_at,
+                jackpots = Jackpot.objects.filter(
+                    is_active=True, type="system"
+                ).order_by("-created_at")
+                if not jackpots:
+                    # create sys jackpots
+                    create_sys_jackpots.delay(shop_id=shop.id)
                 else:
-                    to_time = game[0].created_at                 
-                # get net balance = last_stake + user_jackpot - last_win  
-                l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
-                l_jackpot_total = get_jackpot_total(shop, from_time, to_time, "user")
-                # based on max net create system jackpots, if no system jackpot exists
+                    # check if last jackpot is greater than a day old, if true remove it, else continue to next shop
+                    last_jk = jackpots[0]
+                    if last_jk.created_at < yesterday:
+                        # remove all system jackpots and create sys jackpots
+                        jackpots.delete()
+                        create_sys_jackpots.delay(shop_id=shop.id)
+
+
+@app.task
+def create_sys_jackpots(**args):
+    # creates sys jackpots
+    pass
