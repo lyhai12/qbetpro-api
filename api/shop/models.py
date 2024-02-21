@@ -1,6 +1,11 @@
 from common.constants import REGIONS, SHOP_COMISSION
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
+
+
+def current_datetime():
+    return timezone.now()
 
 
 class Shop(models.Model):
@@ -84,7 +89,14 @@ class Jackpot(models.Model):
         null=False,
         blank=False,
     )
-    type = models.CharField(max_length=10, choices=[['system', 'system'], ['user', 'user']], default='system', null=False, blank=False)
+    type = models.CharField(
+        max_length=10,
+        choices=[["system", "system"], ["user", "user"]],
+        default="system",
+        null=False,
+        blank=False,
+    )
+    activation_time = models.DateTimeField(default=current_datetime)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

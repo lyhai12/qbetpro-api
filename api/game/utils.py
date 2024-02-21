@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from bet.models import BetItem
 from config.settings import BASE_DIR
 from django.db.models import Count, Q, Sum
+from django.utils import timezone
 from game.algorithms.jackpot import select_jackpot
 from game.algorithms.retaintion import GenerateResult, SelectionsWin
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
@@ -114,6 +115,7 @@ def get_shop_bets_qs(shop, from_time, to_time):
 
 
 def get_result(game: GameInstance) -> list[int]:
+    now = timezone.now()
     shop = game.shop
     # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
     from_time = get_starting_time(shop.duration)
@@ -160,7 +162,9 @@ def get_result(game: GameInstance) -> list[int]:
         c_stake=c_stake,
     )
     # select from active jackpots
-    jackpots = Jackpot.objects.filter(shop=game.shop, is_active=True)
+    jackpots = Jackpot.objects.filter(
+        shop=game.shop, is_active=True, activation_time__lte=now
+    )
     jackpot, jackpot_selections = select_jackpot(
         jackpots=jackpots, bet_items=bets, temperature=temperature
     )
@@ -176,7 +180,7 @@ def get_result(game: GameInstance) -> list[int]:
     if jackpot is not None:
         game.jackpot = jackpot
         jackpot.is_active = False
-        jackpot.accessed_at = datetime.now()
+        jackpot.accessed_at = now
         jackpot.save()
 
     return result
