@@ -1,7 +1,9 @@
 import os
 from datetime import datetime, time, timedelta
+from random import randint
 
 from config.celery import app
+from django.utils import timezone
 from django_tenants.utils import tenant_context
 from game.models import Game, GameInstance
 from shop.models import Jackpot, Shop
@@ -9,10 +11,9 @@ from tenants.models import Tenant
 
 from . import game_constants
 from .utils import (
-    get_jackpot_total,
-    get_max_net,
-    get_retaintion,
-    get_stakes_wins,
+    get_daily_avg_stake,
+    get_freq_stakes,
+    get_jackpot_amount,
     get_starting_time,
     update_game_instance,
 )
@@ -84,8 +85,8 @@ def manage_keno(**args):
 
 
 @app.task
-def async_update_game_instance(**args):
-    update_game_instance(args["game_id"])
+def async_update_game_instance(**kwargs):
+    update_game_instance(kwargs["game_id"])
 
 
 @app.task
@@ -94,9 +95,6 @@ def seed_system_jackpots(**args):
     system jackpots should consider high odds mostly
     since low odds are already being selected by the sub_select keno func
     """
-    # don't run this func on a break = utc+3 between 22 - 6
-    now = datetime.now()
-    yesterday = now - timedelta(days=1)
     tenants = Tenant.objects.exclude(schema_name="public").filter(is_ready=True)
     # for every tenant that's ready
     for tenant in tenants:
@@ -104,26 +102,84 @@ def seed_system_jackpots(**args):
             # if the tenant has no keno game skip
             if not Game.objects.filter(name="keno").exists():
                 continue
-            # iterate through shops and seed system jackpots
+            # it randomerate through shops and seed system jackpots
             shops = Shop.objects.all()
             for shop in shops:
-                # get sys_jk order_them by -created_at,
-                jackpots = Jackpot.objects.filter(
-                    is_active=True, type="system"
-                ).order_by("-created_at")
-                if not jackpots:
-                    # create sys jackpots
-                    create_sys_jackpots.delay(shop_id=shop.id)
-                else:
-                    # check if last jackpot is greater than a day old, if true remove it, else continue to next shop
-                    last_jk = jackpots[0]
-                    if last_jk.created_at < yesterday:
-                        # remove all system jackpots and create sys jackpots
-                        jackpots.delete()
-                        create_sys_jackpots.delay(shop_id=shop.id)
+                create_sys_jackpot.delay(shop_id=shop.id)
 
 
 @app.task
-def create_sys_jackpots(**args):
-    # creates sys jackpots
-    pass
+def create_sys_jackpot(**kwargs):
+    """create system jackpots for a shop"""
+    now = timezone.now()
+    yesterday = now - timedelta(days=1)
+    shop = Shop.objects.get(id=kwargs["shop_id"])
+    # check if there are any system jackpots
+    # if there are any, ad=nd less than a day old don't create sys jackpots
+    active_jackpots = Jackpot.objects.filter(is_active=True, type="system").order_by(
+        "-created_at"
+    )
+    if not active_jackpots:
+        # create sys jackpots
+        pass
+    else:
+        # check if last jackpot is greater than a day old, if true remove it, else continue to next shop
+        last_jk = active_jackpots[0]
+        if last_jk.created_at < yesterday:
+            # remove all system jackpots and create sys jackpots
+            active_jackpots.delete()
+        else:
+            # don't create any jackpot
+            return
+    # get this week sys jackpots
+    from_time = get_starting_time("weekly")
+    jackpots = Jackpot.objects.filter(
+        type="system", accessed_at__gte=from_time, is_active=False
+    )
+    # avg bet per day, for last week
+    avg_stake = get_daily_avg_stake(shop_id=shop.id, days=7)
+    avg_stake = float(avg_stake)
+    # get selected jackpot, min or max
+    # a list of -1 for the five days with no jk, depending n the day it's at
+    weekday = now.isoweekday() - 1
+    if weekday > 5:
+        lottery = []
+    else:
+        days_rem = 5 - weekday
+        lottery = [-1 for i in range(days_rem)]
+    # max_jk = 2.5*min_ret, min_jk=min_ret*avg_stake
+    max_jk = (avg_stake * (shop.min_retaintion / 100)) * 2.5
+    min_jk = avg_stake * (shop.min_retaintion / 100)
+    max_jk_count = 0
+    min_jk_count = 0
+    for jk in jackpots:
+        if jk.amount <= min_jk:
+            min_jk_count += 1
+        else:
+            max_jk_count += 1
+    if max_jk_count == 0:
+        lottery.append(max_jk)
+    if min_jk_count == 0:
+        lottery.append(min_jk)
+    # check if there is any item in lottery, if not return
+    if len(lottery) == 0:
+        return
+    # pick one item from lottery if the value is -1, return
+    lottery_pick_idx = randint(0, len(lottery) - 1)
+    lottery_pick = lottery[lottery_pick_idx]
+    if lottery_pick == -1:
+        return
+    # get jakpot amount
+    # jackpot amount depends on: frequently placed stakes.
+    # get last 5 freq stakes = 5stakes
+    freq_stakes = get_freq_stakes(shop_id=shop.id)
+    amount = get_jackpot_amount(
+        max_amount=lottery_pick, min_stake=shop.min_stake, freq_stakes=freq_stakes
+    )
+    # choose random number from break_start to break_end-4
+    act_hour = randint(GAME_BREAK_END_H, GAME_BREAK_START_H - 4)
+    act_time = now.replace(hour=act_hour, minute=0, second=0, microsecond=0)
+    # create sys jackpot
+    Jackpot.objects.create(
+        shop=shop, type="system", amount=amount, activation_time=act_time
+    )

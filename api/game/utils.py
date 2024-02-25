@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from game.algorithms.jackpot import select_jackpot
 from game.algorithms.retaintion import GenerateResult, SelectionsWin
@@ -81,6 +81,63 @@ def get_starting_time(choice: str) -> datetime:
             days=now.day - 1
         )
         return now
+
+
+def get_jackpot_amount(max_amount: float, min_stake: float, freq_stakes: list) -> float:
+    odds = [v[k] for k, v in keno_odds["Win"].items()]
+    # pick only first 4 selections
+    odds = odds[:4]
+    rev_odds = reversed(odds)
+    for odd in rev_odds:
+        for s in freq_stakes:
+            amount = s * odd
+            if amount <= max_amount:
+                return amount
+
+    fallback = min_stake * odds[0]
+    return fallback
+
+
+def get_freq_stakes(shop_id: int):
+    qs = (
+        BetItem.objects.filter(bet__shop__id=shop_id)
+        .values(stake_group=F("stake"))
+        .annotate(count=Count("pk"))
+        .order_by("-count")[:5]
+    )
+    freq_stakes = [float(bet["stake_group"]) for bet in qs]
+    return freq_stakes
+
+
+def get_daily_avg_stake(shop_id, days):
+    today = datetime.now().date()
+    last_days = [today - timedelta(i + 1) for i in range(days)]
+
+    qs = BetItem.objects.filter(created_at__date__gte=today - timedelta(days=days))
+
+    if shop_id is not None:
+        qs = qs.filter(bet__shop__id=shop_id)
+
+    stake_qs = (
+        qs.filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
+        .values(datedate=F("created_at__date"))
+        .annotate(sum=Sum("stake"))
+    )
+
+    stake_data = {r["datedate"]: r["sum"] for r in stake_qs}
+
+    stake_total = 0
+    days_total = 0
+    for i, date in enumerate(last_days):
+        stake = stake_data.get(date, 0)
+        if stake > 0:
+            stake_total += stake
+            days_total += 1
+    if days_total == 0:
+        # return default avg bet = 1000
+        return 1000
+    avg = stake_total / days_total
+    return int(avg)
 
 
 def get_stakes_wins(shop, from_time, to_time) -> dict:
