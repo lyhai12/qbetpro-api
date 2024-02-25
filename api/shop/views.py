@@ -127,7 +127,7 @@ class ShopDashboard(generics.RetrieveAPIView):
         profit_and_stake = get_profit_and_stake(shop=shop)
         daily_profit_stake = get_daily_profit_stake(shop=shop)
         monthly_profit_stake = get_monthly_profit_stake(shop=shop)
-        top_bet_stakes = get_top_bet_stakes(shop=shop)
+        top_bet_stakes = get_top_bet_stakes(shop_id=shop)
         data = {
             "profit": profit_and_stake["profit"],
             "stake": profit_and_stake["stake"],

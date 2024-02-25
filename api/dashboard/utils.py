@@ -332,9 +332,11 @@ def get_top_shops():
     return data
 
 
-def get_top_bet_stakes(shop: Shop):
+def get_top_bet_stakes(shop_id: int = None):
     data = {"this_month": [], "all_time": []}
     init_qs = BetItem.objects.all()
+    if shop_id is not None:
+        init_qs = init_qs.filter(bet__shop__id=shop_id)
 
     qs = (
         init_qs.values(stake_group=F("stake"))
