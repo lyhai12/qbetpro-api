@@ -11,7 +11,7 @@ services:
     entrypoint: 
       - /entrypoint.sh
     ports:
-      - "8000:8000"
+      - "5500:8000"
     env_file:
       - ".env"
     depends_on:
@@ -86,21 +86,6 @@ services:
       - ./statsd-exporter/statsd.conf:/statsd/statsd.conf
     command:
       - "--statsd.mapping-config=/statsd/statsd.conf"
-    networks:
-      - qbet-network
-    depends_on:
-      - api
-  nginx:
-    image: nginx:stable
-    container_name: nginx
-    restart: unless-stopped
-    ports:
-      - "5500:80"
-    volumes:
-      - ./nginx/conf:/etc/nginx/conf.d
-      - ./api/static:/static
-      - ./api/media:/media
-      - logs:/var/log/nginx/
     networks:
       - qbet-network
     depends_on:
