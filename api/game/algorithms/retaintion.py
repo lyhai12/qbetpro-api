@@ -93,9 +93,9 @@ class GenerateResult:
 
         return total
 
-    def get_num(self, temp_s: set, count: int):
-        for k, v in self.s_wins_cpy.items():
-            selections = k.split(",")
+    def get_num(self, temp_s: set, count: int, s_wins: list):
+        for s in s_wins:
+            selections = s.split(",")
             temp_net = self.get_total_win(temp_s, selections)
             self.net = temp_net
             if temp_net <= self.max_net:
@@ -105,6 +105,33 @@ class GenerateResult:
                 break
         return temp_s
 
+    def get_selections_from_max(self):
+        selections = []
+        diff = 0
+        selection = ""
+        # get starting point
+        for k, v in self.s_wins_cpy.items():
+            diff = self.max_net - v
+            selection = k
+            break
+        # get min difference with max_net
+        for k, v in self.s_wins_cpy.items():
+            temp_diff = self.max_net - v
+            if temp_diff < diff:
+                diff = temp_diff
+                selection = k
+            selections.append(k)
+        # just additional check
+        if len(selections) > 0:
+            selections.remove(selection)
+            selections[0] = selection
+
+        return selections
+
+    def get_selections_from_min(self):
+        selections = [k for k in self.s_wins_cpy]
+        return selections
+
     def sub_select(self):
         """
         Select numbers from s_win/unselected and remove it from either unselected/s_win
@@ -112,7 +139,19 @@ class GenerateResult:
         # iterate sub selections times and select nums
         temp_s = set()
         sub = set()
-        for v in self.get_num(sub, 5):
+        # using lottery method, get selections starting from max, or min
+        # from_min * 4, from_max * 1
+        lottery = ["from_min" for i in range(4)]
+        lottery.append("from_max")
+        random.shuffle(lottery)
+
+        lottery_pick = random.randint(0, 4)
+        if lottery[lottery_pick] == "from_min":
+            s_wins = self.get_selections_from_min()
+        else:
+            s_wins = self.get_selections_from_max()
+
+        for v in self.get_num(sub, 5, s_wins=s_wins):
             temp_s.add(v)
         if len(temp_s) > 20:
             temp_s = list(temp_s)
