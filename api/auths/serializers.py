@@ -26,12 +26,12 @@ class LoginSerializer(serializers.Serializer):
             if user is not None:
                 if not check_password(password, user.password):
                     raise serializers.ValidationError(
-                        {"non_field_errors": ["invalid credentials"]},
+                        {"non_field_errors": ["Invalid credentials."]},
                         code="authorization",
                     )
             else:
                 raise serializers.ValidationError(
-                    {"non_field_errors": ["user doesn't exist"]}, code="authorization"
+                    {"non_field_errors": ["User doesn't exist."]}, code="authorization"
                 )
         else:
             raise serializers.ValidationError(

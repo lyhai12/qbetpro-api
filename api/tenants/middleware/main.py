@@ -64,12 +64,17 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
                 username = body["username"]
                 user = AllTenantUser.objects.get(username=username)
                 tenant = user.tenant
+            except AllTenantUser.DoesNotExist:
+                return HttpResponse(
+                    json.dumps({"non-field-errors": ["User doesn't exist."]}),
+                    status=400,
+                )
             except Tenant.DoesNotExist:
                 self.no_tenant_found(request, hostname)
                 return
             except Exception:
                 return HttpResponse(
-                    json.dumps({"detail": "Incorrect data supplied."}),
+                    json.dumps({"non-field-errors": ["Incorrect data supplied."]}),
                     status=400,
                 )
         else:
