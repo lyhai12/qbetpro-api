@@ -174,7 +174,9 @@ def create_sys_jackpot(**kwargs):
     # get last 5 freq stakes = 5stakes
     freq_stakes = get_freq_stakes(shop_id=shop.id)
     amount = get_jackpot_amount(
-        max_amount=lottery_pick, min_stake=shop.min_stake, freq_stakes=freq_stakes
+        max_amount=lottery_pick,
+        min_stake=float(shop.min_stake),
+        freq_stakes=freq_stakes,
     )
     # choose random number from break_start to break_end-4
     act_hour = randint(GAME_BREAK_END_H, GAME_BREAK_START_H - 4)
