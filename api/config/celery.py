@@ -2,8 +2,7 @@ import os
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-from datetime import timedelta
-
+from celery.schedules import crontab
 from django.conf import settings
 from game import game_constants
 from tenant_schemas_celery.app import CeleryApp as TenantAwareCeleryApp
@@ -22,6 +21,6 @@ app.conf.beat_schedule = {
     },
     "sytem-jackpots": {
         "task": "game.tasks.seed_system_jackpots",
-        "schedule": timedelta(hours=GAME_BREAK_END_H - 1),
+        "schedule": crontab(hour=GAME_BREAK_END_H - 1, minute=0),
     },
 }
