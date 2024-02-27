@@ -66,7 +66,7 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
                 tenant = user.tenant
             except AllTenantUser.DoesNotExist:
                 return HttpResponse(
-                    json.dumps({"non-field-errors": ["User doesn't exist."]}),
+                    json.dumps({"non_field_errors": ["User doesn't exist."]}),
                     status=400,
                 )
             except Tenant.DoesNotExist:
@@ -74,7 +74,7 @@ class CustomTenantMainMiddleware(TenantMainMiddleware):
                 return
             except Exception:
                 return HttpResponse(
-                    json.dumps({"non-field-errors": ["Incorrect data supplied."]}),
+                    json.dumps({"non_field_errors": ["Incorrect data supplied."]}),
                     status=400,
                 )
         else:
