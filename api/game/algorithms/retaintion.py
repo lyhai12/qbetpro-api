@@ -132,7 +132,7 @@ class GenerateResult:
         selections = [k for k in self.s_wins_cpy]
         return selections
 
-    def get_lottery_winner(tickets: dict) -> str:
+    def get_lottery_winner(self, tickets: dict) -> str:
         # from tickets dict generate list of tickets with exact ratio
         # randomize the list and pick one winner
         lottery = []
