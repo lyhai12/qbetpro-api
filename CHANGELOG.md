@@ -31,8 +31,11 @@ Types of changes
 ## [Unreleased](https://github.com/ShegApps/qbetpro-api)
 ### Added
 - System jackpots that get created automatically
+### Changed
+- Password validation restricted to only length
 ### Fixed
 - Max net calculation error
+- Handle not found user error on login
 
 ## [0.1.0](https://github.com/ShegApps/qbetpro-api/releases/tag/v0.1.0) - 2024-02-11
 ### Added
