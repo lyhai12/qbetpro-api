@@ -132,6 +132,18 @@ class GenerateResult:
         selections = [k for k in self.s_wins_cpy]
         return selections
 
+    def get_lottery_winner(tickets: dict) -> str:
+        # from tickets dict generate list of tickets with exact ratio
+        # randomize the list and pick one winner
+        lottery = []
+        for k, v in tickets.items():
+            for i in range(v):
+                lottery.append(k)
+        random.shuffle(lottery)
+        winner_idx = random.randint(0, len(lottery) - 1)
+        lottery_winner = lottery[winner_idx]
+        return lottery_winner
+
     def sub_select(self):
         """
         Select numbers from s_win/unselected and remove it from either unselected/s_win
@@ -140,13 +152,10 @@ class GenerateResult:
         temp_s = set()
         sub = set()
         # using lottery method, get selections starting from max, or min
-        # from_min * 4, from_max * 1
-        lottery = ["from_min" for i in range(4)]
-        lottery.append("from_max")
-        random.shuffle(lottery)
+        # from_min * 6, from_max * 2
+        lottery_winner = self.get_lottery_winner(tickets={"from_min": 4, "from_max": 2})
 
-        lottery_pick = random.randint(0, 4)
-        if lottery[lottery_pick] == "from_min":
+        if lottery_winner == "from_min":
             s_wins = self.get_selections_from_min()
         else:
             s_wins = self.get_selections_from_max()
