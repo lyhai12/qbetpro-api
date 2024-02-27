@@ -1,5 +1,6 @@
 import re
 
+from common.validations import PASSWORD_REGEX
 from django.conf import settings
 from rest_framework import serializers
 
@@ -35,7 +36,7 @@ class TenantSerializer(serializers.ModelSerializer):
 
     def validate_admin_password(self, value):
         if not re.match(
-            """^(?=.*[A-Z|a-z])(?=.*[-._!"`'#%&,:;<>=@{}~\$\(\)\*\+\/\\\?\[\]\^\|])(?=.*[0-9]).{10,}$""",
+            PASSWORD_REGEX,
             value,
         ):
             raise serializers.ValidationError(

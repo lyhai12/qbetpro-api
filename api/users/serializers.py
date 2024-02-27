@@ -1,5 +1,6 @@
 import re
 
+from common.validations import PASSWORD_REGEX
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
@@ -45,7 +46,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     def validate_password(self, value):
         if not re.match(
-            """^(?=.*[A-Z|a-z])(?=.*[-._!"`'#%&,:;<>=@{}~\$\(\)\*\+\/\\\?\[\]\^\|])(?=.*[0-9]).{10,}$""",
+            PASSWORD_REGEX,
             value,
         ):
             raise serializers.ValidationError(
@@ -135,7 +136,7 @@ class PasswordSerializer(serializers.Serializer):
 
     def validate_new_password(self, value):
         if not re.match(
-            """^(?=.*[A-Z|a-z])(?=.*[-._!"`'#%&,:;<>=@{}~\$\(\)\*\+\/\\\?\[\]\^\|])(?=.*[0-9]).{10,}$""",
+            PASSWORD_REGEX,
             value,
         ):
             raise serializers.ValidationError(
