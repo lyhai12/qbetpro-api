@@ -50,9 +50,10 @@ class ShopSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def create(self, validated_data):
+        tenant = self.context["request"].tenant
         instance = super().create(validated_data)
         # create system jackpots for newly created shops
-        create_sys_jackpot.delay(shop_id=instance.id)
+        create_sys_jackpot.delay(shop_id=instance.id, tenant=tenant.schema_name)
         return instance
 
 

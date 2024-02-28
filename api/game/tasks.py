@@ -105,7 +105,7 @@ def seed_system_jackpots(**args):
             # it randomerate through shops and seed system jackpots
             shops = Shop.objects.all()
             for shop in shops:
-                create_sys_jackpot.delay(shop_id=shop.id)
+                create_sys_jackpot.delay(shop_id=shop.id, tenant=tenant.schema_name)
 
 
 @app.task
