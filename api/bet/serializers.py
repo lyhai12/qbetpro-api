@@ -88,6 +88,7 @@ class BetReadSerializer(BetSerializer):
 
 class CancelBetSerializer(BetReadSerializer):
     def update(self, instance, validated_data):
+        user = self.context["request"].user
         # validate
         if instance.status != "PENDING":
             raise serializers.ValidationError(
@@ -100,6 +101,7 @@ class CancelBetSerializer(BetReadSerializer):
                 raise serializers.ValidationError(
                     {"non_field_errors": ["Too late to cancel, events started."]}
                 )
+        instance.cancelled_by = user
         instance.status = "CANCELLED"
         instance.save()
         return instance
@@ -107,6 +109,7 @@ class CancelBetSerializer(BetReadSerializer):
 
 class RedeemBetSerializer(BetReadSerializer):
     def update(self, instance, validated_data):
+        user = self.context["request"].user
         if instance.status != "PENDING":
             raise serializers.ValidationError(
                 {"non_field_errors": ["Bet status already updated."]}
@@ -122,6 +125,7 @@ class RedeemBetSerializer(BetReadSerializer):
                         ]
                     }
                 )
+        instance.redeemed_by = user
         instance.status = "REDEEMED"
         instance.save()
         # update balance

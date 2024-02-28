@@ -12,7 +12,11 @@ class Bet(models.Model):
         blank=False,
         null=False,
         default="PENDING",
-        choices=[["CANCELLED", "CANCELLED"], ["REDEEMED", "REDEEMED"]],
+        choices=[
+            ["PENDING", "PENDING"],
+            ["CANCELLED", "CANCELLED"],
+            ["REDEEMED", "REDEEMED"],
+        ],
     )
     owner = models.ForeignKey(
         to=User, related_name="bets", on_delete=models.PROTECT, null=False, blank=False
