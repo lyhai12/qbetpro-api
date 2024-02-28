@@ -17,6 +17,12 @@ class Bet(models.Model):
     owner = models.ForeignKey(
         to=User, related_name="bets", on_delete=models.PROTECT, null=False, blank=False
     )
+    redeemed_by = models.ForeignKey(
+        to=User, related_name="redeems", on_delete=models.PROTECT, null=True
+    )
+    cancelled_by = models.ForeignKey(
+        to=User, related_name="cancelles", on_delete=models.PROTECT, null=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
