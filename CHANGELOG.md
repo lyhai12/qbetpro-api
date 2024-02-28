@@ -29,15 +29,22 @@ Types of changes
 -->
 
 ## [Unreleased](https://github.com/ShegApps/qbetpro-api)
+
 ### Added
 - System jackpots that get created automatically
+- Lottery algorithm to start picking from max winners or min winners
+- Unclaimed wins for cashiers
+- Redeemer and Canceller user record 
+
 ### Changed
 - Password validation restricted to only length
+
 ### Fixed
 - Max net calculation error
 - Handle not found user error on login
 
 ## [0.1.0](https://github.com/ShegApps/qbetpro-api/releases/tag/v0.1.0) - 2024-02-11
+
 ### Added
 - First working version
 - Authentication and Authorization
