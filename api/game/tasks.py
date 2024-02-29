@@ -15,6 +15,7 @@ from .utils import (
     get_freq_stakes,
     get_jackpot_amount,
     get_starting_time,
+    max_keno_odds,
     update_game_instance,
 )
 
@@ -142,25 +143,32 @@ def create_sys_jackpot(**kwargs):
     # get selected jackpot, min or max
     # a list of -1 for the five days with no jk, depending n the day it's at
     weekday = now.isoweekday() - 1
-    if weekday > 5:
+    if weekday > 4:
         lottery = []
     else:
-        days_rem = 5 - weekday
+        days_rem = 4 - weekday
         lottery = [-1 for i in range(days_rem)]
     # max_jk = 2.5*min_ret, min_jk=min_ret*avg_stake
     max_jk = (avg_stake * (shop.min_retaintion / 100)) * 2.5
-    min_jk = avg_stake * (shop.min_retaintion / 100)
+    avg_jk = avg_stake * (shop.min_retaintion / 100)
+    sm_jk = float(shop.min_stake) * max_keno_odds["2"]
     max_jk_count = 0
-    min_jk_count = 0
+    avg_jk_count = 0
+    sm_jk_count = 0
+
     for jk in jackpots:
-        if jk.amount <= min_jk:
-            min_jk_count += 1
+        if jk.amount <= sm_jk:
+            sm_jk_count += 1
+        elif jk.amount <= avg_jk:
+            avg_jk_count += 1
         else:
             max_jk_count += 1
     if max_jk_count == 0:
         lottery.append(max_jk)
-    if min_jk_count == 0:
-        lottery.append(min_jk)
+    if avg_jk_count == 0:
+        lottery.append(avg_jk)
+    if sm_jk_count == 0:
+        lottery.append(sm_jk)
     # check if there is any item in lottery, if not return
     if len(lottery) == 0:
         return
