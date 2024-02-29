@@ -187,7 +187,11 @@ def create_sys_jackpot(**kwargs):
         freq_stakes=freq_stakes,
     )
     # choose random number from break_start to break_end-4
-    act_hour = randint(GAME_BREAK_END_H, GAME_BREAK_START_H - 4)
+    # if jackpot amount less or equals sm_jackpot, make it available instantly
+    if amount <= sm_jk:
+        act_hour = GAME_BREAK_END_H
+    else:
+        act_hour = randint(GAME_BREAK_END_H, GAME_BREAK_START_H - 4)
     act_time = now.replace(hour=act_hour, minute=0, second=0, microsecond=0)
     # create sys jackpot
     Jackpot.objects.create(
