@@ -123,8 +123,8 @@ class GenerateResult:
             selections.append(k)
         # if there are more than 1 selections, swap the first with max_selection
         if len(selections) > 1:
-            max_selection_idx = selections.index(selection)
-            selections[max_selection_idx] = selections[0]
+            selection_idx = selections.index(selection)
+            selections[selection_idx] = selections[0]
             selections[0] = selection
 
         return selections
@@ -154,7 +154,7 @@ class GenerateResult:
         sub = set()
         # using lottery method, get selections starting from max, or min
         # from_min * 6, from_max * 2
-        lottery_winner = self.get_lottery_winner(tickets={"from_min": 3, "from_max": 3})
+        lottery_winner = self.get_lottery_winner(tickets={"from_min": 4, "from_max": 2})
 
         if lottery_winner == "from_min":
             s_wins = self.get_selections_from_min()
