@@ -33,16 +33,16 @@ def get_max_net(
     c_max_net = c_stake - (temp_r * c_stake)
     offset_value = 0
     # add % of offset based on max_net and current total_stake
-    # 0.2 is taken in order to mitigate offset within 5 games
+    # 0.85 is taken in order preserve sim
     if pos_offset != 0:
         r_offset = c_stake / pos_offset
         if r_offset < 1:
-            offset_value = (r_offset * 0.2) * offset
+            offset_value = offset * 0.99
         else:
-            if r_offset > 5:
+            if r_offset > 1:
                 offset_value = offset
             else:
-                offset_value = offset * r_offset / 5
+                offset_value = offset
 
     max_net = c_max_net + offset_value
     min_max_net = int(c_stake * 0.4)

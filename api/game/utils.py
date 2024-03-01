@@ -149,7 +149,7 @@ def get_stakes_wins(shop, from_time, to_time) -> dict:
     return l_stake, l_win
 
 
-def get_jackpot_total(shop, from_time, to_time, jackpot_type):
+def get_accessed_jackpot_total(shop, from_time, to_time, jackpot_type):
     # last user specified jackpots should not be considered for max net calc
     l_jackpot_total = Jackpot.objects.filter(
         shop=shop,
@@ -182,7 +182,7 @@ def get_result(game: GameInstance) -> list[int]:
     # get last shop bets that are not cancelled
     l_shop_bets = get_shop_bets_qs(shop, from_time, to_time)
     l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
-    l_jackpot_total = get_jackpot_total(shop, from_time, to_time, "user")
+    l_jackpot_total = get_accessed_jackpot_total(shop, from_time, to_time, "user")
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
 
