@@ -121,9 +121,10 @@ class GenerateResult:
                 diff = temp_diff
                 selection = k
             selections.append(k)
-        # if there are more than 1 selections, make the max first
+        # if there are more than 1 selections, swap the first with max_selection
         if len(selections) > 1:
-            selections.remove(selection)
+            max_selection_idx = selections.index(selection)
+            selections[max_selection_idx] = selections[0]
             selections[0] = selection
 
         return selections
