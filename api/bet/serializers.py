@@ -51,6 +51,16 @@ class BetSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
+    def get_fields(self):
+        fields_to_exclude = [
+            "cancelled_by",
+            "redeemed_by",
+        ]
+        fields = super().get_fields()
+        for field in fields_to_exclude:
+            fields.pop(field)
+        return fields
+
     class Meta:
         model = Bet
         fields = "__all__"
@@ -94,7 +104,7 @@ class CancelBetSerializer(BetReadSerializer):
             raise serializers.ValidationError(
                 {
                     "non_field_errors": [
-                        f"Bet ticket has already been {instance.status.lower}."
+                        f"Bet ticket has already been {instance.status.lower()}."
                     ]
                 }
             )
@@ -118,7 +128,7 @@ class RedeemBetSerializer(BetReadSerializer):
             raise serializers.ValidationError(
                 {
                     "non_field_errors": [
-                        f"Bet ticket has already been {instance.status.lower}."
+                        f"Bet ticket has already been {instance.status.lower()}."
                     ]
                 }
             )
