@@ -21,7 +21,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
 ]
-ALLOWED_HOSTS += os.environ.get("ALLOWED_HOSTS", "localhost").split(',')
+ALLOWED_HOSTS += os.environ.get("ALLOWED_HOSTS", "localhost").split(",")
 
 CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True
@@ -52,7 +52,7 @@ SHARED_APPS = [
     "django_celery_beat",
     "django_prometheus",
     "rest_framework",
-    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "drf_yasg",
     "common",
@@ -70,7 +70,7 @@ TENANT_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "rest_framework",
-    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "drf_yasg",
     "users",
@@ -189,8 +189,10 @@ if os.environ.get("RATE_LIMIT", "True") == "True":
 
 # Simple-jwt
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
-    "REFRESH_TOKEN_LIFETIME": timedelta(hours=20),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=10),
+    "REFRESH_TOKEN_LIFETIME": timedelta(hours=18),
+    "BLACKLIST_AFTER_ROTATION": True,
+    "ROTATE_REFRESH_TOKENS": True,
 }
 
 # Docs using swagger
@@ -292,12 +294,12 @@ LOGGING = {
 
 # Admins who get notified for errors
 ADMINS = []
-raw_admins = os.environ.get('ADMINS', None)
+raw_admins = os.environ.get("ADMINS", None)
 if raw_admins is not None:
-    for admin in raw_admins.split('|'):
-        name, email = admin.split(',')
+    for admin in raw_admins.split("|"):
+        name, email = admin.split(",")
         ADMINS.append([name, email])
-    
+
 # Monitoring
 if not DEBUG:
     PROMETHEUS_METRICS_EXPORT_PORT_RANGE = range(8001, 8050)

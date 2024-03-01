@@ -16,10 +16,11 @@ from .serializers import (
     ModuleSerializer,
     PermissionSerializer,
 )
+from .utils import blacklist_user_tokens
 
 
-def get_tokens_for_user(user):
-    refresh = AuthTokenObtainPairSerializer.get_token(user)
+def get_tokens_for_user(user, tenant):
+    refresh = AuthTokenObtainPairSerializer.get_token(user, tenant)
 
     return {
         "refresh": str(refresh),
@@ -36,8 +37,9 @@ class Login(generics.CreateAPIView):
         if serializer.is_valid(raise_exception=True):
             tenant = request.tenant
             user = serializer.validated_data["user"]
-            user = serializer.validated_data["user"]
-            tokens = get_tokens_for_user(user)
+            # blacklist existing user refresh_tokens first
+            blacklist_user_tokens(user=user)
+            tokens = get_tokens_for_user(user, request.tenant)
             permissions = []
             perms = Permission.objects.filter(role=user.role)
             for p in perms:

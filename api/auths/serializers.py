@@ -9,8 +9,9 @@ from .models import Permission
 
 class AuthTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
-    def get_token(cls, user):
+    def get_token(cls, user, tenant):
         token = super().get_token(user)
+        token["tenant"] = tenant.schema_name
         return token
 
 
