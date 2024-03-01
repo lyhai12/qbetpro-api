@@ -92,7 +92,11 @@ class CancelBetSerializer(BetReadSerializer):
         # validate
         if instance.status != "PENDING":
             raise serializers.ValidationError(
-                {"non_field_errors": ["Bet status already updated."]}
+                {
+                    "non_field_errors": [
+                        f"Bet ticket has already been {instance.status.lower}."
+                    ]
+                }
             )
         bet_items = BetItem.objects.filter(bet=instance)
         for bet_item in bet_items:
@@ -112,7 +116,11 @@ class RedeemBetSerializer(BetReadSerializer):
         user = self.context["request"].user
         if instance.status != "PENDING":
             raise serializers.ValidationError(
-                {"non_field_errors": ["Bet status already updated."]}
+                {
+                    "non_field_errors": [
+                        f"Bet ticket has already been {instance.status.lower}."
+                    ]
+                }
             )
         bet_items = BetItem.objects.filter(bet=instance)
         for bet_item in bet_items:
