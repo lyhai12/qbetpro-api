@@ -21,10 +21,18 @@ app.conf.beat_schedule = {
     },
     "sytem-jackpots": {
         "task": "game.tasks.seed_system_jackpots",
+        "schedule": crontab(hour=0, minute=0),
+    },
+    "sytem-jackpots-backup": {
+        "task": "game.tasks.seed_system_jackpots",
         "schedule": crontab(hour=GAME_BREAK_END_H - 1, minute=0),
     },
     "clear-expired-tokens": {
         "task": "auths.tasks.clear_expired_outstanding_tokens",
         "schedule": crontab(hour=1, minute=0),
+    },
+    "clear-expired-tokens-backup": {
+        "task": "auths.tasks.clear_expired_outstanding_tokens",
+        "schedule": crontab(hour=GAME_BREAK_END_H, minute=0),
     },
 }
