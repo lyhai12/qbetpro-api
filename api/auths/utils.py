@@ -4,8 +4,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 
 def blacklist_token(token_string):
-    token = RefreshToken(token_string)
     try:
+        token = RefreshToken(token_string)
         token.blacklist()
     except Exception:
         pass
