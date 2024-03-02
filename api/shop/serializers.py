@@ -78,24 +78,29 @@ class GetShopSerializer(ShopSerializer):
         start_balance = 0
         deposits = 0
         withdraws = 0
-        bets = BetItem.objects.filter(
+        qs = BetItem.objects.filter(
             bet__shop=shop, created_at__lte=end, created_at__gte=start
-        ).aggregate(Sum("stake"))["stake__sum"]
+        )
+        bets = qs.aggregate(Sum("stake"))["stake__sum"]
         bets = bets if bets is not None else 0
-        cancellations = BetItem.objects.filter(
-            bet__shop=shop,
-            created_at__lte=end,
-            created_at__gte=start,
+        cancellations = qs.filter(
             bet__status="CANCELLED",
-        ).aggregate(Sum("stake"))["stake__sum"]
+        ).aggregate(
+            Sum("stake")
+        )["stake__sum"]
         cancellations = cancellations if cancellations is not None else 0
-        redeemed = BetItem.objects.filter(
-            bet__shop=shop,
-            created_at__lte=end,
-            created_at__gte=start,
+        redeemed = qs.filter(
             bet__status="REDEEMED",
-        ).aggregate(Sum("win"))["win__sum"]
+        ).aggregate(
+            Sum("win")
+        )["win__sum"]
         redeemed = redeemed if redeemed is not None else 0
+        unclaimed = qs.filter(
+            bet__status="PENDING",
+        ).aggregate(
+            Sum("win")
+        )["win__sum"]
+        unclaimed = unclaimed if unclaimed is not None else 0
 
         end_balance = bets - cancellations - redeemed
         res = {
@@ -108,6 +113,7 @@ class GetShopSerializer(ShopSerializer):
             "redeemed": "{:.2f}".format(redeemed),
             "withdraws": "{:.2f}".format(withdraws),
             "end_balance": "{:.2f}".format(end_balance),
+            "unclaimed": "{:.2f}".format(unclaimed),
         }
         return res
 
