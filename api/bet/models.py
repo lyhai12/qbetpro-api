@@ -44,7 +44,7 @@ class BetItem(models.Model):
     picks = models.CharField(max_length=50, null=False, blank=False)
     odd = models.DecimalField(blank=False, null=False, decimal_places=2, max_digits=6)
     win = models.DecimalField(
-        blank=False, null=False, decimal_places=2, max_digits=6, default=0
+        blank=False, null=False, max_digits=10, decimal_places=2, default=0
     )
     is_win_updated = models.BooleanField(default=False, null=False, blank=False)
     game = models.ForeignKey(
