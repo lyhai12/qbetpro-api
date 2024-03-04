@@ -68,7 +68,7 @@ def manage_keno(**args):
                         )
 
                 # if break in next few minutes, skip creating new game
-                if break_hour == GAME_BREAK_START_H and break_minute > 60 - (
+                if break_hour == GAME_BREAK_START_H - 1 and break_minute > 60 - (
                     game_constants.KENO_CDM * 2
                 ):
                     continue
