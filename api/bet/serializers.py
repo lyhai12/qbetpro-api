@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from django.utils import timezone
 from game.serializers import GameInstanceSerializer
 from game.utils import get_market_odd
 from rest_framework import serializers
@@ -55,6 +56,8 @@ class BetSerializer(serializers.ModelSerializer):
         fields_to_exclude = [
             "cancelled_by",
             "redeemed_by",
+            "redeemed_at",
+            "cancelled_at",
         ]
         fields = super().get_fields()
         for field in fields_to_exclude:
@@ -115,6 +118,8 @@ class CancelBetSerializer(BetReadSerializer):
                 raise serializers.ValidationError(
                     {"non_field_errors": ["Too late to cancel, events started."]}
                 )
+        now = timezone.now()
+        instance.cancelled_at = now
         instance.cancelled_by = user
         instance.status = "CANCELLED"
         instance.save()
@@ -143,6 +148,8 @@ class RedeemBetSerializer(BetReadSerializer):
                         ]
                     }
                 )
+        now = timezone.now()
+        instance.redeemed_at = now
         instance.redeemed_by = user
         instance.status = "REDEEMED"
         instance.save()

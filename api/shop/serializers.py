@@ -78,28 +78,28 @@ class GetShopSerializer(ShopSerializer):
         start_balance = 0
         deposits = 0
         withdraws = 0
-        qs = BetItem.objects.filter(
-            bet__shop=shop, created_at__lte=end, created_at__gte=start
-        )
-        bets = qs.aggregate(Sum("stake"))["stake__sum"]
-        bets = bets if bets is not None else 0
-        cancellations = qs.filter(
-            bet__status="CANCELLED",
-        ).aggregate(
+        qs = BetItem.objects.filter(bet__shop=shop)
+        bets = qs.filter(created_at__lte=end, created_at__gte=start).aggregate(
             Sum("stake")
         )["stake__sum"]
+        bets = bets if bets is not None else 0
+        cancellations = qs.filter(
+            bet__cancelled_at__lte=end,
+            bet__cancelled_at__gte=start,
+            bet__status="CANCELLED",
+        ).aggregate(Sum("stake"))["stake__sum"]
         cancellations = cancellations if cancellations is not None else 0
         redeemed = qs.filter(
+            bet__redeemed_at__lte=end,
+            bet__redeemed_at__gte=start,
             bet__status="REDEEMED",
-        ).aggregate(
-            Sum("win")
-        )["win__sum"]
+        ).aggregate(Sum("win"))["win__sum"]
         redeemed = redeemed if redeemed is not None else 0
         unclaimed = qs.filter(
+            created_at__lte=end,
+            created_at__gte=start,
             bet__status="PENDING",
-        ).aggregate(
-            Sum("win")
-        )["win__sum"]
+        ).aggregate(Sum("win"))["win__sum"]
         unclaimed = unclaimed if unclaimed is not None else 0
 
         end_balance = bets - cancellations - redeemed
@@ -143,31 +143,33 @@ class SummarySerializer(serializers.ModelSerializer):
         start_balance = 0
         deposits = 0
         withdraws = 0
-        qs = BetItem.objects.filter(created_at__lte=end, created_at__gte=start)
+        qs = BetItem.objects.all()
         bets = qs.filter(
+            created_at__lte=end,
+            created_at__gte=start,
             bet__owner=data,
-        ).aggregate(
-            Sum("stake")
-        )["stake__sum"]
+        ).aggregate(Sum("stake"))["stake__sum"]
         bets = bets if bets is not None else 0
         cancellations = qs.filter(
             bet__cancelled_by=data,
+            bet__cancelled_at__lte=end,
+            bet__cancelled_at__gte=start,
             bet__status="CANCELLED",
         ).aggregate(Sum("stake"))["stake__sum"]
         cancellations = cancellations if cancellations is not None else 0
         redeemed = qs.filter(
             bet__redeemed_by=data,
+            bet__redeemed_at__lte=end,
+            bet__redeemed_at__gte=start,
             bet__status="REDEEMED",
-        ).aggregate(
-            Sum("win")
-        )["win__sum"]
+        ).aggregate(Sum("win"))["win__sum"]
         redeemed = redeemed if redeemed is not None else 0
         unclaimed = qs.filter(
+            created_at__lte=end,
+            created_at__gte=start,
             bet__owner=data,
             bet__status="PENDING",
-        ).aggregate(
-            Sum("win")
-        )["win__sum"]
+        ).aggregate(Sum("win"))["win__sum"]
         unclaimed = unclaimed if unclaimed is not None else 0
 
         end_balance = bets - cancellations - redeemed
