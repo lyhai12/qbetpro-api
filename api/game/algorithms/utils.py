@@ -45,7 +45,7 @@ def get_max_net(
                 offset_value = offset
 
     max_net = c_max_net + offset_value
-    min_max_net = int(c_stake * 0.4)
+    min_max_net = int(c_stake * avg_r)
     if max_net < min_max_net:
         max_net = min_max_net
     return max_net

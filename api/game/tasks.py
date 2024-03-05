@@ -30,7 +30,7 @@ def manage_keno(**args):
     break_hour = now.hour
     break_minute = now.minute
     # break = utc+3 between 22 - 6
-    if break_hour >= GAME_BREAK_START_H and break_hour < GAME_BREAK_END_H:
+    if break_hour >= GAME_BREAK_START_H or break_hour < GAME_BREAK_END_H:
         return
     tenants = Tenant.objects.exclude(schema_name="public").filter(is_ready=True)
     # for every tenant that's ready
