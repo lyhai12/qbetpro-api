@@ -154,7 +154,7 @@ class GenerateResult:
         sub = set()
         # using lottery method, get selections starting from max, or min
         # from_min * 6, from_max * 2
-        lottery_winner = self.get_lottery_winner(tickets={"from_min": 1, "from_max": 4})
+        lottery_winner = self.get_lottery_winner(tickets={"from_min": 1, "from_max": 6})
 
         if lottery_winner == "from_min":
             s_wins = self.get_selections_from_min()
@@ -201,10 +201,12 @@ class GenerateResult:
         return rand_selection
 
     def get_best_selection(self, selections: dict) -> str:
+        # prefer s1 if difference is less than 0.25
         selections_ls = {}
         for k, v in selections.items():
             selections_ls[k] = list(v)
         selection = selections_ls["s1"]
+        selection_key = "s1"
         game = Keno("0", "0", selection)
         net = calc_game_turnover(game, self.bets)
         s_min = abs(self.max_net_with_jackpot - net["win"])
@@ -215,9 +217,17 @@ class GenerateResult:
             game = Keno("0", "0", v)
             net = calc_game_turnover(game, self.bets)
             new_min = abs(self.max_net_with_jackpot - net["win"])
-            if new_min < s_min:
-                s_min = new_min
-                selection = v
+            # compare it with new_min + 0.25 of new_min, to support s1 better
+            if selection_key == "s1":
+                if new_min + new_min * 0.3 < s_min:
+                    s_min = new_min
+                    selection = v
+                    selection_key = k
+            else:
+                if new_min < s_min:
+                    s_min = new_min
+                    selection = v
+                    selection_key = k
 
         return selection
 
