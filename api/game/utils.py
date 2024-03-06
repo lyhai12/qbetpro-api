@@ -186,9 +186,9 @@ def get_result(game: GameInstance) -> list[int]:
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
 
-    s_wins = SelectionsWin(
-        bets=bets,
-    )
+    # s_wins = SelectionsWin(
+    #     bets=bets,
+    # )
     max_bets_count = 0
     avg_bets_count = 0
     c_sum = 0
@@ -227,7 +227,6 @@ def get_result(game: GameInstance) -> list[int]:
     )
     jackpot_amount = float(jackpot.amount) if jackpot is not None else 0
     gen = GenerateResult(
-        selections_win=s_wins,
         max_net=max_net,
         bets=bets,
         jackpot_selections=jackpot_selections,
