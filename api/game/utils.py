@@ -200,7 +200,6 @@ def get_result(game: GameInstance) -> list[int]:
             if count > max_bets_count:
                 max_bets_count = count
         avg_bets_count = c_sum / len(bets_count)
-
     temperature = get_temperature(
         avg_bets_count=avg_bets_count,
         max_bets_count=max_bets_count,
@@ -213,6 +212,7 @@ def get_result(game: GameInstance) -> list[int]:
         r1=shop.min_retaintion,
         r2=shop.max_retaintion,
         temp_r=temp_r,
+        temperature=temperature,
         l_stake=l_stake,
         l_win=l_win,
         l_jackpot_total=l_jackpot_total,
