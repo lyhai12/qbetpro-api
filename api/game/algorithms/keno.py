@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import random
 from collections import defaultdict
@@ -199,7 +200,8 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
             candidates.append(winner_of_winners)
 
     # pick numbers from candidates
-    game_selections = pick_game_selections(candidates, max_net)
+    max_bet_winners = int(math.ceil(len(bets) * 0.2))
+    game_selections = pick_game_selections(candidates, max_net, max_bet_winners)
     # populate remaining selections with no win selections
     game_selections_offset_count = 20 - len(game_selections)
     if game_selections_offset_count < 0:
@@ -232,7 +234,9 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
     return game_selections
 
 
-def pick_game_selections(candidates: list[dict], max_net: float) -> set:
+def pick_game_selections(
+    candidates: list[dict], max_net: float, max_bet_winners: int
+) -> set:
     game_selections = set()
     temp_max_net = max_net
     # check if there are no candidates
@@ -243,7 +247,7 @@ def pick_game_selections(candidates: list[dict], max_net: float) -> set:
     # get best selections for current game until temp_max_net is less than all candidates
     # or it runs for 5 times, selects 5 bets maximum
     iterations = 0
-    while iterations < 5:
+    while iterations < max_bet_winners:
         iterations += 1
         if len(candidates_copy) == 0:
             break
