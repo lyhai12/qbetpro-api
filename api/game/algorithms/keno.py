@@ -143,3 +143,179 @@ def max_win_and_selections_count_without_ht(bet_items: list[BetItem]) -> dict:
         bets_max_win[max_win].append(bet)
 
     return bets_max_win, selections_count
+
+
+def get_numbers_freq(bets: list[BetItem]):
+    # returns frequency off every selected number
+    numbers_freq = {}
+    # initialize with 0 freq for all
+    for i in range(1, 81):
+        numbers_freq[str(i)] = 0
+    for bet in bets:
+        if bet.market != "Win":
+            continue
+        selections = bet.picks.split(",")
+        for s in selections:
+            numbers_freq[s] += 1
+    return numbers_freq
+
+
+def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
+    candidates = []
+    no_win_numbers = set()
+    unselected_numbers = [k for k, v in numbers_freq.items() if v == 0]
+    random.shuffle(unselected_numbers)
+    for bet in bets:
+        if bet.market != "Win":
+            continue
+        selections = bet.picks.split(",")
+        total_len = len(selections)
+        unique_count = 0
+        unique_selections = []
+        for s in selections:
+            if numbers_freq[s] == 1:
+                unique_count += 1
+                unique_selections.append(s)
+        if unique_count == 0:
+            continue
+        current_bet_odds = keno_odds["Win"][str(total_len)]
+        current_bet_counts = [int(c) for c in current_bet_odds]
+        if current_bet_odds == 1:
+            min_count = current_bet_counts[0]
+        else:
+            min_count = min(current_bet_counts)
+        # if there is no winner in the current bet
+        # add it to no_win_numbers and continue to next iteration
+        if unique_count < min_count:
+            for s in unique_selections:
+                no_win_numbers.add(s)
+            continue
+        # get win amount for every combination
+        wins = get_wins_for_bet(unique_selections=unique_selections, bet=bet)
+        # get one strong candidate that is closer to the max_net
+
+        winner_of_winners = get_strong_winner(wins=wins, max_net=max_net)
+        if winner_of_winners is not None:
+            candidates.append(winner_of_winners)
+
+    # pick numbers from candidates
+    game_selections = pick_game_selections(candidates, max_net)
+    # populate remaining selections with no win selections
+    game_selections_offset_count = 20 - len(game_selections)
+    if game_selections_offset_count < 0:
+        game_selections_ls = list(game_selections)
+        for i in range(abs(game_selections_offset_count)):
+            game_selections_ls.pop()
+        game_selections = set(game_selections_ls)
+    elif game_selections_offset_count > 0:
+        no_win_numbers_ls = list(no_win_numbers)
+        if len(no_win_numbers) >= game_selections_offset_count:
+            for i in range(game_selections_offset_count):
+                game_selections.add(no_win_numbers_ls.pop())
+        else:
+            for i in range(len(no_win_numbers_ls)):
+                game_selections.add(no_win_numbers_ls.pop())
+
+    # if it still is not 20 numbers, populate the rest with unselected numbers
+    game_selections_offset_count = 20 - len(game_selections)
+    if game_selections_offset_count == 0:
+        return game_selections
+
+    if game_selections_offset_count > 0:
+        if len(unselected_numbers) >= game_selections_offset_count:
+            for i in range(game_selections_offset_count):
+                game_selections.add(unselected_numbers.pop())
+        else:
+            for i in range(len(unselected_numbers)):
+                game_selections.add(unselected_numbers.pop())
+
+    return game_selections
+
+
+def pick_game_selections(candidates: list[dict], max_net: float) -> set:
+    game_selections = set()
+    temp_max_net = max_net
+    # check if there are no candidates
+    if len(candidates) == 0:
+        return game_selections
+
+    candidates_copy = candidates.copy()
+    # get best selections for current game until temp_max_net is less than all candidates
+    # or it runs for 5 times, selects 5 bets maximum
+    iterations = 0
+    while iterations < 5:
+        iterations += 1
+        if len(candidates_copy) == 0:
+            break
+        diff = temp_max_net - candidates_copy[0]["amount"]
+        selected_candidate = candidates_copy[0]
+        selected_idx = 0
+        for i, c in enumerate(candidates_copy):
+            temp_diff = temp_max_net - c["amount"]
+            if temp_diff < 0:
+                continue
+            if diff < 0:
+                diff = temp_diff
+                selected_candidate = c
+                selected_idx = i
+            else:
+                if temp_diff < diff:
+                    diff = temp_diff
+                    selected_candidate = c
+                    selected_idx = i
+        if diff < 0:
+            break
+        # prepare temp_max_net for next iteration
+        temp_max_net = temp_max_net - selected_candidate["amount"]
+        for s in selected_candidate["selections"].split(","):
+            game_selections.add(s)
+        # remove selected candidate
+        candidates_copy.pop(selected_idx)
+    return game_selections
+
+
+def get_strong_winner(wins: list, max_net: float) -> dict:
+    # returns best winner that's closer to max net
+    if len(wins) == 0:
+        return None
+    diff = None
+    selected_winner = None
+    # initialize diff and selected winner
+    for win in wins:
+        temp_diff = max_net - win["amount"]
+        if temp_diff < 0:
+            continue
+        diff = temp_diff
+        selected_winner = win
+        break
+    #  check if every winner is negative
+    if diff is None or selected_winner is None:
+        return None
+    for win in wins:
+        temp_diff = max_net - win["amount"]
+        if temp_diff < 0:
+            continue
+        if temp_diff < diff:
+            diff = temp_diff
+            selected_winner = win
+    return selected_winner
+
+
+def get_wins_for_bet(unique_selections: list[str], bet: BetItem) -> list:
+    win_amounts = []
+    if bet.market != "Win":
+        return win_amounts
+    bet_stake = float(bet.stake)
+    total_len = len(bet.picks.split(","))
+    odds = keno_odds["Win"][str(total_len)]
+    len_unique = len(unique_selections)
+    for k, v in odds.items():
+        count = int(k)
+        if len_unique >= count:
+            temp_selections = []
+            for i in range(count):
+                temp_selections.append(unique_selections[i])
+            amount = bet_stake * v
+            id_picks = ",".join(temp_selections)
+            win_amounts.append({"selections": id_picks, "amount": amount})
+    return win_amounts

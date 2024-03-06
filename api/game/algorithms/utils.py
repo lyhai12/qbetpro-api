@@ -28,6 +28,7 @@ def get_max_net(
     c_stake: float,
 ) -> float:
     avg_r = (r1 + r2 / 2) / 100
+    # allow the retaintion to go down to -5%, and also add small_retaintion
     offset = (l_stake + l_jackpot_total - l_win) - (l_stake * avg_r)
     pos_offset = abs(offset)
     c_max_net = c_stake - (temp_r * c_stake)
@@ -37,7 +38,7 @@ def get_max_net(
     if pos_offset != 0:
         r_offset = c_stake / pos_offset
         if r_offset < 1:
-            offset_value = offset * 0.99
+            offset_value = offset
         else:
             if r_offset > 1:
                 offset_value = offset
@@ -45,9 +46,10 @@ def get_max_net(
                 offset_value = offset
 
     max_net = c_max_net + offset_value
-    min_max_net = int(c_stake * avg_r)
-    if max_net < min_max_net:
-        max_net = min_max_net
+    # if max_net < min_max_net:
+    #     max_net = min_max_net
+    if max_net < temp_r * c_stake * 4:
+        max_net == 0
     return max_net
 
 
