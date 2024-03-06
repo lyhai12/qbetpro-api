@@ -1,4 +1,5 @@
 import math
+from random import randint, shuffle
 
 from .bet_item import BetItem
 from .keno import Keno
@@ -18,16 +19,30 @@ def calc_game_turnover(game: Keno, bets: list[BetItem]):
     return {"stake": stake, "win": win, "retaintion": r}
 
 
+def get_lottery_winner(tickets: dict) -> str:
+    # from tickets dict generate list of tickets with exact ratio
+    # randomize the list and pick one winner
+    lottery = []
+    for k, v in tickets.items():
+        for i in range(v):
+            lottery.append(k)
+    shuffle(lottery)
+    winner_idx = randint(0, len(lottery) - 1)
+    lottery_winner = lottery[winner_idx]
+    return lottery_winner
+
+
 def get_max_net(
     r1: int,
     r2: int,
     temp_r: float,
+    temperature: float,
     l_stake: float,
     l_win: float,
     l_jackpot_total: float,
     c_stake: float,
 ) -> float:
-    avg_r = (r1 + r2 / 2) / 100
+    avg_r = ((r1 + r2) / 2) / 100
     # allow the retaintion to go down to -5%, and also add small_retaintion
     offset = (l_stake + l_jackpot_total - l_win) - (l_stake * avg_r)
     pos_offset = abs(offset)
@@ -46,10 +61,13 @@ def get_max_net(
                 offset_value = offset
 
     max_net = c_max_net + offset_value
-    # if max_net < min_max_net:
-    #     max_net = min_max_net
-    if max_net < temp_r * c_stake * 4:
-        max_net == 0
+    min_max_net = temperature * c_stake * 4
+    if max_net < min_max_net or max_net < 0:
+        lottery_winner = get_lottery_winner({"no_winner": 2, "little_winner": 3})
+        if lottery_winner == "little_winner":
+            max_net = int(0.1 * c_stake) + max_net * temp_r
+        else:
+            max_net = 0
     return max_net
 
 
