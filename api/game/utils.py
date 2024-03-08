@@ -70,7 +70,7 @@ def get_starting_time(choice: str) -> datetime:
         return now
     elif choice == "daily":
         now = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        return now + timedelta(days=-1)
+        return now
     elif choice == "weekly":
         now = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(
             days=datetime.today().isoweekday() % 7
@@ -176,19 +176,17 @@ def get_result(game: GameInstance) -> list[int]:
     shop = game.shop
     # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
     from_time = get_starting_time(shop.duration)
+    from_last_7_days = from_time - timedelta(days=7)
     to_time = game.created_at
     # current game bets
     bets = BetItem.objects.filter(game=game)
     # get last shop bets that are not cancelled
-    l_shop_bets = get_shop_bets_qs(shop, from_time, to_time)
+    l_shop_bets = get_shop_bets_qs(shop, from_last_7_days, to_time)
     l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
     l_jackpot_total = get_accessed_jackpot_total(shop, from_time, to_time, "user")
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
-
-    # s_wins = SelectionsWin(
-    #     bets=bets,
-    # )
+    # get average bet count
     max_bets_count = 0
     avg_bets_count = 0
     c_sum = 0
