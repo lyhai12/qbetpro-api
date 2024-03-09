@@ -73,16 +73,19 @@ def get_profit_and_stake(shop: int = None):
         date=months_date["this_month"],
         shop=shop,
     )
+    all_time = get_balance(
+        shop=shop,
+    )
 
     profit = {
-        "all_time": get_balance()["balance"],
+        "all_time": all_time["balance"],
         "last_month": last_month["balance"],
         "this_month": this_month["balance"],
         "change": calc_change(this_month["balance"], last_month["balance"]),
     }
 
     stake = {
-        "all_time": get_balance()["total_stake"],
+        "all_time": all_time["total_stake"],
         "last_month": last_month["total_stake"],
         "this_month": this_month["total_stake"],
         "change": calc_change(this_month["total_stake"], last_month["total_stake"]),
