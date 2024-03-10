@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 from shop.models import Jackpot, Shop
 
@@ -31,3 +32,41 @@ class GameInstance(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
     result_timestamp = models.DateTimeField(null=True, blank=False)
+
+
+class GameState(models.Model):
+    game = models.ForeignKey(
+        to=Game, related_name="games", on_delete=models.CASCADE, null=False
+    )
+    shop = models.ForeignKey(
+        to=Shop, related_name="shops", on_delete=models.CASCADE, null=False
+    )
+    wait_index = models.IntegerField(
+        default=1, null=False, blank=False, validators=[MinValueValidator(1)]
+    )
+    streak_count = models.IntegerField(
+        default=0, null=False, blank=False, validators=[MinValueValidator(0)]
+    )
+    streak_activation_point = models.IntegerField(
+        default=3, null=False, blank=False, validators=[MinValueValidator(0)]
+    )
+    streak_amount = models.DecimalField(
+        default=0, blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    saving = models.DecimalField(
+        default=0, blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    avg_bets_count = models.IntegerField(
+        default=0, null=False, blank=False, validators=[MinValueValidator(0)]
+    )
+    max_bets_count = models.IntegerField(
+        default=0, null=False, blank=False, validators=[MinValueValidator(0)]
+    )
+    avg_bets_stake = models.DecimalField(
+        default=0, blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    max_bets_stake = models.DecimalField(
+        default=0, blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
+    updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
