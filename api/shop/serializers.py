@@ -7,7 +7,6 @@ from bet.models import Bet, BetItem
 from config.settings import BASE_DIR
 from django.conf import settings
 from django.db.models import Sum
-from game.tasks import create_sys_jackpot
 from rest_framework import serializers
 from users.models import User
 
@@ -50,10 +49,7 @@ class ShopSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def create(self, validated_data):
-        tenant = self.context["request"].tenant
         instance = super().create(validated_data)
-        # create system jackpots for newly created shops
-        create_sys_jackpot.delay(shop_id=instance.id, tenant=tenant.schema_name)
         return instance
 
 

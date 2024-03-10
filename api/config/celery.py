@@ -19,14 +19,6 @@ app.conf.beat_schedule = {
         "task": "game.tasks.manage_keno",
         "schedule": (game_constants.KENO_CDM * 60) - 1,
     },
-    "sytem-jackpots": {
-        "task": "game.tasks.seed_system_jackpots",
-        "schedule": crontab(hour=0, minute=0),
-    },
-    "sytem-jackpots-backup": {
-        "task": "game.tasks.seed_system_jackpots",
-        "schedule": crontab(hour=GAME_BREAK_END_H - 1, minute=0),
-    },
     "clear-expired-tokens": {
         "task": "auths.tasks.clear_expired_outstanding_tokens",
         "schedule": crontab(hour=1, minute=0),
