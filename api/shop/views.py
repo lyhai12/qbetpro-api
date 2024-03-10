@@ -64,7 +64,7 @@ class Summary(generics.ListAPIView):
 
 
 class RecallBet(generics.ListAPIView):
-    queryset = Bet.objects.all().order_by("-id")
+    queryset = Bet.objects.all()
     serializer_class = RecallBetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
 
@@ -73,7 +73,8 @@ class RecallBet(generics.ListAPIView):
         request = self.request
         user = request.user
         # get only shop users
-        self.queryset = self.queryset.filter(shop=user.shop)
+        qs = super().get_queryset()
+        self.queryset = qs.filter(shop=user.shop)
         # if user role is cashier filter only that users queryset
         if user.role.name == "cashier":
             self.queryset = self.queryset.filter(owner=user)
@@ -86,7 +87,7 @@ class RecallBet(generics.ListAPIView):
         start = datetime.combine(today, time())
         end = datetime.combine(tomorrow, time())
         self.queryset = self.queryset.filter(created_at__lte=end, created_at__gte=start)
-        return super().get_queryset()
+        return self.queryset.order_by("-id")[:10]
 
 
 class JackpotList(generics.ListCreateAPIView):
