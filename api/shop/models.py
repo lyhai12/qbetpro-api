@@ -85,7 +85,7 @@ class Jackpot(models.Model):
     shop = models.ForeignKey(
         to=Shop,
         related_name="jackpots",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         null=False,
         blank=False,
     )

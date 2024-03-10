@@ -16,7 +16,7 @@ class User(AbstractUser):
         to=Role, related_name="users", on_delete=models.PROTECT, blank=False, null=False
     )
     shop = models.ForeignKey(
-        to=Shop, related_name="users", on_delete=models.PROTECT, blank=False, null=True
+        to=Shop, related_name="users", on_delete=models.CASCADE, blank=False, null=True
     )
     password_changed = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

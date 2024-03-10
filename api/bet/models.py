@@ -6,7 +6,7 @@ from users.models import User
 
 class Bet(models.Model):
     shop = models.ForeignKey(
-        to=Shop, related_name="bets", on_delete=models.PROTECT, null=False, blank=False
+        to=Shop, related_name="bets", on_delete=models.CASCADE, null=False, blank=False
     )
     status = models.CharField(
         blank=False,
@@ -19,14 +19,14 @@ class Bet(models.Model):
         ],
     )
     owner = models.ForeignKey(
-        to=User, related_name="bets", on_delete=models.PROTECT, null=False, blank=False
+        to=User, related_name="bets", on_delete=models.SET_NULL, null=True, blank=False
     )
     redeemed_by = models.ForeignKey(
-        to=User, related_name="redeems", on_delete=models.PROTECT, null=True
+        to=User, related_name="redeems", on_delete=models.SET_NULL, null=True
     )
     redeemed_at = models.DateTimeField(null=True, blank=False)
     cancelled_by = models.ForeignKey(
-        to=User, related_name="cancelles", on_delete=models.PROTECT, null=True
+        to=User, related_name="cancelles", on_delete=models.SET_NULL, null=True
     )
     cancelled_at = models.DateTimeField(null=True, blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -50,7 +50,7 @@ class BetItem(models.Model):
     )
     is_win_updated = models.BooleanField(default=False, null=False, blank=False)
     game = models.ForeignKey(
-        to=GameInstance, related_name="bet_items", on_delete=models.PROTECT
+        to=GameInstance, related_name="bet_items", on_delete=models.CASCADE
     )
     bet = models.ForeignKey(to=Bet, related_name="bet_items", on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
