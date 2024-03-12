@@ -42,7 +42,7 @@ class GameState(models.Model):
         to=Shop, related_name="shops", on_delete=models.CASCADE, null=False
     )
     wait_index = models.IntegerField(
-        default=1, null=False, blank=False, validators=[MinValueValidator(1)]
+        default=2, null=False, blank=False, validators=[MinValueValidator(1)]
     )
     streak_count = models.IntegerField(
         default=0, null=False, blank=False, validators=[MinValueValidator(0)]
