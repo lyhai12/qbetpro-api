@@ -10,7 +10,7 @@ from django.utils import timezone
 from game.algorithms.jackpot import select_jackpot
 from game.algorithms.retaintion import GenerateResult, SelectionsWin
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
-from game.models import GameInstance
+from game.models import GameInstance, GameState
 from shop.models import Jackpot
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
@@ -206,7 +206,24 @@ def get_result(game: GameInstance) -> list[int]:
     temp_r = get_retaintion(
         r1=shop.min_retaintion, r2=shop.max_retaintion, temperature=temperature
     )
-    max_net = get_max_net(
+
+    # get game state
+    g_states = GameState.objects.filter(shop=shop, game=game.game)[:1]
+    g_state = g_states[0]
+
+    if temperature >= 0.65:
+        g_state.streak_count += 1
+
+    wait_index = g_state.wait_index
+    streak_activated = g_state.streak_activation_point == g_state.streak_count
+    streak_amount = 0
+
+    if streak_activated:
+        streak_amount = float(g_state.streak_amount)
+        g_state.streak_count = 0
+        g_state.streak_amount = 0
+
+    max_net, new_wait_index = get_max_net(
         r1=shop.min_retaintion,
         r2=shop.max_retaintion,
         temp_r=temp_r,
@@ -215,6 +232,8 @@ def get_result(game: GameInstance) -> list[int]:
         l_win=l_win,
         l_jackpot_total=l_jackpot_total,
         c_stake=c_stake,
+        wait_index=wait_index,
+        streak_amount=streak_amount,
     )
     # select from active jackpots
     jackpots = Jackpot.objects.filter(
@@ -236,6 +255,10 @@ def get_result(game: GameInstance) -> list[int]:
         jackpot.is_active = False
         jackpot.accessed_at = now
         jackpot.save()
+
+    g_state.wait_index = new_wait_index
+    g_state.streak_amount += int(c_stake * 0.05)
+    g_state.save()
 
     return result
 

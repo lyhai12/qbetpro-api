@@ -32,6 +32,13 @@ def get_lottery_winner(tickets: dict) -> str:
     return lottery_winner
 
 
+def get_new_wait_index(wait_index):
+    choices = [i for i in range(2, 6)]
+    choices.remove(wait_index)
+    new_wait_index = choices[randint(0, len(choices) - 1)]
+    return new_wait_index
+
+
 def get_max_net(
     r1: int,
     r2: int,
@@ -41,6 +48,8 @@ def get_max_net(
     l_win: float,
     l_jackpot_total: float,
     c_stake: float,
+    wait_index: int,
+    streak_amount: float,
 ) -> float:
     avg_r = ((r1 + r2) / 2) / 100
     # allow the retaintion to go down to -5%, and also add small_retaintion
@@ -48,6 +57,7 @@ def get_max_net(
     pos_offset = abs(offset)
     c_max_net = c_stake - (temp_r * c_stake)
     offset_value = 0
+    new_wait_index = wait_index
     # add % of offset based on max_net and current total_stake
     # 0.85 is taken in order preserve sim
     if pos_offset != 0:
@@ -61,14 +71,22 @@ def get_max_net(
                 offset_value = offset
 
     max_net = c_max_net + offset_value
-    min_max_net = temperature * c_stake * 4
+    min_max_net = temperature * c_stake * wait_index
+    # if there is a streak activation, return mac_net
+    if streak_amount > 0:
+        max_net += streak_amount
+        new_wait_index = get_new_wait_index(wait_index)
+        return max_net, new_wait_index
+
     if max_net < min_max_net or max_net < 0:
-        lottery_winner = get_lottery_winner({"no_winner": 1, "little_winner": 1})
+        lottery_winner = get_lottery_winner({"no_winner": 2, "little_winner": 1})
         if lottery_winner == "little_winner":
             max_net = int(0.1 * c_stake) + max_net * temp_r
         else:
             max_net = 0
-    return max_net
+    else:
+        new_wait_index = get_new_wait_index(wait_index)
+    return max_net, new_wait_index
 
 
 def get_temperature(
