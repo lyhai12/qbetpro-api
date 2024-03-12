@@ -271,7 +271,7 @@ def pick_game_selections(
             break
         # prepare temp_max_net for next iteration
         # half of the remainnig temp_max net to support big winners
-        temp_max_net = (temp_max_net - selected_candidate["amount"]) / 2
+        temp_max_net = (temp_max_net - selected_candidate["amount"]) * 0.3
         for s in selected_candidate["selections"].split(","):
             game_selections.add(s)
         # remove selected candidate
