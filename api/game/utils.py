@@ -179,7 +179,7 @@ def get_result(game: GameInstance) -> list[int]:
     from_last_7_days = from_time - timedelta(days=7)
     to_time = game.created_at
     # current game bets
-    bets = BetItem.objects.filter(game=game)
+    bets = BetItem.objects.filter(game=game).order_by("?")
     # get last shop bets that are not cancelled
     l_shop_bets = get_shop_bets_qs(shop, from_last_7_days, to_time)
     l_stake, l_win = get_stakes_wins(shop, from_time, to_time)

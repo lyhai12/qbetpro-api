@@ -33,8 +33,9 @@ def get_lottery_winner(tickets: dict) -> str:
 
 
 def get_new_wait_index(wait_index):
-    choices = [i for i in range(2, 6)]
-    choices.remove(wait_index)
+    choices = [i for i in range(1, 4)]
+    if not (wait_index < 1 or wait_index > 3):
+        choices.remove(wait_index)
     new_wait_index = choices[randint(0, len(choices) - 1)]
     return new_wait_index
 
@@ -79,7 +80,7 @@ def get_max_net(
         return max_net, new_wait_index
 
     if max_net < min_max_net or max_net < 0:
-        lottery_winner = get_lottery_winner({"no_winner": 2, "little_winner": 1})
+        lottery_winner = get_lottery_winner({"no_winner": 2, "little_winner": 3})
         if lottery_winner == "little_winner":
             max_net = int(0.1 * c_stake) + max_net * temp_r
         else:
