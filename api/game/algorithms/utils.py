@@ -33,8 +33,9 @@ def get_lottery_winner(tickets: dict) -> str:
 
 
 def get_new_wait_index(wait_index):
-    choices = [i for i in range(2, 6)]
-    choices.remove(wait_index)
+    choices = [i for i in range(2, 5)]
+    if not (wait_index < 2 or wait_index > 4):
+        choices.remove(wait_index)
     new_wait_index = choices[randint(0, len(choices) - 1)]
     return new_wait_index
 
@@ -52,8 +53,11 @@ def get_max_net(
     streak_amount: float,
 ) -> float:
     avg_r = ((r1 + r2) / 2) / 100
-    # allow the retaintion to go down to -5%, and also add small_retaintion
     offset = (l_stake + l_jackpot_total - l_win) - (l_stake * avg_r)
+    # compare current stake with last stakes and based on the amount allow it to go down <0
+    ratio_c_l_stake = c_stake / l_stake
+    offset += ratio_c_l_stake * 3
+
     pos_offset = abs(offset)
     c_max_net = c_stake - (temp_r * c_stake)
     offset_value = 0
@@ -63,10 +67,14 @@ def get_max_net(
     if pos_offset != 0:
         r_offset = c_stake / pos_offset
         if r_offset < 1:
-            offset_value = offset
-        else:
-            if r_offset > 1:
+            if offset < 0:
+                # if offset is negative hold on to 4 games to get back to positive
+                offset_value = (offset) * 0.25
+            else:
                 offset_value = offset
+        else:
+            if offset < 0:
+                offset_value = (offset) * 0.25
             else:
                 offset_value = offset
 
@@ -79,7 +87,7 @@ def get_max_net(
         return max_net, new_wait_index
 
     if max_net < min_max_net or max_net < 0:
-        lottery_winner = get_lottery_winner({"no_winner": 2, "little_winner": 1})
+        lottery_winner = get_lottery_winner({"no_winner": 1, "little_winner": 1})
         if lottery_winner == "little_winner":
             max_net = int(0.1 * c_stake) + max_net * temp_r
         else:
