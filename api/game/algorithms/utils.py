@@ -80,7 +80,7 @@ def get_max_net(
         return max_net, new_wait_index
 
     if max_net < min_max_net or max_net < 0:
-        lottery_winner = get_lottery_winner({"no_winner": 2, "little_winner": 3})
+        lottery_winner = get_lottery_winner({"no_winner": 1, "little_winner": 3})
         if lottery_winner == "little_winner":
             max_net = int(0.1 * c_stake) + max_net * temp_r
         else:

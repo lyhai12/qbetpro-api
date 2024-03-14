@@ -207,7 +207,7 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
             candidates.append(winner_of_winners)
 
     # pick numbers from candidates
-    max_bet_winners_count = int(math.ceil(len(bets) * 0.2))
+    max_bet_winners_count = int(math.ceil(len(bets) * 0.25))
     game_selections, selected_bet_ids = pick_game_selections(
         candidates, max_net, max_bet_winners_count
     )
