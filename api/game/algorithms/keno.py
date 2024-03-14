@@ -251,29 +251,23 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
     return game_selections
 
 
-def pick_game_selections(
-    candidates: list[dict], max_net: float, max_bet_winners: int
-) -> set:
-    game_selections = set()
-    temp_max_net = max_net
-    selected_bet_ids = []
-    # check if there are no candidates
-    if len(candidates) == 0:
-        return game_selections, selected_bet_ids
-
-    candidates_copy = candidates.copy()
-    # get best selections for current game until temp_max_net is less than all candidates
-    # or it runs for 5 times, selects 5 bets maximum
+def big_winner_selections(
+    candidates: list[dict],
+    max_net: float,
+    max_bet_winners: int,
+    game_selections: set,
+    selected_bet_ids,
+):
     iterations = 0
     while iterations < max_bet_winners:
         iterations += 1
-        if len(candidates_copy) == 0:
+        if len(candidates) == 0:
             break
-        diff = temp_max_net - candidates_copy[0]["amount"]
-        selected_candidate = candidates_copy[0]
+        diff = max_net - candidates[0]["amount"]
+        selected_candidate = candidates[0]
         selected_idx = 0
-        for i, c in enumerate(candidates_copy):
-            temp_diff = temp_max_net - c["amount"]
+        for i, c in enumerate(candidates):
+            temp_diff = max_net - c["amount"]
             if temp_diff < 0:
                 continue
             if diff < 0:
@@ -289,13 +283,79 @@ def pick_game_selections(
             break
         # prepare temp_max_net for next iteration
         # half of the remainnig temp_max net to support big winners
-        temp_max_net = (temp_max_net - selected_candidate["amount"]) * 0.8
+        max_net = max_net - selected_candidate["amount"]
         for s in selected_candidate["selections"].split(","):
             game_selections.add(s)
         # add it to selected_bet_ids
         selected_bet_ids.append(selected_candidate["bet_id"])
         # remove selected candidate
-        candidates_copy.pop(selected_idx)
+        candidates.pop(selected_idx)
+    return game_selections, selected_bet_ids, max_net
+
+
+def small_winner_selections(
+    candidates: list[dict],
+    max_net: float,
+    max_bet_winners: int,
+    game_selections: set,
+    selected_bet_ids,
+):
+    iterations = 0
+    while iterations < max_bet_winners:
+        iterations += 1
+        if len(candidates) == 0:
+            break
+        diff = candidates[0]["small_win"]["amount"]
+        selected_candidate = candidates[0]
+        selected_idx = 0
+        for i, c in enumerate(candidates):
+            temp_diff = c["small_win"]["amount"]
+            if temp_diff < diff:
+                diff = temp_diff
+                selected_candidate = c
+                selected_idx = i
+        if diff > max_net:
+            break
+        # prepare temp_max_net for next iteration
+        # half of the remainnig temp_max net to support big winners
+        max_net = max_net - selected_candidate["small_win"]["amount"]
+        for s in selected_candidate["small_win"]["selections"].split(","):
+            game_selections.add(s)
+        # add it to selected_bet_ids
+        selected_bet_ids.append(selected_candidate["bet_id"])
+        # remove selected candidate
+        candidates.pop(selected_idx)
+    return game_selections, selected_bet_ids, max_net
+
+
+def pick_game_selections(
+    candidates: list[dict], max_net: float, max_bet_winners: int
+) -> set:
+    game_selections = set()
+    selected_bet_ids = []
+    # check if there are no candidates
+    if len(candidates) == 0:
+        return game_selections, selected_bet_ids
+
+    candidates_copy = candidates.copy()
+    # get best selections for current game until temp_max_net is less than all candidates
+    # or it runs for 5 times, selects 5 bets maximum
+    game_selections, selected_bet_ids, max_net = big_winner_selections(
+        candidates=candidates_copy,
+        max_net=max_net,
+        max_bet_winners=1,
+        game_selections=game_selections,
+        selected_bet_ids=selected_bet_ids,
+    )
+
+    game_selections, selected_bet_ids, max_net = small_winner_selections(
+        candidates=candidates_copy,
+        max_net=max_net,
+        max_bet_winners=max_bet_winners - 1,
+        game_selections=game_selections,
+        selected_bet_ids=selected_bet_ids,
+    )
+
     return game_selections, selected_bet_ids
 
 
@@ -312,6 +372,7 @@ def get_strong_winner(wins: list, max_net: float) -> dict:
             continue
         diff = temp_diff
         selected_winner = win
+        selected_winner["small_win"] = win
         break
     #  check if every winner is negative
     if diff is None or selected_winner is None:
@@ -323,6 +384,15 @@ def get_strong_winner(wins: list, max_net: float) -> dict:
         if temp_diff < diff:
             diff = temp_diff
             selected_winner = win
+            selected_winner["small_win"] = win
+
+    # get small winner
+    for win in wins:
+        temp_diff = win["amount"]
+        if temp_diff <= diff:
+            diff = temp_diff
+            selected_winner["small_win"] = win
+
     return selected_winner
 
 

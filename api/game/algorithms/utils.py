@@ -33,8 +33,8 @@ def get_lottery_winner(tickets: dict) -> str:
 
 
 def get_new_wait_index(wait_index):
-    choices = [i for i in range(1, 4)]
-    if not (wait_index < 1 or wait_index > 3):
+    choices = [i for i in range(1, 5)]
+    if not (wait_index < 1 or wait_index > 4):
         choices.remove(wait_index)
     new_wait_index = choices[randint(0, len(choices) - 1)]
     return new_wait_index
@@ -66,19 +66,18 @@ def get_max_net(
         if r_offset < 1:
             offset_value = offset
         else:
-            if r_offset > 1:
-                offset_value = offset
-            else:
-                offset_value = offset
+            offset_value = offset
 
     max_net = c_max_net + offset_value
-    min_max_net = temperature * c_stake * wait_index
     # if there is a streak activation, return mac_net
     if streak_amount > 0:
         max_net += streak_amount
         new_wait_index = get_new_wait_index(wait_index)
         return max_net, new_wait_index
-
+    if temperature < 0.5:
+        min_max_net = (0.5 - temperature) * c_max_net * wait_index
+    else:
+        min_max_net = (1 - temperature) * c_max_net * wait_index
     if max_net < min_max_net or max_net < 0:
         lottery_winner = get_lottery_winner({"no_winner": 1, "little_winner": 3})
         if lottery_winner == "little_winner":
