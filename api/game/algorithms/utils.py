@@ -52,9 +52,29 @@ def get_max_net(
     wait_index: int,
     streak_amount: float,
 ) -> float:
+    # handle when l_stake is zero
+    if l_stake == 0:
+        max_net = c_stake * 2
+        return max_net, wait_index
+
     avg_r = ((r1 + r2) / 2) / 100
-    # allow the retaintion to go down to -5%, and also add small_retaintion
-    offset = (l_stake + l_jackpot_total - l_win) - (l_stake * avg_r)
+    end_balance = l_stake + l_jackpot_total - l_win
+    offset = end_balance - (l_stake * avg_r)
+
+    retened = offset / l_stake
+
+    # alpha should be dynamic and it dectates for negative or positive retention
+    alpha = 0
+    r_c_l_stake = c_stake / l_stake
+    multiplier = 3
+    if r_c_l_stake < 0:
+        multiplier = multiplier * r_c_l_stake
+    if retened > 0:
+        alpha = retened * multiplier
+
+    offset = offset + (l_stake * alpha)
+
+    # know the ratio between l_stake and c_stake
     pos_offset = abs(offset)
     c_max_net = c_stake - (temp_r * c_stake)
     offset_value = 0
@@ -64,7 +84,11 @@ def get_max_net(
     if pos_offset != 0:
         r_offset = c_stake / pos_offset
         if r_offset < 1:
-            offset_value = offset
+            if offset < 0:
+                # if offset negative, mitigate it within three rounds
+                offset_value = offset * 0.3
+            else:
+                offset_value = offset
         else:
             offset_value = offset
 
@@ -81,7 +105,10 @@ def get_max_net(
     if max_net < min_max_net or max_net < 0:
         lottery_winner = get_lottery_winner({"no_winner": 1, "little_winner": 3})
         if lottery_winner == "little_winner":
-            max_net = int(0.1 * c_stake) + max_net * temp_r
+            if max_net < 0:
+                max_net = int(0.35 * c_stake)
+            else:
+                max_net = int(0.4 * c_stake) + max_net * temp_r
         else:
             max_net = 0
     else:
