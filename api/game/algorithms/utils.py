@@ -33,10 +33,10 @@ def get_lottery_winner(tickets: dict) -> str:
 
 
 def get_new_wait_index(wait_index):
-    choices = [i for i in range(1, 5)]
-    if not (wait_index < 1 or wait_index > 4):
-        choices.remove(wait_index)
-    new_wait_index = choices[randint(0, len(choices) - 1)]
+    # TODO: this should be adjusted dynamically
+    lottery_data = {"1": 2, "2": 3, "3": 2, "4": 1}
+    lottery_data[str(wait_index)] = 0
+    new_wait_index = int(get_lottery_winner(lottery_data))
     return new_wait_index
 
 
@@ -52,12 +52,23 @@ def get_max_net(
     wait_index: int,
     streak_amount: float,
 ) -> float:
+    # TODO: get avg bet amount
+    avg_bet_amount = 160
     # handle when l_stake is zero
     if l_stake == 0:
-        max_net = c_stake * 2
+        # if c_stake < avg_bet_amont, multiply it
+        c_avg_r = c_stake / avg_bet_amount
+        if c_avg_r >= 1:
+            return c_stake, wait_index
+        max_net = c_stake * ((1 - c_avg_r) * 4)
         return max_net, wait_index
 
+    r_c_l_stake = c_stake / l_stake
     avg_r = ((r1 + r2) / 2) / 100
+
+    if r_c_l_stake < 0:
+        avg_r = avg_r - (avg_r * r_c_l_stake)
+
     end_balance = l_stake + l_jackpot_total - l_win
     offset = end_balance - (l_stake * avg_r)
 
@@ -65,13 +76,13 @@ def get_max_net(
 
     # alpha should be dynamic and it dectates for negative or positive retention
     alpha = 0
-    r_c_l_stake = c_stake / l_stake
     multiplier = 3
     if r_c_l_stake < 0:
         multiplier = multiplier * r_c_l_stake
     if retened > 0:
         alpha = retened * multiplier
 
+    # this will throw it to negative side from the avg_r
     offset = offset + (l_stake * alpha)
 
     # know the ratio between l_stake and c_stake
@@ -95,15 +106,21 @@ def get_max_net(
     max_net = c_max_net + offset_value
     # if there is a streak activation, return mac_net
     if streak_amount > 0:
-        max_net += streak_amount
+        if max_net < 0:
+            max_net = int(0.4 * c_stake) + streak_amount
+        else:
+            max_net += streak_amount
         new_wait_index = get_new_wait_index(wait_index)
         return max_net, new_wait_index
+
+    # calculate minimum max_net
     if temperature < 0.5:
         min_max_net = (0.5 - temperature) * c_max_net * wait_index
     else:
         min_max_net = (1 - temperature) * c_max_net * wait_index
+
     if max_net < min_max_net or max_net < 0:
-        lottery_winner = get_lottery_winner({"no_winner": 1, "little_winner": 3})
+        lottery_winner = get_lottery_winner({"no_winner": 0, "little_winner": 1})
         if lottery_winner == "little_winner":
             if max_net < 0:
                 max_net = int(0.35 * c_stake)
