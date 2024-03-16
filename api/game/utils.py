@@ -211,7 +211,7 @@ def get_result(game: GameInstance) -> list[int]:
     g_states = GameState.objects.filter(shop=shop, game=game.game)[:1]
     g_state = g_states[0]
 
-    if temperature >= 0.6:
+    if temperature >= 0.65:
         g_state.streak_count += 1
 
     wait_index = g_state.wait_index

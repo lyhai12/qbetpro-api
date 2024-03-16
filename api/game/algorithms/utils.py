@@ -32,9 +32,14 @@ def get_lottery_winner(tickets: dict) -> str:
     return lottery_winner
 
 
-def get_new_wait_index(wait_index):
+def get_new_wait_index(wait_index, temperature):
     # TODO: this should be adjusted dynamically
-    lottery_data = {"1": 2, "2": 3, "3": 2, "4": 1}
+    lottery_data = {
+        "1": 2,
+        "2": 3,
+        "3": 2,
+        "4": math.ceil(2 * temperature),
+    }
     lottery_data[str(wait_index)] = 0
     new_wait_index = int(get_lottery_winner(lottery_data))
     return new_wait_index
@@ -66,8 +71,11 @@ def get_max_net(
     r_c_l_stake = c_stake / l_stake
     avg_r = ((r1 + r2) / 2) / 100
 
-    if r_c_l_stake < 0:
-        avg_r = avg_r - (avg_r * r_c_l_stake)
+    slow_growth = 4 * (1 - r_c_l_stake)
+    if slow_growth < 1:
+        slow_growth = 1
+    if r_c_l_stake < 1.5:
+        avg_r = avg_r - (avg_r * r_c_l_stake * slow_growth)
 
     end_balance = l_stake + l_jackpot_total - l_win
     offset = end_balance - (l_stake * avg_r)
@@ -110,7 +118,7 @@ def get_max_net(
             max_net = int(0.4 * c_stake) + streak_amount
         else:
             max_net += streak_amount
-        new_wait_index = get_new_wait_index(wait_index)
+        new_wait_index = get_new_wait_index(wait_index, temperature)
         return max_net, new_wait_index
 
     # calculate minimum max_net
@@ -129,7 +137,7 @@ def get_max_net(
         else:
             max_net = 0
     else:
-        new_wait_index = get_new_wait_index(wait_index)
+        new_wait_index = get_new_wait_index(wait_index, temperature)
     return max_net, new_wait_index
 
 
