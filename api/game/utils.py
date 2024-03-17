@@ -7,6 +7,7 @@ from bet.models import BetItem
 from config.settings import BASE_DIR
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
+from game.algorithms.keno import Keno
 from game.algorithms.retaintion import GenerateResult
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
 from game.models import GameInstance, GameState
@@ -172,13 +173,18 @@ def get_shop_bets_qs(shop, from_time, to_time):
 
 def get_result(game: GameInstance) -> list[int]:
     now = timezone.now()
+    # current game bets
+    bets = BetItem.objects.filter(game=game).order_by("?")
     shop = game.shop
+    if len(bets) == 0:
+        # return a random result
+        result = Keno.create_keno_result()
+        return result
+
     # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
     from_time = get_starting_time(shop.duration)
     from_last_7_days = from_time - timedelta(days=7)
     to_time = game.created_at
-    # current game bets
-    bets = BetItem.objects.filter(game=game).order_by("?")
     # get last shop bets that are not cancelled
     l_shop_bets = get_shop_bets_qs(shop, from_last_7_days, to_time)
     l_stake, l_win = get_stakes_wins(shop, from_time, to_time)
@@ -260,6 +266,7 @@ def get_result(game: GameInstance) -> list[int]:
 
 def update_game_instance(id: int) -> None:
     game = GameInstance.objects.get(pk=id)
+    bet_items = BetItem.objects.filter(game=game)
 
     # get result
     result = get_result(game)
@@ -271,7 +278,7 @@ def update_game_instance(id: int) -> None:
     game.save()
     heads_c = 0
     tails_c = 0
-    # sort, calculate evens odd
+    # sort to calculate evens odd market
     result.sort()
     for num in result:
         if num <= 40:
@@ -283,9 +290,6 @@ def update_game_instance(id: int) -> None:
         "TAILS": tails_c > 10,
         "EVENS": heads_c == tails_c,
     }
-
-    # get bet items for that game instance
-    bet_items = BetItem.objects.filter(game=game)
     # for each bet item update the win
     for bet_item in bet_items:
         if bet_item.market == "Heads and Tails":
