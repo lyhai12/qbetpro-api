@@ -8,7 +8,7 @@ from config.settings import BASE_DIR
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from game.algorithms.jackpot import select_jackpot
-from game.algorithms.retaintion import GenerateResult, SelectionsWin
+from game.algorithms.retaintion import GenerateResult
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
 from game.models import GameInstance, GameState
 from shop.models import Jackpot

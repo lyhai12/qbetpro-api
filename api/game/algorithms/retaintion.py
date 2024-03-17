@@ -1,171 +1,33 @@
 import random
-from collections import defaultdict
-from itertools import combinations
 
 from .bet_item import BetItem
-from .keno import Keno, calc_max_win, get_game_selections, get_numbers_freq
+from .keno import Keno, get_game_selections, get_numbers_freq
 from .utils import calc_game_turnover
-
-
-class SelectionsWin:
-    def __init__(self, bets: list[BetItem]):
-        self.bets = bets
-        self.s_wins = defaultdict(int)
-        self.sub_wins = defaultdict(int)
-        self.ht_wins = defaultdict(int)
-        self.unselected = [str(item) for item in range(1, 81)]
-        self.get_bets_selections_win()
-
-    def calc_win_selections_win(self, bet: BetItem):
-        picks = bet.picks.split(",")
-        # remove picks from unselected
-        for p in picks:
-            try:
-                self.unselected.remove(p)
-            except ValueError:
-                pass
-        # get every possible combination of picks
-        calc_max_win(bet, self.s_wins, self.sub_wins)
-
-    def calc_ht_selections_win(self, bet: BetItem):
-        calc_max_win(bet, self.ht_wins, self.sub_wins)
-
-    def get_bets_selections_win(self):
-        # iterate throgh bets and calcualte every selection win
-        for bet in self.bets:
-            # check the market and calculate selections win
-            if bet.market == "Heads and Tails":
-                self.calc_ht_selections_win(bet)
-            else:
-                self.calc_win_selections_win(bet)
-        # sort items
-        self.s_wins = dict(sorted(self.s_wins.items(), key=lambda x: x[1]))
-        if len(self.unselected) > 1:
-            self.unselected.sort()
-        return self.s_wins
 
 
 class GenerateResult:
     def __init__(
         self,
-        # selections_win: SelectionsWin,
         max_net: int,
         bets: list[BetItem],
         jackpot_selections: list[int],
         jackpot_amount: float,
     ) -> None:
-        # self.s_wins = selections_win.s_wins
-        # self.sub_wins = selections_win.sub_wins
-        # self.s_wins_cpy = selections_win.s_wins.copy()
         self.selection: list[int] = []
         self.max_net = max_net
         self.max_net_with_jackpot = max_net + jackpot_amount
         self.net = 0
         self.bets = bets
         self.nums = [str(n) for n in range(1, 81)]
-        # self.unselected: list[int] = selections_win.unselected
         self.unselected = []
         self.jackpot_selections = set(map(int, jackpot_selections))
         self.jackpot_amount = jackpot_amount
         self.gen_result()
 
-    # def get_total_win(self, temp_s: set, selections: set) -> float:
-    #     total = 0
-    #     subs = defaultdict(list)
-    #     merged_s = temp_s.copy()
-    #     for s in selections:
-    #         merged_s.add(s)
-    #     merged_s = sorted(merged_s)
-    #     combs = []
-    #     for i in range(1, len(merged_s) + 1):
-    #         combs += list(combinations(merged_s, i))
-
-    #     for c in combs:
-    #         id = ",".join(c)
-    #         win = self.s_wins.get(id, 0)
-    #         total += win
-    #         subs[str(len(c))].append(id)
-    #         for k, v in subs.items():
-    #             if k == str(len(c)):
-    #                 continue
-    #             for sub_id in v:
-    #                 sub_win = self.sub_wins.get(f"{id}|{sub_id}", 0)
-    #                 total = total - sub_win
-
-    #     return total
-
-    # def get_num(self, temp_s: set, count: int, s_wins: list):
-    #     for s in s_wins:
-    #         selections = s.split(",")
-    #         if len(selections) + len(temp_s) > 5:
-    #             break
-    #         temp_net = self.get_total_win(temp_s, selections)
-    #         self.net = temp_net
-    #         if temp_net <= self.max_net:
-    #             for s in selections:
-    #                 temp_s.add(s)
-    #         if temp_net > self.max_net or len(temp_s) >= count:
-    #             break
-    #     return temp_s
-
-    # def get_selections_from_max(self):
-    #     selections = []
-    #     diff = 0
-    #     selection = ""
-    #     # initialize diff and selection
-    #     for k, v in self.s_wins_cpy.items():
-    #         diff = self.max_net - v
-    #         selection = k
-    #         break
-    #     # get min difference with max_net
-    #     for k, v in self.s_wins_cpy.items():
-    #         temp_diff = self.max_net - v
-    #         if temp_diff < diff:
-    #             diff = temp_diff
-    #             selection = k
-    #         selections.append(k)
-    #     # if there are more than 1 selections,
-    #     if len(selections) > 1:
-    #         selection_idx = selections.index(selection)
-    #         selections[selection_idx] = selections[0]
-    #         selections[0] = selection
-
-    #     return selections
-
-    # def get_selections_from_min(self):
-    #     selections = [k for k in self.s_wins_cpy]
-    #     return selections
-
-    # def get_lottery_winner(self, tickets: dict) -> str:
-    #     # from tickets dict generate list of tickets with exact ratio
-    #     # randomize the list and pick one winner
-    #     lottery = []
-    #     for k, v in tickets.items():
-    #         for i in range(v):
-    #             lottery.append(k)
-    #     random.shuffle(lottery)
-    #     winner_idx = random.randint(0, len(lottery) - 1)
-    #     lottery_winner = lottery[winner_idx]
-    #     return lottery_winner
-
     def sub_select(self):
         """
         Select numbers from s_win/unselected and remove it from either unselected/s_win
         """
-        # iterate sub selections times and select nums
-        # temp_s = set()
-        # sub = set()
-        # lottery_winner = self.get_lottery_winner(tickets={"from_min": 1, "from_max": 8})
-        # lottery_winner = "from_max"
-
-        # if lottery_winner == "from_min":
-        #     s_wins = self.get_selections_from_min()
-        # else:
-        #     s_wins = self.get_selections_from_max()
-
-        # for v in self.get_num(sub, 5, s_wins=s_wins):
-        #     temp_s.add(v)
-
         numbers_freq = get_numbers_freq(bets=self.bets)
         temp_s = get_game_selections(
             bets=self.bets, numbers_freq=numbers_freq, max_net=self.max_net
