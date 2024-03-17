@@ -19,7 +19,9 @@ with open(keno_odds_path, "r") as file:
 
 odds = set()
 for k, v in keno_odds["Win"].items():
-    odds.add(v[k])
+    for odd in v.values():
+        if odd != 1:
+            odds.add(odd)
 
 
 class ShopSerializer(serializers.ModelSerializer):

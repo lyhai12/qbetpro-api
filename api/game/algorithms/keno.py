@@ -6,6 +6,7 @@ from collections import defaultdict
 from itertools import combinations
 
 from config.settings import BASE_DIR
+from shop.models import Jackpot
 
 from .bet_item import BetItem
 
@@ -161,12 +162,21 @@ def get_numbers_freq(bets: list[BetItem]):
     return numbers_freq
 
 
-def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
+def get_game_selections(
+    bets: list[BetItem], numbers_freq: dict, max_net: float, jackpots: list[Jackpot]
+):
     candidates = []
     no_win_numbers = set()
     no_win_bets = []
     unselected_numbers = [k for k, v in numbers_freq.items() if v == 0]
     random.shuffle(unselected_numbers)
+    jackpot_data = {
+        "jackpot": None,
+        "amount": 0,
+        "is_selected": False,
+        "bet_item": None,
+        "selections": None,
+    }
     for bet in bets:
         if bet.market != "Win":
             continue
@@ -200,6 +210,21 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
         no_wins = wins_and_no_wins["no_wins"]
         no_win_bets.append({"bet_id": bet.id, "no_wins": no_wins})
         # get one strong candidate that is closer to the max_net
+        # check if the bet is jackpot, skip it adding to candidates
+        if len(jackpots) > 0 and jackpot_data["is_selected"] is False:
+            for jackpot in jackpots:
+                jk_amount = float(jackpot.amount)
+                for win in wins:
+                    if win["amount"] == jk_amount:
+                        jackpot_data["jackpot"] = jackpot
+                        jackpot_data["amount"] = jk_amount
+                        jackpot_data["bet_item"] = bet
+                        jackpot_data["selections"] = win["selections"]
+                        jackpot_data["is_selected"] = True
+                        break
+            # skip adding jackpot bet to candidates if selected
+            if jackpot_data["is_selected"]:
+                continue
 
         winner_of_winners = get_strong_winner(wins=wins, max_net=max_net)
         if winner_of_winners is not None:
@@ -211,6 +236,9 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
     game_selections, selected_bet_ids = pick_game_selections(
         candidates, max_net, max_bet_winners_count
     )
+    # add jackpot selected bet id if present
+    if jackpot_data["is_selected"]:
+        selected_bet_ids.append(jackpot_data["bet_item"].id)
 
     # add no_wins from not selected bets
     for no_win_bet in no_win_bets:
@@ -248,7 +276,7 @@ def get_game_selections(bets: list[BetItem], numbers_freq: dict, max_net):
             for i in range(len(unselected_numbers)):
                 game_selections.add(unselected_numbers.pop())
 
-    return game_selections
+    return game_selections, jackpot_data
 
 
 def big_winner_selections(

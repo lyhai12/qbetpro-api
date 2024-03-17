@@ -7,7 +7,6 @@ from bet.models import BetItem
 from config.settings import BASE_DIR
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
-from game.algorithms.jackpot import select_jackpot
 from game.algorithms.retaintion import GenerateResult
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
 from game.models import GameInstance, GameState
@@ -239,18 +238,14 @@ def get_result(game: GameInstance) -> list[int]:
     jackpots = Jackpot.objects.filter(
         shop=game.shop, is_active=True, activation_time__lte=now
     )
-    jackpot, jackpot_selections = select_jackpot(
-        jackpots=jackpots, bet_items=bets, temperature=temperature
-    )
-    jackpot_amount = float(jackpot.amount) if jackpot is not None else 0
     gen = GenerateResult(
         max_net=max_net,
         bets=bets,
-        jackpot_selections=jackpot_selections,
-        jackpot_amount=jackpot_amount,
+        jackpots=jackpots,
     )
     result = gen.selection
-    if jackpot is not None:
+    if gen.jackpot_data is not None and gen.jackpot_data["is_selected"]:
+        jackpot = gen.jackpot_data["jackpot"]
         game.jackpot = jackpot
         jackpot.is_active = False
         jackpot.accessed_at = now
