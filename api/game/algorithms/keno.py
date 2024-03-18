@@ -266,7 +266,7 @@ def get_game_selections(
     # if it still is not 20 numbers, populate the rest with unselected numbers
     game_selections_offset_count = 20 - len(game_selections)
     if game_selections_offset_count == 0:
-        return game_selections
+        return game_selections, jackpot_data
 
     if game_selections_offset_count > 0:
         if len(unselected_numbers) >= game_selections_offset_count:
