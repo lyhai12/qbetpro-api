@@ -32,3 +32,10 @@ class Permission(models.Model):
     delete = models.BooleanField(default=False, null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["role", "module"], name="unique_role_module"
+            ),
+        ]
