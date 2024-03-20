@@ -1,0 +1,15 @@
+{
+    "Win": 36,
+    "Dozens": 3,
+    "HighLow": 2,
+    "OddEven": 2,
+    "Color": 2,
+    "Split": 18,
+    "3Line": 12,
+    "Corner": 9,
+    "4": 9,
+    "Six": 6,
+    "Column": 3,
+    "Sectors": 6,
+    "Neighbors": 7
+}

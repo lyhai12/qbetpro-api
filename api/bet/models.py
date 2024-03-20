@@ -38,7 +38,6 @@ class BetItem(models.Model):
         max_length=20,
         null=False,
         blank=False,
-        choices=[["Win", "Win"], ["Heads and Tails", "Heads and Tails"]],
     )
     stake = models.DecimalField(
         blank=False, null=False, decimal_places=2, max_digits=10

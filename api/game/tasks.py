@@ -37,52 +37,54 @@ def manage_keno(**args):
     for tenant in tenants:
         with tenant_context(tenant):
             # if tenant has no keno game skip
-            if not Game.objects.filter(name="keno").exists():
-                continue
-            keno = Game.objects.get(name="keno")
-            # get last keno game of today
-            today = now.date()
-            tomorrow = today + timedelta(1)
-            start = datetime.combine(today, time())
-            end = datetime.combine(tomorrow, time())
-            # for every shop run game instance
-            shops = Shop.objects.all()
-            for shop in shops:
-                last_game = GameInstance.objects.filter(
-                    shop=shop,
-                    game=keno,
-                    created_at__lte=end,
-                    created_at__gte=start,
-                ).order_by("-created_at")[:1]
-                # check if last game exists, upadte the result
-                # if no last game exists just pass to creating
-                if not last_game:
-                    # init game number and create a new game instance
-                    game_number = game_constants.KENO_INIT_NUMBER
-                else:
-                    last_game = last_game[0]
-                    game_number = last_game.game_number + 1
-                    if last_game.status == "OPEN":
-                        async_update_game_instance.delay(
-                            game_id=last_game.id, tenant=tenant.schema_name
-                        )
+            games = Game.objects.all()
+            for game in games:
+                # get last game of today
+                today = now.date()
+                tomorrow = today + timedelta(1)
+                start = datetime.combine(today, time())
+                end = datetime.combine(tomorrow, time())
+                # for every shop run game instance
+                shops = Shop.objects.all()
+                for shop in shops:
+                    last_game = GameInstance.objects.filter(
+                        shop=shop,
+                        game=game,
+                        created_at__lte=end,
+                        created_at__gte=start,
+                    ).order_by("-created_at")[:1]
+                    # check if last game exists, upadte the result
+                    # if no last game exists just pass to creating
+                    if not last_game:
+                        # init game number and create a new game instance
+                        if game.name == "keno":
+                            game_number = game_constants.KENO_INIT_NUMBER
+                        elif game.name == "spin":
+                            game_number = game_constants.SPIN_INIT_NUMBER
+                    else:
+                        last_game = last_game[0]
+                        game_number = last_game.game_number + 1
+                        if last_game.status == "OPEN":
+                            async_update_game_instance.delay(
+                                game_id=last_game.id, tenant=tenant.schema_name
+                            )
 
-                # if break in next few minutes, skip creating new game
-                if break_hour == GAME_BREAK_START_H - 1 and break_minute > 60 - (
-                    game_constants.KENO_CDM * 2
-                ):
-                    continue
+                    # if break in next few minutes, skip creating new game
+                    if break_hour == GAME_BREAK_START_H - 1 and break_minute > 60 - (
+                        game_constants.KENO_CDM * 2
+                    ):
+                        continue
 
-                # create new keno game
-                result_timestamp = datetime.now() + timedelta(
-                    minutes=game_constants.KENO_CDM
-                )
-                GameInstance.objects.create(
-                    shop=shop,
-                    game=keno,
-                    game_number=game_number,
-                    result_timestamp=result_timestamp,
-                )
+                    # create new game
+                    result_timestamp = datetime.now() + timedelta(
+                        minutes=game_constants.KENO_CDM
+                    )
+                    GameInstance.objects.create(
+                        shop=shop,
+                        game=game,
+                        game_number=game_number,
+                        result_timestamp=result_timestamp,
+                    )
 
 
 @app.task
