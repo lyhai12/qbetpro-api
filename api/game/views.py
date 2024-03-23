@@ -89,7 +89,7 @@ class OpenGame(generics.RetrieveAPIView):
                 return Response(data={}, status=400)
             open = open[0]
             last_game_res = []
-            last_game_no = game_constants.KENO_INIT_NUMBER
+            last_game_no = keno.init_number
             if len(last_games) > 0:
                 last_game_res = parse_result(last_games[0].result)
                 last_game_no = last_games[0].game_number
@@ -132,7 +132,7 @@ class OpenGame(generics.RetrieveAPIView):
             game_qs = GameInstance.objects.filter(
                 shop__name=shop_name, game=game, created_at__gt=start_date
             )
-            last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:200]
+            last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:100]
             open = game_qs.filter(status="OPEN").order_by("-created_at")[:1]
 
             if not open:
@@ -140,7 +140,7 @@ class OpenGame(generics.RetrieveAPIView):
                 return Response(data={}, status=400)
             open = open[0]
             last_game_res = []
-            last_game_no = game_constants.SPIN_INIT_NUMBER
+            last_game_no = game.init_number
             if len(last_games) > 0:
                 last_game_res = int(last_games[0].result)
                 last_game_no = last_games[0].game_number
@@ -274,7 +274,7 @@ class GameResult(generics.RetrieveAPIView):
                 return Response(data={}, status=400)
             open = open[0]
             last_games = ol_game_qs.filter(status="CLOSED").order_by("-created_at")[
-                :200
+                :100
             ]
 
             data = {
@@ -339,7 +339,7 @@ class RecentGame(generics.RetrieveAPIView):
             game_qs = GameInstance.objects.filter(
                 shop__name=shop_name, game=game, created_at__gt=start_date
             )
-            last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:200]
+            last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:100]
 
             data = [
                 {

@@ -10,9 +10,9 @@ from django.utils import timezone
 from game.algorithms.keno import Keno
 from game.algorithms.retaintion import GenerateResult
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
-from game.models import GameInstance, GameState
+from game.models import Game, GameInstance, GameState
 from game.result import SpinResult
-from shop.models import Jackpot
+from shop.models import Jackpot, Shop
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
 with open(keno_odds_path, "r") as file:
@@ -150,7 +150,9 @@ def get_daily_avg_stake(shop_id, days):
     return int(avg)
 
 
-def get_stakes_wins(shop, game, from_time, to_time) -> dict:
+def get_stakes_wins(
+    shop: Shop, game: Game, from_time: datetime, to_time: datetime
+) -> dict:
     l_shop_bets = get_shop_bets_qs(shop, game, from_time, to_time)
     l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
     l_stake = float(l_stake) if l_stake is not None else 0
@@ -159,7 +161,9 @@ def get_stakes_wins(shop, game, from_time, to_time) -> dict:
     return l_stake, l_win
 
 
-def get_accessed_jackpot_total(shop, from_time, to_time, jackpot_type):
+def get_accessed_jackpot_total(
+    shop: Shop, from_time: datetime, to_time: datetime, jackpot_type: str
+):
     # last user specified jackpots should not be considered for max net calc
     l_jackpot_total = Jackpot.objects.filter(
         shop=shop,
@@ -172,21 +176,21 @@ def get_accessed_jackpot_total(shop, from_time, to_time, jackpot_type):
     return l_jackpot_total
 
 
-def get_shop_bets_qs(shop, game, from_time, to_time):
+def get_shop_bets_qs(shop: Shop, game: Game, from_time: datetime, to_time: datetime):
     qs = BetItem.objects.filter(
         bet__shop=shop,
-        bet__game__game=game,
+        game__game=game,
         created_at__gte=from_time,
         created_at__lte=to_time,
     ).filter(~Q(bet__status="CANCELLED"))
     return qs
 
 
-def get_keno_result(game: GameInstance) -> list[int]:
+def get_keno_result(game_instance: GameInstance) -> list[int]:
     now = timezone.now()
     # current game bets
-    bets = BetItem.objects.filter(game=game).order_by("?")
-    shop = game.shop
+    bets = BetItem.objects.filter(game=game_instance).order_by("?")
+    shop = game_instance.shop
     if len(bets) == 0:
         # return a random result
         result = Keno.create_keno_result()
@@ -195,10 +199,10 @@ def get_keno_result(game: GameInstance) -> list[int]:
     # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
     from_time = get_starting_time(shop.duration)
     from_last_7_days = from_time - timedelta(days=7)
-    to_time = game.created_at
+    to_time = game_instance.created_at
     # get last shop bets that are not cancelled
-    l_shop_bets = get_shop_bets_qs(shop, game.game, from_last_7_days, to_time)
-    l_stake, l_win = get_stakes_wins(shop, game.game, from_time, to_time)
+    l_shop_bets = get_shop_bets_qs(shop, game_instance.game, from_last_7_days, to_time)
+    l_stake, l_win = get_stakes_wins(shop, game_instance.game, from_time, to_time)
     l_jackpot_total = get_accessed_jackpot_total(shop, from_time, to_time, "user")
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
@@ -224,7 +228,7 @@ def get_keno_result(game: GameInstance) -> list[int]:
     )
 
     # get game state
-    g_states = GameState.objects.filter(shop=shop, game=game.game)[:1]
+    g_states = GameState.objects.filter(shop=shop, game=game_instance.game)[:1]
     g_state = g_states[0]
 
     if temperature >= 0.65:
@@ -253,7 +257,7 @@ def get_keno_result(game: GameInstance) -> list[int]:
     )
     # select from active jackpots
     jackpots = Jackpot.objects.filter(
-        shop=game.shop, is_active=True, activation_time__lte=now
+        shop=game_instance.shop, is_active=True, activation_time__lte=now
     )
     gen = GenerateResult(
         max_net=max_net,
@@ -263,7 +267,7 @@ def get_keno_result(game: GameInstance) -> list[int]:
     result = gen.selection
     if gen.jackpot_data is not None and gen.jackpot_data["is_selected"]:
         jackpot = gen.jackpot_data["jackpot"]
-        game.jackpot = jackpot
+        game_instance.jackpot = jackpot
         jackpot.is_active = False
         jackpot.accessed_at = now
         jackpot.save()
@@ -331,37 +335,37 @@ def update_spin_bets(bets: list[BetItem], result: int) -> None:
             bet_item.save()
 
 
-def update_keno_game(game: GameInstance) -> None:
-    bets = BetItem.objects.filter(game=game)
+def update_keno_game(game_instance: GameInstance) -> None:
+    bets = BetItem.objects.filter(game=game_instance)
     # get result
-    result = get_keno_result(game)
+    result = get_keno_result(game_instance)
     # update result and result timestamp
     now = datetime.now()
-    game.result = ",".join(map(str, result))
-    game.result_timestamp = now
-    game.status = "CLOSED"
-    game.save()
+    game_instance.result = ",".join(map(str, result))
+    game_instance.result_timestamp = now
+    game_instance.status = "CLOSED"
+    game_instance.save()
     # update bets
     update_keno_bets(bets=bets, result=result)
 
 
-def update_spin_game(game: GameInstance) -> None:
-    bets = BetItem.objects.filter(game=game)
+def update_spin_game(game_instance: GameInstance) -> None:
+    bets = BetItem.objects.filter(game=game_instance)
     # get result
     result = 12
     # update result and result timestamp
     now = datetime.now()
-    game.result = str(result)
-    game.result_timestamp = now
-    game.status = "CLOSED"
-    game.save()
+    game_instance.result = str(result)
+    game_instance.result_timestamp = now
+    game_instance.status = "CLOSED"
+    game_instance.save()
     # update bets
     update_spin_bets(bets=bets, result=result)
 
 
 def update_game_instance(id: int) -> None:
-    game = GameInstance.objects.get(pk=id)
-    if game.game.name == "keno":
-        update_keno_game(game)
-    elif game.game.name == "spin":
-        update_spin_game(game)
+    game_instance = GameInstance.objects.get(pk=id)
+    if game_instance.game.name == "keno":
+        update_keno_game(game_instance)
+    elif game_instance.game.name == "spin":
+        update_spin_game(game_instance)
