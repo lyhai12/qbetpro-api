@@ -15,8 +15,8 @@ app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
 
 
 app.conf.beat_schedule = {
-    "keno-games": {
-        "task": "game.tasks.manage_keno",
+    "update-games": {
+        "task": "game.tasks.update_games",
         "schedule": (game_constants.KENO_CDM * 60) - 1,
     },
     "clear-expired-tokens": {

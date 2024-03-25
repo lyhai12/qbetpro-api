@@ -7,6 +7,7 @@ from rest_framework import serializers
 from users.serializers import UserSerializer
 
 from .models import Bet, BetItem
+from .utils import keno_validator, spin_validator
 
 
 class BetItemSerializer(serializers.ModelSerializer):
@@ -16,20 +17,10 @@ class BetItemSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "win", "bet", "odd", "created_at", "updated_at"]
 
     def validate(self, attrs):
-        hts = ["HEADS", "TAILS", "EVENS"]
-        if attrs["market"] == "Win":
-            nums = map(int, attrs["picks"].split(","))
-            for num in nums:
-                if num > 80 or num < 1:
-                    raise serializers.ValidationError(
-                        {"non_field_errors": ["Invalid bet selections."]}, code=400
-                    )
-        else:
-            pick = attrs["picks"]
-            if pick not in hts:
-                raise serializers.ValidationError(
-                    {"non_field_errors": ["Invalid bet selections."]}, code=400
-                )
+        if attrs["game"].game.name == "keno":
+            keno_validator(attrs)
+        if attrs["game"].game.name == "spin":
+            spin_validator(attrs)
 
         return super().validate(attrs)
 
@@ -84,7 +75,9 @@ class BetSerializer(serializers.ModelSerializer):
                     {"non_field_errors": ["You have provided invalid stake amount."]}
                 )
             # get odd based on game
-            bet_item["odd"] = get_market_odd(bet_item["market"], bet_item["picks"])
+            bet_item["odd"] = get_market_odd(
+                bet_item["market"], bet_item["picks"], bet_item["game"].game.name
+            )
 
             BetItem.objects.create(**bet_item)
         return bet

@@ -64,119 +64,295 @@ class GameInstanceDetail(generics.RetrieveUpdateDestroyAPIView):
 class OpenGame(generics.RetrieveAPIView):
     serializer_class = GameSerializer
 
-    def get(self, request, shop_name, *args, **kwargs):
-        keno = Game.objects.get(name="keno")
-        # get last keno game of today
-        today = datetime.datetime.now(datetime.timezone.utc)
-        start_date = datetime.datetime(
-            year=today.year,
-            month=today.month,
-            day=today.day,
-            hour=0,
-            minute=0,
-            second=0,
-        )
+    def get(self, request, shop_name, game_name, *args, **kwargs):
+        if game_name == "keno":
+            keno = Game.objects.get(name=game_name)
+            # get last keno game of today
+            today = datetime.datetime.now(datetime.timezone.utc)
+            start_date = datetime.datetime(
+                year=today.year,
+                month=today.month,
+                day=today.day,
+                hour=0,
+                minute=0,
+                second=0,
+            )
 
-        keno_qs = GameInstance.objects.filter(
-            shop__name=shop_name, game=keno, created_at__gt=start_date
-        )
-        last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
-        open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
+            keno_qs = GameInstance.objects.filter(
+                shop__name=shop_name, game=keno, created_at__gt=start_date
+            )
+            last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
+            open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
 
-        if not open:
-            # if no open game found
-            return Response(data={}, status=400)
-        open = open[0]
-        last_game_res = []
-        last_game_no = game_constants.KENO_INIT_NUMBER
-        if len(last_games) > 0:
-            last_game_res = parse_result(last_games[0].result)
-            last_game_no = last_games[0].game_number
+            if not open:
+                # if no open game found
+                return Response(data={}, status=400)
+            open = open[0]
+            last_game_res = []
+            last_game_no = keno.init_number
+            if len(last_games) > 0:
+                last_game_res = parse_result(last_games[0].result)
+                last_game_no = last_games[0].game_number
 
-        data = {
-            "game": {
-                "gameNumber": open.game_number,
-            },
-            "openGame": {
-                "id": open.id,
-                "gameNumber": open.game_number,
-                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
-                "cdm": game_constants.KENO_CDM,
-            },
-            "lastGame": {"gameNumber": last_game_no},
-            "recent": [
-                {
-                    "gameNumber": last_game.game_number,
-                    "results": parse_result(last_game.result),
-                }
-                for last_game in last_games
-            ],
-            "result": last_game_res,
-        }
+            data = {
+                "game": {
+                    "gameNumber": open.game_number,
+                },
+                "openGame": {
+                    "id": open.id,
+                    "gameNumber": open.game_number,
+                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
+                },
+                "lastGame": {"gameNumber": last_game_no},
+                "recent": [
+                    {
+                        "gameNumber": last_game.game_number,
+                        "results": parse_result(last_game.result),
+                    }
+                    for last_game in last_games
+                ],
+                "result": last_game_res,
+            }
 
-        return Response(data=data, status=200)
+            return Response(data=data, status=200)
+        elif game_name == "spin":
+            game = Game.objects.get(name=game_name)
+            # get last game of today
+            today = datetime.datetime.now(datetime.timezone.utc)
+            start_date = datetime.datetime(
+                year=today.year,
+                month=today.month,
+                day=today.day,
+                hour=0,
+                minute=0,
+                second=0,
+            )
+
+            game_qs = GameInstance.objects.filter(
+                shop__name=shop_name, game=game, created_at__gt=start_date
+            )
+            last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:100]
+            open = game_qs.filter(status="OPEN").order_by("-created_at")[:1]
+
+            if not open:
+                # if no open game found
+                return Response(data={}, status=400)
+            open = open[0]
+            last_game_res = []
+            last_game_no = game.init_number
+            if len(last_games) > 0:
+                last_game_res = int(last_games[0].result)
+                last_game_no = last_games[0].game_number
+
+            data = {
+                "openGame": {
+                    "id": open.id,
+                    "gameNumber": open.game_number,
+                    "status": open.status,
+                    "gameResult": (int(open.result) if not open.result == "" else None),
+                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
+                },
+                "recent": [
+                    {
+                        "id": last_game.id,
+                        "gameNumber": last_game.game_number,
+                        "status": last_game.status,
+                        "gameResult": (
+                            int(last_game.result)
+                            if not last_game.result == ""
+                            else None
+                        ),
+                        "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                        "cdm": game_constants.KENO_CDM,
+                    }
+                    for last_game in last_games
+                ],
+            }
+            return Response(data=data, status=200)
+        return Response(data={}, status=404)
 
 
 class GameResult(generics.RetrieveAPIView):
     serializer_class = GameSerializer
 
-    def get(self, request, shop_name, *args, **kwargs):
-        game_number = request.GET.get("gameNumber")
-        today = datetime.datetime.now(datetime.timezone.utc)
-        start_date = datetime.datetime(
-            year=today.year,
-            month=today.month,
-            day=today.day,
-            hour=0,
-            minute=0,
-            second=0,
-        )
+    def get(self, request, shop_name, game_name, *args, **kwargs):
+        if game_name == "keno":
+            game_number = request.GET.get("gameNumber")
+            today = datetime.datetime.now(datetime.timezone.utc)
+            start_date = datetime.datetime(
+                year=today.year,
+                month=today.month,
+                day=today.day,
+                hour=0,
+                minute=0,
+                second=0,
+            )
 
-        keno = Game.objects.get(name="keno")
-        game_qs = (
-            GameInstance.objects.filter(shop__name=shop_name)
-            .filter(game=keno, created_at__gt=start_date, game_number=game_number)
-            .order_by("-created_at")[:1]
-        )
-        if not game_qs:
-            # game not found
-            return Response(data={}, status=400)
-        game = game_qs[0]
-        if game.status != "CLOSED":
-            # game result not available yet
-            return Response(data={}, status=400)
+            keno = Game.objects.get(name="keno")
+            game_qs = (
+                GameInstance.objects.filter(shop__name=shop_name)
+                .filter(game=keno, created_at__gt=start_date, game_number=game_number)
+                .order_by("-created_at")[:1]
+            )
+            if not game_qs:
+                # game not found
+                return Response(data={}, status=400)
+            game = game_qs[0]
+            if game.status != "CLOSED":
+                # game result not available yet
+                return Response(data={}, status=400)
 
-        # get open and last keno games of today
-        keno_qs = GameInstance.objects.filter(
-            shop__name=shop_name, game=keno, created_at__gt=start_date
-        )
-        last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
-        open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
-        if not open:
-            # if no open game found
-            open_game = {}
-        else:
-            open = open[0]
-            open_game = {
-                "id": open.id,
-                "gameNumber": open.game_number,
-                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
-                "cdm": game_constants.KENO_CDM,
+            # get open and last keno games of today
+            keno_qs = GameInstance.objects.filter(
+                shop__name=shop_name, game=keno, created_at__gt=start_date
+            )
+            last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
+            open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
+            if not open:
+                # if no open game found
+                open_game = {}
+            else:
+                open = open[0]
+                open_game = {
+                    "id": open.id,
+                    "gameNumber": open.game_number,
+                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
+                }
+
+            data = {
+                "game": {
+                    "gameNumber": game.game_number,
+                },
+                "openGame": open_game,
+                "recent": [
+                    {
+                        "gameNumber": last_game.game_number,
+                        "results": parse_result(last_game.result),
+                    }
+                    for last_game in last_games
+                ],
+                "result": parse_result(game.result),
             }
 
-        data = {
-            "game": {
-                "gameNumber": game.game_number,
-            },
-            "openGame": open_game,
-            "recent": [
+            return Response(data=data, status=200)
+        elif game_name == "spin":
+            game_number = request.GET.get("gameNumber")
+            game = Game.objects.get(name=game_name)
+            today = datetime.datetime.now(datetime.timezone.utc)
+            start_date = datetime.datetime(
+                year=today.year,
+                month=today.month,
+                day=today.day,
+                hour=0,
+                minute=0,
+                second=0,
+            )
+
+            game_qs = (
+                GameInstance.objects.filter(shop__name=shop_name)
+                .filter(game=game, created_at__gt=start_date, game_number=game_number)
+                .order_by("-created_at")[:1]
+            )
+            if not game_qs:
+                # game not found
+                return Response(data={}, status=400)
+            gameFound = game_qs[0]
+            if gameFound.status != "CLOSED":
+                # game result not available yet
+                return Response(data={}, status=400)
+
+            # get open and last keno games of today
+            ol_game_qs = GameInstance.objects.filter(
+                shop__name=shop_name, game=game, created_at__gt=start_date
+            )
+            open = ol_game_qs.filter(status="OPEN").order_by("-created_at")[:1]
+            if not open:
+                # if no open game found
+                return Response(data={}, status=400)
+            open = open[0]
+            last_games = ol_game_qs.filter(status="CLOSED").order_by("-created_at")[
+                :100
+            ]
+
+            data = {
+                "result": {
+                    "id": gameFound.id,
+                    "gameNumber": gameFound.game_number,
+                    "status": gameFound.status,
+                    "gameResult": (
+                        int(gameFound.result) if not gameFound.result == "" else None
+                    ),
+                    "createdAt": f"{gameFound.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
+                },
+                "openGame": {
+                    "id": open.id,
+                    "gameNumber": open.game_number,
+                    "status": open.status,
+                    "gameResult": (int(open.result) if not open.result == "" else None),
+                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
+                },
+                "recent": [
+                    {
+                        "id": last_game.id,
+                        "gameNumber": last_game.game_number,
+                        "status": last_game.status,
+                        "gameResult": (
+                            int(last_game.result)
+                            if not last_game.result == ""
+                            else None
+                        ),
+                        "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                        "cdm": game_constants.KENO_CDM,
+                    }
+                    for last_game in last_games
+                ],
+            }
+
+            return Response(data=data, status=200)
+        return Response(data={}, status=404)
+
+
+class RecentGame(generics.RetrieveAPIView):
+    serializer_class = GameSerializer
+
+    def get(self, request, shop_name, game_name, *args, **kwargs):
+        if game_name == "keno":
+            return Response(data={}, status=400)
+        elif game_name == "spin":
+            game = Game.objects.get(name=game_name)
+            # get last game of today
+            today = datetime.datetime.now(datetime.timezone.utc)
+            start_date = datetime.datetime(
+                year=today.year,
+                month=today.month,
+                day=today.day,
+                hour=0,
+                minute=0,
+                second=0,
+            )
+
+            game_qs = GameInstance.objects.filter(
+                shop__name=shop_name, game=game, created_at__gt=start_date
+            )
+            last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:100]
+
+            data = [
                 {
+                    "id": last_game.id,
                     "gameNumber": last_game.game_number,
-                    "results": parse_result(last_game.result),
+                    "status": last_game.status,
+                    "gameResult": (
+                        int(last_game.result) if not last_game.result == "" else None
+                    ),
+                    "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
                 }
                 for last_game in last_games
-            ],
-            "result": parse_result(game.result),
-        }
-
-        return Response(data=data, status=200)
+            ]
+            return Response(data=data, status=200)
+        return Response(data={}, status=404)

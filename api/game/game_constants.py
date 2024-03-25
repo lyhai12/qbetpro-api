@@ -1,4 +1,5 @@
 from django.conf import settings
 
 KENO_CDM = settings.KENO_CDM
-KENO_INIT_NUMBER = 5000
+GAMES = ["keno", "spin"]
+GAME_INIT_NUMS = {"keno": 5000, "spin": 20000}
