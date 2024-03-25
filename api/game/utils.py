@@ -352,7 +352,7 @@ def update_keno_game(game_instance: GameInstance) -> None:
 def update_spin_game(game_instance: GameInstance) -> None:
     bets = BetItem.objects.filter(game=game_instance)
     # get result
-    result = 12
+    result = random.randint(0, 36)
     # update result and result timestamp
     now = datetime.now()
     game_instance.result = str(result)
