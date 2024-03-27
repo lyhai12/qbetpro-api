@@ -189,7 +189,7 @@ def get_game_result(
         result = ResultGenerator.get_random_result()
         return result
 
-    # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
+    # starting time based on retaintion duration config [hourly, daily, weekly, monthly]
     from_time = get_starting_time(shop.duration)
     from_last_7_days = from_time - timedelta(days=7)
     to_time = game_instance.created_at

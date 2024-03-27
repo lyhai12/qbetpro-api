@@ -13,6 +13,8 @@ class SpinResultGenerator(BaseResultGenerator):
         super().__init__(bets=bets, max_net=max_net, jackpots=jackpots)
 
     def gen_result(self) -> int:
+        # calculate total win for each result 0-36
+        # choose the one that's closer to max_net
         result = randint(0, 36)
         return result
 

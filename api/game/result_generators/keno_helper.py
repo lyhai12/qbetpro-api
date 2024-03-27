@@ -365,7 +365,7 @@ def pick_game_selections(
         return game_selections, selected_bet_ids
 
     candidates_copy = candidates.copy()
-    # get best selections for current game until temp_max_net is less than all candidates
+    # best selections for current game until temp_max_net is less than all candidates
     # or it runs for 5 times, selects 5 bets maximum
     game_selections, selected_bet_ids, max_net = big_winner_selections(
         candidates=candidates_copy,
