@@ -17,10 +17,10 @@ class SpinResultGenerator(BaseResultGenerator):
         return result
 
     @staticmethod
-    def get_random_result():
+    def get_random_result() -> int:
         result = randint(0, 36)
         return result
 
     @staticmethod
-    def parse_result(result):
+    def parse_result(result) -> str:
         return str(result)

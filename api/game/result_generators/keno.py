@@ -167,7 +167,7 @@ class KenoResultGenerator(BaseResultGenerator):
             s.append(jk1)
         return s
 
-    def gen_result(self):
+    def gen_result(self) -> list[int]:
         # generate 4 selections and choose the one that is close to net outcome
         s1 = list(map(int, self.select_unique()))
         selections = {
@@ -186,11 +186,11 @@ class KenoResultGenerator(BaseResultGenerator):
         return s
 
     @staticmethod
-    def get_random_result():
+    def get_random_result() -> list[int]:
         result = Keno.create_keno_result()
         return result
 
     @staticmethod
-    def parse_result(result):
+    def parse_result(result) -> str:
         result = ",".join(map(str, result))
         return result

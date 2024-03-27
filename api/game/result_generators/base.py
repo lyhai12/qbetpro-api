@@ -27,6 +27,6 @@ class BaseResultGenerator(ABC):
         pass
 
     @abstractmethod
-    def parse_result(self):
+    def parse_result(self) -> str:
         # return parsed result
         pass

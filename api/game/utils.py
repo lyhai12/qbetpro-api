@@ -224,6 +224,7 @@ def get_game_result(
     g_states = GameState.objects.filter(shop=shop, game=game_instance.game)[:1]
     g_state = g_states[0]
 
+    # TODO: variable minimum temperature
     if temperature >= 0.65:
         g_state.streak_count += 1
 
