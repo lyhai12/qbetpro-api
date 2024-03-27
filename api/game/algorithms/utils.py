@@ -1,23 +1,6 @@
 import math
 from random import randint, shuffle
 
-from .bet_item import BetItem
-from .keno import Keno
-
-
-def calc_game_turnover(game: Keno, bets: list[BetItem]):
-    stake = 0
-    win = 0
-    for bet in bets:
-        stake += int(bet.stake)
-        win += game.calc_win(bet)
-    if stake == 0:
-        r = 100
-    else:
-        r = (stake - win) / stake
-        r = math.floor(r * 100)
-    return {"stake": stake, "win": win, "retaintion": r}
-
 
 def get_lottery_winner(tickets: dict) -> str:
     # from tickets dict generate list of tickets with exact ratio

@@ -5,10 +5,9 @@ import random
 from collections import defaultdict
 from itertools import combinations
 
+from bet.models import BetItem
 from config.settings import BASE_DIR
 from shop.models import Jackpot
-
-from .bet_item import BetItem
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
 with open(keno_odds_path, "r") as file:

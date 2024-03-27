@@ -5,6 +5,8 @@ from decimal import Decimal
 from bet.models import BetItem
 from config.settings import BASE_DIR
 
+from .base import BaseResultMarker
+
 spin_odds_path = os.path.join(BASE_DIR, "game/spin_odds.json")
 with open(spin_odds_path, "r") as file:
     raw = file.read()
@@ -58,112 +60,101 @@ colors = {
 }
 
 
-class SpinResult:
-    @staticmethod
-    def is_result_in_nums(result: int, picks: list[str]) -> bool:
-        nums = picks.split("/")
-        if str(result) in nums:
+class SpinResultMarker(BaseResultMarker):
+    def __init__(self, result) -> None:
+        super().__init__(result=result)
+
+    def is_result_in_nums(self, bet: BetItem) -> bool:
+        nums = bet.picks.split("/")
+        if str(self.result) in nums:
             return True
         return False
 
-    @staticmethod
-    def get_result_Win(bet: BetItem, result: int) -> Decimal:
+    def get_result_Win(self, bet: BetItem) -> Decimal:
         win = 0
-        if int(bet.picks) == result:
+        if int(bet.picks) == self.result:
             win = bet.stake * spin_odds["Win"]
         return win
 
-    @staticmethod
-    def get_result_Dozens(bet: BetItem, result: int) -> Decimal:
+    def get_result_Dozens(self, bet: BetItem) -> Decimal:
         win = 0
         if bet.picks == "1st 12":
-            if result >= 1 and result <= 12:
+            if self.result >= 1 and self.result <= 12:
                 win = bet.stake * spin_odds["Dozens"]
         elif bet.picks == "2nd 12":
-            if result >= 13 and result <= 24:
+            if self.result >= 13 and self.result <= 24:
                 win = bet.stake * spin_odds["Dozens"]
         elif bet.picks == "3rd 12":
-            if result >= 25 and result <= 36:
+            if self.result >= 25 and self.result <= 36:
                 win = bet.stake * spin_odds["Dozens"]
         return win
 
-    @staticmethod
-    def get_result_Column(bet: BetItem, result: int) -> Decimal:
+    def get_result_Column(self, bet: BetItem) -> Decimal:
         win = 0
-        if result in col_data[bet.picks]:
+        if self.result in col_data[bet.picks]:
             win = bet.stake * spin_odds["Column"]
         return win
 
-    @staticmethod
-    def get_result_HighLow(bet: BetItem, result: int) -> Decimal:
+    def get_result_HighLow(self, bet: BetItem) -> Decimal:
         win = 0
-        if bet.picks == "High" and result >= 19:
+        if bet.picks == "High" and self.result >= 19:
             win = bet.stake * spin_odds["HighLow"]
-        elif bet.picks == "Low" and result <= 18 and result >= 1:
+        elif bet.picks == "Low" and self.result <= 18 and self.result >= 1:
             win = bet.stake * spin_odds["HighLow"]
         return win
 
-    @staticmethod
-    def get_result_OddEven(bet: BetItem, result: int) -> Decimal:
+    def get_result_OddEven(self, bet: BetItem) -> Decimal:
         win = 0
-        if bet.picks == "Even" and result % 2 == 0:
+        if bet.picks == "Even" and self.result % 2 == 0:
             win = bet.stake * spin_odds["OddEven"]
-        if bet.picks == "Odd" and result % 2 != 0:
+        if bet.picks == "Odd" and self.result % 2 != 0:
             win = bet.stake * spin_odds["OddEven"]
         return win
 
-    @staticmethod
-    def get_result_Color(bet: BetItem, result: int) -> Decimal:
+    def get_result_Color(self, bet: BetItem) -> Decimal:
         win = 0
-        if bet.picks == colors[str(result)]:
+        if bet.picks == colors[str(self.result)]:
             win = bet.stake * spin_odds["Color"]
         return win
 
-    @staticmethod
-    def get_result_Split(bet: BetItem, result: int) -> Decimal:
+    def get_result_Split(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["Split"]
         return win
 
-    @staticmethod
-    def get_result_3Line(bet: BetItem, result: int) -> Decimal:
+    def get_result_3Line(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["3Line"]
         return win
 
-    @staticmethod
-    def get_result_Corner(bet: BetItem, result: int) -> Decimal:
+    def get_result_Corner(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["Corner"]
         return win
 
-    @staticmethod
-    def get_result_4(bet: BetItem, result: int) -> Decimal:
+    def get_result_4(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["4"]
         return win
 
-    @staticmethod
-    def get_result_Six(bet: BetItem, result: int) -> Decimal:
+    def get_result_Six(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["Six"]
         return win
 
-    @staticmethod
-    def get_result_Sectors(bet: BetItem, result: int) -> Decimal:
+    def get_result_Sectors(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["Sectors"]
         return win
 
-    @staticmethod
-    def get_result_Neighbors(bet: BetItem, result: int) -> Decimal:
+    def get_result_Neighbors(self, bet: BetItem) -> Decimal:
         win = 0
-        if SpinResult.is_result_in_nums(result, bet.picks):
+        if self.is_result_in_nums(bet):
             win = bet.stake * spin_odds["Neighbors"]
         return win

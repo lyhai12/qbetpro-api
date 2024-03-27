@@ -7,12 +7,18 @@ from bet.models import BetItem
 from config.settings import BASE_DIR
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
-from game.algorithms.keno import Keno
-from game.algorithms.retaintion import GenerateResult
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
 from game.models import Game, GameInstance, GameState
-from game.result import SpinResult
+from game.result_generators import (
+    BaseResultGenerator,
+    KenoResultGenerator,
+    SpinResultGenerator,
+)
+from game.result_markers import BaseResultMarker, KenoResultMarker, SpinResultMarker
 from shop.models import Jackpot, Shop
+
+result_generators = {"spin": SpinResultGenerator, "keno": KenoResultGenerator}
+result_markers = {"spin": SpinResultMarker, "keno": KenoResultMarker}
 
 keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
 with open(keno_odds_path, "r") as file:
@@ -56,21 +62,6 @@ def parse_result(res: str) -> list:
     if res == "":
         return []
     return [{"value": int(item), "label": item} for item in res.split(",")]
-
-
-def count_correct(sorted_results: list[int], sorted_picks: list[int]) -> int:
-    ri = 0
-    c = 0
-    for p in sorted_picks:
-        if ri > len(sorted_results) - 1:
-            break
-        while ri < len(sorted_results) and sorted_results[ri] <= p:
-            if p == sorted_results[ri]:
-                c += 1
-                ri += 1
-                break
-            ri += 1
-    return c
 
 
 def get_starting_time(choice: str) -> datetime:
@@ -186,14 +177,16 @@ def get_shop_bets_qs(shop: Shop, game: Game, from_time: datetime, to_time: datet
     return qs
 
 
-def get_keno_result(game_instance: GameInstance) -> list[int]:
+def get_game_result(
+    game_instance: GameInstance,
+    bets: list[BetItem],
+    ResultGenerator: BaseResultGenerator,
+) -> list[int]:
     now = timezone.now()
-    # current game bets
-    bets = BetItem.objects.filter(game=game_instance).order_by("?")
     shop = game_instance.shop
     if len(bets) == 0:
         # return a random result
-        result = Keno.create_keno_result()
+        result = ResultGenerator.get_random_result()
         return result
 
     # get starting time based on retaintion duration config [hourly, daily, weekly, monthly]
@@ -256,17 +249,20 @@ def get_keno_result(game_instance: GameInstance) -> list[int]:
         streak_amount=streak_amount,
     )
     # select from active jackpots
-    jackpots = Jackpot.objects.filter(
-        shop=game_instance.shop, is_active=True, activation_time__lte=now
-    )
-    gen = GenerateResult(
-        max_net=max_net,
-        bets=bets,
-        jackpots=jackpots,
-    )
-    result = gen.selection
-    if gen.jackpot_data is not None and gen.jackpot_data["is_selected"]:
-        jackpot = gen.jackpot_data["jackpot"]
+    # TODO: make jackpots available for all games
+    if game_instance.game.name == "keno":
+        jackpots = Jackpot.objects.filter(
+            shop=game_instance.shop, is_active=True, activation_time__lte=now
+        )
+    else:
+        jackpots = []
+    result_generator = ResultGenerator(bets=bets, max_net=max_net, jackpots=jackpots)
+    result = result_generator.result
+    if (
+        result_generator.jackpot_data is not None
+        and result_generator.jackpot_data["is_selected"]
+    ):
+        jackpot = result_generator.jackpot_data["jackpot"]
         game_instance.jackpot = jackpot
         jackpot.is_active = False
         jackpot.accessed_at = now
@@ -279,93 +275,39 @@ def get_keno_result(game_instance: GameInstance) -> list[int]:
     return result
 
 
-def update_keno_bets(bets: list[BetItem], result: list[int]) -> None:
-    heads_c = 0
-    tails_c = 0
-    # sort to calculate evens odd market
-    result.sort()
-    for num in result:
-        if num <= 40:
-            heads_c += 1
-        else:
-            tails_c += 1
-    heads_tails = {
-        "HEADS": heads_c > 10,
-        "TAILS": tails_c > 10,
-        "EVENS": heads_c == tails_c,
-    }
+def update_bets(
+    bets: list[BetItem], result: int, ResultMarker: BaseResultMarker
+) -> None:
     # for each bet item update the win
-    for bet_item in bets:
-        if bet_item.market == "Heads and Tails":
-            if heads_tails[bet_item.picks]:
-                win = (
-                    float(bet_item.stake) * keno_odds["Heads and Tails"][bet_item.picks]
-                )
-                if win > 0:
-                    bet_item.win = win
-                    bet_item.save()
-                continue
-        if bet_item.market == "Win":
-            picks = list(map(int, bet_item.picks.split(",")))
-            picks.sort()
-            # total gusses
-            total = len(picks)
-            # count the numbers gussed correctly
-            c = count_correct(result, picks)
-            if c > 0:
-                # update win
-                try:
-                    odd = keno_odds["Win"][str(total)][str(c)]
-                    win = odd * float(bet_item.stake)
-                    if win > 0:
-                        bet_item.win = win
-                        bet_item.save()
-                except KeyError:
-                    pass
-
-
-def update_spin_bets(bets: list[BetItem], result: int) -> None:
-    # for each bet item update the win
-    spin_result = SpinResult()
-    for bet_item in bets:
-        get_result_fn = getattr(spin_result, f"get_result_{bet_item.market}")
-        win = get_result_fn(bet_item, result)
+    result_marker = ResultMarker(result)
+    for bet in bets:
+        market = bet.market
+        if market == "Heads and Tails":
+            market = "Heads_and_Tails"
+        get_result_fn = getattr(result_marker, f"get_result_{market}")
+        win = get_result_fn(bet)
         if win > 0:
-            bet_item.win = win
-            bet_item.save()
-
-
-def update_keno_game(game_instance: GameInstance) -> None:
-    bets = BetItem.objects.filter(game=game_instance)
-    # get result
-    result = get_keno_result(game_instance)
-    # update result and result timestamp
-    now = datetime.now()
-    game_instance.result = ",".join(map(str, result))
-    game_instance.result_timestamp = now
-    game_instance.status = "CLOSED"
-    game_instance.save()
-    # update bets
-    update_keno_bets(bets=bets, result=result)
-
-
-def update_spin_game(game_instance: GameInstance) -> None:
-    bets = BetItem.objects.filter(game=game_instance)
-    # get result
-    result = random.randint(0, 36)
-    # update result and result timestamp
-    now = datetime.now()
-    game_instance.result = str(result)
-    game_instance.result_timestamp = now
-    game_instance.status = "CLOSED"
-    game_instance.save()
-    # update bets
-    update_spin_bets(bets=bets, result=result)
+            bet.win = win
+            bet.save()
 
 
 def update_game_instance(id: int) -> None:
     game_instance = GameInstance.objects.get(pk=id)
-    if game_instance.game.name == "keno":
-        update_keno_game(game_instance)
-    elif game_instance.game.name == "spin":
-        update_spin_game(game_instance)
+    bets = BetItem.objects.filter(game=game_instance)
+    ResultGenerator: BaseResultGenerator = result_generators[game_instance.game.name]
+    # get result
+    result = get_game_result(
+        game_instance=game_instance,
+        bets=bets,
+        ResultGenerator=ResultGenerator,
+    )
+    # update result and result timestamp
+    now = datetime.now()
+    game_instance.result = ResultGenerator.parse_result(result)
+    game_instance.result_timestamp = now
+    game_instance.status = "CLOSED"
+    game_instance.save()
+    # update bets
+    update_bets(
+        bets=bets, result=result, ResultMarker=result_markers[game_instance.game.name]
+    )

@@ -1,30 +1,34 @@
+import math
 import random
 
+from bet.models import BetItem
 from shop.models import Jackpot
 
-from .bet_item import BetItem
-from .keno import Keno, get_game_selections, get_numbers_freq
-from .utils import calc_game_turnover
+from .base import BaseResultGenerator
+from .keno_helper import Keno, get_game_selections, get_numbers_freq
 
 
-class GenerateResult:
+def calc_game_turnover(game: Keno, bets: list[BetItem]):
+    stake = 0
+    win = 0
+    for bet in bets:
+        stake += int(bet.stake)
+        win += game.calc_win(bet)
+    if stake == 0:
+        r = 100
+    else:
+        r = (stake - win) / stake
+        r = math.floor(r * 100)
+    return {"stake": stake, "win": win, "retaintion": r}
+
+
+class KenoResultGenerator(BaseResultGenerator):
     def __init__(
-        self,
-        max_net: int,
-        bets: list[BetItem],
-        jackpots: list[Jackpot],
+        self, bets: list[BetItem], max_net: float, jackpots: list[Jackpot]
     ) -> None:
-        self.selection: list[int] = []
-        self.max_net = max_net
-        self.bets = bets
-        self.jackpots = jackpots
-        self.jackpot_selections = set()
-        self.jackpot_amount = 0
-        self.max_net_with_jackpot = max_net + self.jackpot_amount
-        self.jackpot_data = None
         self.nums = [str(n) for n in range(1, 81)]
         self.unselected = []
-        self.gen_result()
+        super().__init__(bets=bets, max_net=max_net, jackpots=jackpots)
 
     def select_unique(self):
         """
@@ -179,4 +183,14 @@ class GenerateResult:
         best_selection = list(best_selection)
         # better patterned result
         s = self.clean_selection(best_selection)
-        self.selection = s
+        return s
+
+    @staticmethod
+    def get_random_result():
+        result = Keno.create_keno_result()
+        return result
+
+    @staticmethod
+    def parse_result(result):
+        result = ",".join(map(str, result))
+        return result
