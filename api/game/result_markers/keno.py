@@ -1,6 +1,5 @@
 import json
 import os
-from decimal import Decimal
 
 from bet.models import BetItem
 from config.settings import BASE_DIR
@@ -44,7 +43,7 @@ class KenoResultMarker(BaseResultMarker):
                 ri += 1
         return c
 
-    def get_result_Win(self, bet: BetItem) -> Decimal:
+    def get_result_Win(self, bet: BetItem) -> float:
         win = 0
         picks = list(map(int, bet.picks.split(",")))
         picks.sort()
@@ -61,7 +60,7 @@ class KenoResultMarker(BaseResultMarker):
                 pass
         return win
 
-    def get_result_Heads_and_Tails(self, bet: BetItem) -> Decimal:
+    def get_result_Heads_and_Tails(self, bet: BetItem) -> float:
         win = 0
         if self.heads_tails[bet.picks]:
             win = float(bet.stake) * keno_odds["Heads and Tails"][bet.picks]
