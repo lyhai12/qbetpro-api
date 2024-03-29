@@ -96,9 +96,9 @@ class SpinResultMarker(BaseResultMarker):
 
     def get_result_HighLow(self, bet: BetItem) -> float:
         win = 0
-        if bet.picks == "High" and self.result >= 19:
+        if bet.picks == "19-36" and self.result >= 19:
             win = float(bet.stake) * spin_odds["HighLow"]
-        elif bet.picks == "Low" and self.result <= 18 and self.result >= 1:
+        elif bet.picks == "1-18" and self.result <= 18 and self.result >= 1:
             win = float(bet.stake) * spin_odds["HighLow"]
         return win
 
