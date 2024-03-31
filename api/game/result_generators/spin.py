@@ -1,4 +1,3 @@
-from collections import defaultdict
 from random import randint
 
 from bet.models import BetItem
