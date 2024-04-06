@@ -1,10 +1,7 @@
-import json
-import os
 import random
 from datetime import datetime, timedelta
 
 from bet.models import BetItem
-from config.settings import BASE_DIR
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
@@ -20,27 +17,17 @@ from shop.models import Jackpot, Shop
 result_generators = {"spin": SpinResultGenerator, "keno": KenoResultGenerator}
 result_markers = {"spin": SpinResultMarker, "keno": KenoResultMarker}
 
-keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
-with open(keno_odds_path, "r") as file:
-    raw = file.read()
-    keno_odds = json.loads(raw)
 
-spin_odds_path = os.path.join(BASE_DIR, "game/spin_odds.json")
-with open(spin_odds_path, "r") as file:
-    raw = file.read()
-    spin_odds = json.loads(raw)
-
-
-def get_market_odd(market: str, picks: str, game_name: str) -> float:
+def get_market_odd(market: str, picks: str, game_name: str, game_rule: dict) -> float:
     if game_name == "keno":
         if market == "Win":
             selections_count = len(picks.split(","))
-            odd = keno_odds["Win"][str(selections_count)]
+            odd = game_rule["Win"][str(selections_count)][str(selections_count)]
         elif market == "Heads and Tails":
-            odd = keno_odds["Heads and Tails"][picks]
+            odd = game_rule["Heads and Tails"][picks]
         return odd
     elif game_name == "spin":
-        odd = spin_odds[market]
+        odd = game_rule[market]
         return odd
 
 
@@ -165,6 +152,7 @@ def get_game_result(
 ) -> list[int]:
     now = timezone.now()
     shop = game_instance.shop
+    # return a simple random result if there are no bets
     if len(bets) == 0:
         # return a random result
         result = ResultGenerator.get_random_result()
@@ -205,6 +193,9 @@ def get_game_result(
     g_states = GameState.objects.filter(shop=shop, game=game_instance.game)[:1]
     g_state = g_states[0]
 
+    # get game rule
+    game_rule = g_state.game_rule.rule
+
     # TODO: variable minimum temperature
     if temperature >= 0.65:
         g_state.streak_count += 1
@@ -238,7 +229,9 @@ def get_game_result(
         )
     else:
         jackpots = []
-    result_generator = ResultGenerator(bets=bets, max_net=max_net, jackpots=jackpots)
+    result_generator = ResultGenerator(
+        bets=bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
+    )
     result = result_generator.result
     if (
         result_generator.jackpot_data is not None
@@ -258,10 +251,13 @@ def get_game_result(
 
 
 def update_bets(
-    bets: list[BetItem], result: int, ResultMarker: BaseResultMarker
+    bets: list[BetItem],
+    result: int,
+    game_rule: dict,
+    ResultMarker: BaseResultMarker,
 ) -> None:
     # for each bet item update the win
-    result_marker = ResultMarker(result)
+    result_marker = ResultMarker(result, game_rule)
     for bet in bets:
         market = bet.market
         if market == "Heads and Tails":
@@ -290,6 +286,16 @@ def update_game_instance(id: int) -> None:
     game_instance.status = "CLOSED"
     game_instance.save()
     # update bets
+    game_rule = {}
+    # get game rule if there are bets
+    if len(bets) > 0:
+        game_states = GameState.objects.filter(
+            shop=game_instance.shop, game=game_instance.game
+        )[:1]
+        game_rule = game_states[0].game_rule.rule
     update_bets(
-        bets=bets, result=result, ResultMarker=result_markers[game_instance.game.name]
+        bets=bets,
+        result=result,
+        game_rule=game_rule,
+        ResultMarker=result_markers[game_instance.game.name],
     )

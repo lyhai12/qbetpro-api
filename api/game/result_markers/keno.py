@@ -1,20 +1,11 @@
-import json
-import os
-
 from bet.models import BetItem
-from config.settings import BASE_DIR
 
 from .base import BaseResultMarker
 
-keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
-with open(keno_odds_path, "r") as file:
-    raw = file.read()
-    keno_odds = json.loads(raw)
-
 
 class KenoResultMarker(BaseResultMarker):
-    def __init__(self, result: list) -> None:
-        super().__init__(result=result)
+    def __init__(self, result: list, game_rule: dict) -> None:
+        super().__init__(result=result, game_rule=game_rule)
         heads_c = 0
         tails_c = 0
         self.result.sort()
@@ -54,7 +45,7 @@ class KenoResultMarker(BaseResultMarker):
         if c > 0:
             # update win
             try:
-                odd = keno_odds["Win"][str(total)][str(c)]
+                odd = self.game_rule["Win"][str(total)][str(c)]
                 win = odd * float(bet.stake)
             except KeyError:
                 pass
@@ -63,5 +54,5 @@ class KenoResultMarker(BaseResultMarker):
     def get_result_Heads_and_Tails(self, bet: BetItem) -> float:
         win = 0
         if self.heads_tails[bet.picks]:
-            win = float(bet.stake) * keno_odds["Heads and Tails"][bet.picks]
+            win = float(bet.stake) * self.game_rule["Heads and Tails"][bet.picks]
         return win

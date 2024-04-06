@@ -3,7 +3,8 @@
 init() {
     python manage.py collectstatic --no-input 
     python manage.py init_public_tenant 
-    python manage.py init_public_permissions 
+    python manage.py init_public_permissions
+    python manage.py init_public_games 
     python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD 
 }
 

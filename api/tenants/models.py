@@ -3,6 +3,8 @@ from django.db import connection, models
 from django_tenants.models import DomainMixin, TenantMixin
 from django_tenants.signals import post_schema_sync
 from django_tenants.utils import tenant_context
+from game.game_constants import GAME_INIT_NUMS, GAMES
+from game.models import Game, GameRule
 from rest_framework import serializers
 from users.models import Role, User
 
@@ -43,15 +45,35 @@ class AllTenantUser(models.Model):
     )
 
 
+def init_games():
+    public_tenant = Tenant.objects.get(schema_name="public")
+    for game_name in GAMES:
+        game, _ = Game.objects.get_or_create(
+            name=game_name,
+            icon=f"http://localhost/media/{game_name}.icon",
+            init_number=GAME_INIT_NUMS[game_name],
+        )
+        with tenant_context(public_tenant):
+            game_rules = GameRule.objects.filter(game__name=game.name)
+        for game_rule in game_rules:
+            try:
+                GameRule.objects.create(
+                    game=game, rule=game_rule.rule, name=game_rule.name
+                )
+            except Exception:
+                pass
+
+
 # initialize tenant data after creation
 def init_tenant(sender, tenant, **kwargs):
     if tenant.schema_name != "public":
         call_command(
             "tenant_command", "init_permissions", schema_name=tenant.schema_name
         )
-        call_command("tenant_command", "init_games", schema_name=tenant.schema_name)
         with tenant_context(tenant):
-            # todo: create super_admin role
+            # init games
+            init_games()
+            # init superuser
             role = Role.objects.get(name="admin")
             User.objects.create_user(
                 username=tenant.admin_username,

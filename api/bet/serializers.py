@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from django.utils import timezone
+from game.models import GameState
 from game.serializers import GameInstanceSerializer
 from game.utils import get_market_odd
 from rest_framework import serializers
@@ -64,6 +65,14 @@ class BetSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         shop = user.shop
         bet = Bet.objects.create(shop=shop, owner=user)
+        game_rule = {}
+        # if there are bet items update game rule
+        if len(validated_data["bet_items"]) > 0:
+            bet_item = validated_data["bet_items"][0]
+            game_states = GameState.objects.filter(
+                shop=bet.shop, game=bet_item["game"].game
+            )[:1]
+            game_rule = game_states[0].game_rule.rule
         for bet_item in validated_data["bet_items"]:
             bet_item["bet"] = bet
             # validate min and max stake with shop
@@ -76,7 +85,10 @@ class BetSerializer(serializers.ModelSerializer):
                 )
             # get odd based on game
             bet_item["odd"] = get_market_odd(
-                bet_item["market"], bet_item["picks"], bet_item["game"].game.name
+                market=bet_item["market"],
+                picks=bet_item["picks"],
+                game_name=bet_item["game"].game.name,
+                game_rule=game_rule,
             )
 
             BetItem.objects.create(**bet_item)

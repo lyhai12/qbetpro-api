@@ -1,6 +1,6 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from game.models import Game, GameState
+from game.models import Game, GameRule, GameState
 from shop.models import Shop
 
 
@@ -10,4 +10,5 @@ def handle_model_creation(sender, instance, created, **kwargs):
         # create game states for all shops
         shops = Shop.objects.all()
         for shop in shops:
-            GameState.objects.create(game=instance, shop=shop)
+            game_rule = GameRule.objects.get(game=instance, name="default")
+            GameState.objects.create(game=instance, shop=shop, game_rule=game_rule)

@@ -9,13 +9,19 @@ from .base import BaseResultGenerator
 
 class SpinResultGenerator(BaseResultGenerator):
     def __init__(
-        self, bets: list[BetItem], max_net: float, jackpots: list[Jackpot]
+        self,
+        bets: list[BetItem],
+        max_net: float,
+        jackpots: list[Jackpot],
+        game_rule: dict,
     ) -> None:
-        super().__init__(bets=bets, max_net=max_net, jackpots=jackpots)
+        super().__init__(
+            bets=bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
+        )
 
     def get_total_win(self, result: int) -> float:
         sum = 0
-        result_marker = SpinResultMarker(result=result)
+        result_marker = SpinResultMarker(result=result, game_rule=self.game_rule)
         for bet in self.bets:
             fn = getattr(result_marker, f"get_result_{bet.market}")
             sum += fn(bet)

@@ -1,15 +1,6 @@
-import json
-import os
-
-from config.settings import BASE_DIR
 from rest_framework import serializers
 
 from .validators import SpinValidator
-
-spin_odds_path = os.path.join(BASE_DIR, "game/spin_odds.json")
-with open(spin_odds_path, "r") as file:
-    raw = file.read()
-    spin_odds = json.loads(raw)
 
 
 def keno_validator(attrs):
@@ -39,8 +30,22 @@ def keno_validator(attrs):
             )
 
 
-def spin_validator(attrs):
-    markets = [k for k in spin_odds]
+def spin_validator(attrs: dict):
+    markets = [
+        "Win",
+        "Dozens",
+        "HighLow",
+        "OddEven",
+        "Color",
+        "Split",
+        "3Line",
+        "Corner",
+        "4",
+        "Six",
+        "Column",
+        "Sectors",
+        "Neighbors",
+    ]
     if not attrs["market"] in markets:
         raise serializers.ValidationError(
             {"non_field_errors": ["Invalid bet selections."]}, code=400

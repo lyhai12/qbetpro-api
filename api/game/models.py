@@ -35,12 +35,30 @@ class GameInstance(models.Model):
     result_timestamp = models.DateTimeField(null=True, blank=False)
 
 
+class GameRule(models.Model):
+    game = models.ForeignKey(
+        to=Game, related_name="game_rules", on_delete=models.CASCADE, null=False
+    )
+    name = models.CharField(max_length=50, null=False, blank=False)
+    rule = models.JSONField(null=False, blank=False)
+    created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
+    updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["game", "name"], name="unique_game_rname"),
+        ]
+
+
 class GameState(models.Model):
     game = models.ForeignKey(
-        to=Game, related_name="games", on_delete=models.CASCADE, null=False
+        to=Game, related_name="game_states", on_delete=models.CASCADE, null=False
     )
     shop = models.ForeignKey(
-        to=Shop, related_name="shops", on_delete=models.CASCADE, null=False
+        to=Shop, related_name="game_states", on_delete=models.CASCADE, null=False
+    )
+    game_rule = models.ForeignKey(
+        to=GameRule, related_name="game_states", on_delete=models.CASCADE, null=True
     )
     wait_index = models.IntegerField(
         default=2, null=False, blank=False, validators=[MinValueValidator(1)]

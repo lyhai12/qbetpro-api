@@ -5,7 +5,7 @@ from bet.models import BetItem
 from shop.models import Jackpot
 
 from .base import BaseResultGenerator
-from .keno_helper import Keno, get_game_selections, get_numbers_freq
+from .keno_helper import Keno, KenoAlg1
 
 
 def calc_game_turnover(game: Keno, bets: list[BetItem]):
@@ -24,18 +24,25 @@ def calc_game_turnover(game: Keno, bets: list[BetItem]):
 
 class KenoResultGenerator(BaseResultGenerator):
     def __init__(
-        self, bets: list[BetItem], max_net: float, jackpots: list[Jackpot]
+        self,
+        bets: list[BetItem],
+        max_net: float,
+        jackpots: list[Jackpot],
+        game_rule: dict,
     ) -> None:
         self.nums = [str(n) for n in range(1, 81)]
         self.unselected = []
-        super().__init__(bets=bets, max_net=max_net, jackpots=jackpots)
+        super().__init__(
+            bets=bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
+        )
 
     def select_unique(self):
         """
         Select unique numbers which are lower than max_net
         """
-        numbers_freq = get_numbers_freq(bets=self.bets)
-        temp_s, jackpot_data = get_game_selections(
+        alg = KenoAlg1(game_rule=self.game_rule)
+        numbers_freq = alg.get_numbers_freq(bets=self.bets)
+        temp_s, jackpot_data = alg.get_game_selections(
             bets=self.bets,
             numbers_freq=numbers_freq,
             max_net=self.max_net,
@@ -95,7 +102,7 @@ class KenoResultGenerator(BaseResultGenerator):
             selections_ls[k] = list(v)
         selection = selections_ls["s1"]
         selection_key = "s1"
-        game = Keno("0", "0", selection)
+        game = Keno(id="0", number="0", result=selection, game_rule=self.game_rule)
         net = calc_game_turnover(game, self.bets)
         raw_min = self.max_net_with_jackpot - net["win"]
         s_min = abs(raw_min)
@@ -105,7 +112,7 @@ class KenoResultGenerator(BaseResultGenerator):
         for k, v in selections_ls.items():
             if k == "s1":
                 continue
-            game = Keno("0", "0", v)
+            game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
             net = calc_game_turnover(game, self.bets)
             new_min = abs(self.max_net_with_jackpot - net["win"])
             # compare it with new_min + 0.25 of new_min, to support s1 better

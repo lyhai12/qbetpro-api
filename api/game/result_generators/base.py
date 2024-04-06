@@ -6,8 +6,13 @@ from shop.models import Jackpot
 
 class BaseResultGenerator(ABC):
     def __init__(
-        self, bets: list[BetItem], max_net: float, jackpots: list[Jackpot]
+        self,
+        bets: list[BetItem],
+        max_net: float,
+        jackpots: list[Jackpot],
+        game_rule: dict,
     ) -> None:
+        self.game_rule = game_rule
         self.bets = bets
         self.result = None
         self.max_net = max_net

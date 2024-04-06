@@ -1,16 +1,6 @@
-import json
-import os
-
 from bet.models import BetItem
-from config.settings import BASE_DIR
 
 from .base import BaseResultMarker
-
-spin_odds_path = os.path.join(BASE_DIR, "game/spin_odds.json")
-with open(spin_odds_path, "r") as file:
-    raw = file.read()
-    spin_odds = json.loads(raw)
-
 
 col_data = {"Col3": [], "Col2": [], "Col1": []}
 for i in range(3, 37, 3):
@@ -60,8 +50,8 @@ colors = {
 
 
 class SpinResultMarker(BaseResultMarker):
-    def __init__(self, result) -> None:
-        super().__init__(result=result)
+    def __init__(self, result: int, game_rule: dict) -> None:
+        super().__init__(result=result, game_rule=game_rule)
 
     def is_result_in_nums(self, bet: BetItem) -> bool:
         nums = bet.picks.split("/")
@@ -72,88 +62,88 @@ class SpinResultMarker(BaseResultMarker):
     def get_result_Win(self, bet: BetItem) -> float:
         win = 0
         if int(bet.picks) == self.result:
-            win = float(bet.stake) * spin_odds["Win"]
+            win = float(bet.stake) * self.game_rule["Win"]
         return win
 
     def get_result_Dozens(self, bet: BetItem) -> float:
         win = 0
         if bet.picks == "1st 12":
             if self.result >= 1 and self.result <= 12:
-                win = float(bet.stake) * spin_odds["Dozens"]
+                win = float(bet.stake) * self.game_rule["Dozens"]
         elif bet.picks == "2nd 12":
             if self.result >= 13 and self.result <= 24:
-                win = float(bet.stake) * spin_odds["Dozens"]
+                win = float(bet.stake) * self.game_rule["Dozens"]
         elif bet.picks == "3rd 12":
             if self.result >= 25 and self.result <= 36:
-                win = float(bet.stake) * spin_odds["Dozens"]
+                win = float(bet.stake) * self.game_rule["Dozens"]
         return win
 
     def get_result_Column(self, bet: BetItem) -> float:
         win = 0
         if self.result in col_data[bet.picks]:
-            win = float(bet.stake) * spin_odds["Column"]
+            win = float(bet.stake) * self.game_rule["Column"]
         return win
 
     def get_result_HighLow(self, bet: BetItem) -> float:
         win = 0
         if bet.picks == "19-36" and self.result >= 19:
-            win = float(bet.stake) * spin_odds["HighLow"]
+            win = float(bet.stake) * self.game_rule["HighLow"]
         elif bet.picks == "1-18" and self.result <= 18 and self.result >= 1:
-            win = float(bet.stake) * spin_odds["HighLow"]
+            win = float(bet.stake) * self.game_rule["HighLow"]
         return win
 
     def get_result_OddEven(self, bet: BetItem) -> float:
         win = 0
         if bet.picks == "Even" and self.result % 2 == 0:
-            win = float(bet.stake) * spin_odds["OddEven"]
+            win = float(bet.stake) * self.game_rule["OddEven"]
         if bet.picks == "Odd" and self.result % 2 != 0:
-            win = float(bet.stake) * spin_odds["OddEven"]
+            win = float(bet.stake) * self.game_rule["OddEven"]
         return win
 
     def get_result_Color(self, bet: BetItem) -> float:
         win = 0
         if bet.picks == colors[str(self.result)]:
-            win = float(bet.stake) * spin_odds["Color"]
+            win = float(bet.stake) * self.game_rule["Color"]
         return win
 
     def get_result_Split(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["Split"]
+            win = float(bet.stake) * self.game_rule["Split"]
         return win
 
     def get_result_3Line(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["3Line"]
+            win = float(bet.stake) * self.game_rule["3Line"]
         return win
 
     def get_result_Corner(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["Corner"]
+            win = float(bet.stake) * self.game_rule["Corner"]
         return win
 
     def get_result_4(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["4"]
+            win = float(bet.stake) * self.game_rule["4"]
         return win
 
     def get_result_Six(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["Six"]
+            win = float(bet.stake) * self.game_rule["Six"]
         return win
 
     def get_result_Sectors(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["Sectors"]
+            win = float(bet.stake) * self.game_rule["Sectors"]
         return win
 
     def get_result_Neighbors(self, bet: BetItem) -> float:
         win = 0
         if self.is_result_in_nums(bet):
-            win = float(bet.stake) * spin_odds["Neighbors"]
+            win = float(bet.stake) * self.game_rule["Neighbors"]
         return win
