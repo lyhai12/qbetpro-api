@@ -60,6 +60,9 @@ class GameState(models.Model):
     game_rule = models.ForeignKey(
         to=GameRule, related_name="game_states", on_delete=models.CASCADE, null=True
     )
+    game_rule = models.ForeignKey(
+        to=GameRule, related_name="game_rules", on_delete=models.CASCADE, null=True
+    )
     wait_index = models.IntegerField(
         default=2, null=False, blank=False, validators=[MinValueValidator(1)]
     )
