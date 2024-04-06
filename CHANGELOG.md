@@ -34,7 +34,9 @@ Types of changes
 - System jackpots that get created automatically
 - Lottery algorithm to start picking from max winners or min winners
 - Unclaimed wins for cashiers
-- Redeemer and Canceller user record 
+- Redeemer and Canceller user record
+- Spin game
+- Dynamic game rules 
 
 ### Changed
 - Password validation restricted to only length
