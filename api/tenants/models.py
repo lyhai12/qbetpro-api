@@ -54,7 +54,7 @@ def init_games():
             init_number=GAME_INIT_NUMS[game_name],
         )
         with tenant_context(public_tenant):
-            game_rules = GameRule.objects.filter(game__name=game.name)
+            game_rules = list(GameRule.objects.filter(game__name=game.name))
         for game_rule in game_rules:
             try:
                 GameRule.objects.create(
