@@ -1,27 +1,13 @@
-import json
-import os
 import re
 from datetime import datetime, time, timedelta
 
 from bet.models import Bet, BetItem
-from config.settings import BASE_DIR
 from django.conf import settings
 from django.db.models import Sum
 from rest_framework import serializers
 from users.models import User
 
 from .models import Jackpot, Shop
-
-keno_odds_path = os.path.join(BASE_DIR, "game/keno_odds.json")
-with open(keno_odds_path, "r") as file:
-    raw = file.read()
-    keno_odds = json.loads(raw)
-
-odds = set()
-for k, v in keno_odds["Win"].items():
-    for odd in v.values():
-        if odd != 1:
-            odds.add(odd)
 
 
 class ShopSerializer(serializers.ModelSerializer):
@@ -237,16 +223,19 @@ class JackpotSerializer(serializers.ModelSerializer):
 
     def validate_amount(self, amount):
         # check if amount is divisible by keno odds
-        for odd in odds:
-            if float(amount) % odd == 0:
-                return amount
-        raise serializers.ValidationError(
-            {
-                "amount": [
-                    "Invalid amount. amount should be divisble by one of the odds."
-                ]
-            },
-        )
+        return amount
+
+    # no validation for now
+    # for odd in odds:
+    #     if float(amount) % odd == 0:
+    #         return amount
+    # raise serializers.ValidationError(
+    #     {
+    #         "amount": [
+    #             "Invalid amount. amount should be divisble by one of the odds."
+    #         ]
+    #     },
+    # )
 
     def create(self, validated_data):
         shop_id = self.context.get("request").parser_context.get("kwargs").get("shop")

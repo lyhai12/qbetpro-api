@@ -30,16 +30,12 @@ with open(spin_odds_path, "r") as file:
     raw = file.read()
     spin_odds = json.loads(raw)
 
-max_keno_odds = {}
-for key, odds in keno_odds["Win"].items():
-    max_keno_odds[key] = max([odd for _, odd in odds.items()])
-
 
 def get_market_odd(market: str, picks: str, game_name: str) -> float:
     if game_name == "keno":
         if market == "Win":
-            c = len(picks.split(","))
-            odd = max_keno_odds[str(c)]
+            selections_count = len(picks.split(","))
+            odd = keno_odds["Win"][str(selections_count)]
         elif market == "Heads and Tails":
             odd = keno_odds["Heads and Tails"][picks]
         return odd
@@ -82,21 +78,6 @@ def get_starting_time(choice: str) -> datetime:
             days=now.day - 1
         )
         return now
-
-
-def get_jackpot_amount(max_amount: float, min_stake: float, freq_stakes: list) -> float:
-    odds = [v[k] for k, v in keno_odds["Win"].items()]
-    # pick only first 4 selections
-    odds = odds[:4]
-    rev_odds = reversed(odds)
-    for odd in rev_odds:
-        for s in freq_stakes:
-            amount = s * odd
-            if amount <= max_amount:
-                return amount
-
-    fallback = min_stake * odds[0]
-    return fallback
 
 
 def get_freq_stakes(shop_id: int):
