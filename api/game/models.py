@@ -58,10 +58,7 @@ class GameState(models.Model):
         to=Shop, related_name="game_states", on_delete=models.CASCADE, null=False
     )
     game_rule = models.ForeignKey(
-        to=GameRule, related_name="game_states", on_delete=models.CASCADE, null=True
-    )
-    game_rule = models.ForeignKey(
-        to=GameRule, related_name="game_rules", on_delete=models.CASCADE, null=True
+        to=GameRule, related_name="game_states", on_delete=models.PROTECT, null=True
     )
     wait_index = models.IntegerField(
         default=2, null=False, blank=False, validators=[MinValueValidator(1)]
