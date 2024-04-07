@@ -39,15 +39,10 @@ class GameRule(models.Model):
     game = models.ForeignKey(
         to=Game, related_name="game_rules", on_delete=models.CASCADE, null=False
     )
-    name = models.CharField(max_length=50, null=False, blank=False)
+    name = models.CharField(max_length=50, null=False, blank=False, unique=True)
     rule = models.JSONField(null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["game", "name"], name="unique_game_rname"),
-        ]
 
 
 class GameState(models.Model):
