@@ -10,5 +10,5 @@ def handle_model_creation(sender, instance, created, **kwargs):
         # create game states for the shop
         games = Game.objects.all()
         for game in games:
-            game_rule = GameRule.objects.get(game=game, name="default")
+            game_rule = GameRule.objects.get(game=game, name=f"{game.name}_default")
             GameState.objects.create(game=game, shop=instance, game_rule=game_rule)

@@ -6,6 +6,10 @@ from .views import (
     GameInstanceList,
     GameList,
     GameResult,
+    GameRuleDetail,
+    GameRuleList,
+    GameStateDetail,
+    GameStateList,
     OpenGame,
     RecentGame,
 )
@@ -20,6 +24,18 @@ urlpatterns = [
         "game-instances/<int:pk>/",
         GameInstanceDetail.as_view(),
         name="game-instance-detail",
+    ),
+    path("game-rules/", GameRuleList.as_view(), name="game-rule-list-create"),
+    path(
+        "game-rules/<int:pk>/",
+        GameRuleDetail.as_view(),
+        name="game-rule-detail",
+    ),
+    path("game-states/", GameStateList.as_view(), name="game-state-list-create"),
+    path(
+        "game-states/<int:pk>/",
+        GameStateDetail.as_view(),
+        name="game-state-detail",
     ),
     path(
         "game-instances/<str:game_name>/<str:shop_name>/open/",

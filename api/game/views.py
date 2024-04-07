@@ -3,13 +3,19 @@ import datetime
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from django.conf import settings
+from django_filters import rest_framework as filters
 from game import game_constants
 from game.utils import parse_result
 from rest_framework import generics
 from rest_framework.response import Response
 
-from .models import Game, GameInstance, GameState
-from .serializers import GameInstanceSerializer, GameSerializer
+from .models import Game, GameInstance, GameRule, GameState
+from .serializers import (
+    GameInstanceSerializer,
+    GameRuleSerializer,
+    GameSerializer,
+    GameStateSerializer,
+)
 
 
 class GameList(generics.ListCreateAPIView):
@@ -59,6 +65,50 @@ class GameInstanceDetail(generics.RetrieveUpdateDestroyAPIView):
         if user.shop is not None:
             self.queryset = self.queryset.filter(shop=user.shop)
         return super().get_queryset()
+
+
+class GameRuleFilter(filters.FilterSet):
+    game_name = filters.CharFilter(field_name="game__name", lookup_expr="icontains")
+
+    class Meta:
+        model = GameRule
+        fields = []
+
+
+class GameRuleList(generics.ListCreateAPIView):
+    queryset = GameRule.objects.all().order_by("-id")
+    serializer_class = GameRuleSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = GameRuleFilter
+
+
+class GameRuleDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = GameRule.objects.all()
+    serializer_class = GameRuleSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
+
+
+class GameStateFilter(filters.FilterSet):
+    shop_id = filters.CharFilter(field_name="shop__id", lookup_expr="exact")
+
+    class Meta:
+        model = GameState
+        fields = []
+
+
+class GameStateList(generics.ListCreateAPIView):
+    queryset = GameState.objects.all().order_by("-id")
+    serializer_class = GameStateSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = GameStateFilter
+
+
+class GameStateDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = GameState.objects.all()
+    serializer_class = GameStateSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
 
 class OpenGame(generics.RetrieveAPIView):

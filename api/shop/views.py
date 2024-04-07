@@ -24,7 +24,7 @@ from .serializers import (
 )
 
 
-class shopFilter(filters.FilterSet):
+class ShopFilter(filters.FilterSet):
     query = filters.CharFilter(field_name="contact_name", lookup_expr="icontains")
 
     class Meta:
@@ -37,7 +37,7 @@ class ShopList(generics.ListCreateAPIView):
     serializer_class = GetShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
     filter_backends = [filters.DjangoFilterBackend]
-    filterset_class = shopFilter
+    filterset_class = ShopFilter
 
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):

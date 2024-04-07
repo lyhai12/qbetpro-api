@@ -16,7 +16,7 @@ def load_game_rules(game_name: str) -> list:
         with open(f"{path}/{file_name}", "r") as file:
             raw = file.read()
             rule = json.loads(raw)
-            game_rules.append({"rule": rule, "name": rule_name})
+            game_rules.append({"rule": rule, "name": f"{game_name}_{rule_name}"})
     return game_rules
 
 
