@@ -1,5 +1,5 @@
-import random
 from datetime import datetime, timedelta
+from random import randint, shuffle
 
 from bet.models import BetItem
 from django.db.models import Count, F, Q, Sum
@@ -35,7 +35,7 @@ def create_keno_result() -> list:
     nums = [item for item in range(1, 81)]
     picks = []
     for i in range(20):
-        rand_pick = random.randint(0, len(nums) - 1)
+        rand_pick = randint(0, len(nums) - 1)
         picks.append(nums.pop(rand_pick))
     return picks
 
@@ -229,8 +229,10 @@ def get_game_result(
         )
     else:
         jackpots = []
+    shuffled_bets = list(bets)
+    shuffle(shuffled_bets)
     result_generator = ResultGenerator(
-        bets=bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
+        bets=shuffled_bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
     )
     result = result_generator.result
     if (

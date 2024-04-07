@@ -19,9 +19,9 @@ def get_new_wait_index(wait_index, temperature):
     # TODO: this should be adjusted dynamically
     lottery_data = {
         "1": 2,
-        "2": 3,
+        "2": 4,
         "3": 2,
-        "4": math.ceil(2 * temperature),
+        "4": 0,
     }
     lottery_data[str(wait_index)] = 0
     new_wait_index = int(get_lottery_winner(lottery_data))
