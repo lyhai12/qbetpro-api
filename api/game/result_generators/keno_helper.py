@@ -313,18 +313,18 @@ class KenoAlg1:
         game_selections, selected_bet_ids, max_net = self.big_winner_selections(
             candidates=candidates_copy,
             max_net=max_net,
-            max_bet_winners=1,
+            max_bet_winners=max_bet_winners,
             game_selections=game_selections,
             selected_bet_ids=selected_bet_ids,
         )
 
-        game_selections, selected_bet_ids, max_net = self.small_winner_selections(
-            candidates=candidates_copy,
-            max_net=max_net,
-            max_bet_winners=max_bet_winners - 1,
-            game_selections=game_selections,
-            selected_bet_ids=selected_bet_ids,
-        )
+        # game_selections, selected_bet_ids, max_net = self.small_winner_selections(
+        #     candidates=candidates_copy,
+        #     max_net=max_net,
+        #     max_bet_winners=max_bet_winners - 1,
+        #     game_selections=game_selections,
+        #     selected_bet_ids=selected_bet_ids,
+        # )
 
         return game_selections, selected_bet_ids
 
