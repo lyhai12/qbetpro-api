@@ -1,3 +1,4 @@
+from game.validators.rule_validators import validate_keno_rule, validate_spin_rule
 from rest_framework import serializers
 
 from .models import Game, GameInstance, GameRule, GameState
@@ -34,6 +35,14 @@ class GameInstanceSerializer(serializers.ModelSerializer):
 
 class GameRuleSerializer(serializers.ModelSerializer):
     game = serializers.SlugRelatedField(queryset=Game.objects.all(), slug_field="name")
+
+    def validate(self, attrs):
+        print(attrs)
+        if attrs["game"].name == "keno":
+            validate_keno_rule(attrs["rule"])
+        elif attrs["game"].name == "spin":
+            validate_spin_rule(attrs["rule"])
+        return super().validate(attrs)
 
     class Meta:
         model = GameRule
