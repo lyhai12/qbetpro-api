@@ -10,7 +10,7 @@ init() {
 
 migrate() {
     python manage.py makemigrations
-    python manage.ppy migrate
+    python manage.py migrate
 }
 
 start_server() {
