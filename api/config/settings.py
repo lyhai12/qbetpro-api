@@ -17,10 +17,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 DEBUG = os.environ.get("DEBUG") == "True"
 
 HOSTNAME = os.environ.get("HOSTNAME")
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "zemen.localhost"]
 ALLOWED_HOSTS += os.environ.get("ALLOWED_HOSTS", "localhost").split(",")
 
 CORS_ORIGIN_ALLOW_ALL = True
@@ -81,6 +78,10 @@ TENANT_APPS = [
     "dashboard",
 ]
 
+if DEBUG:
+    SHARED_APPS += ["silk"]
+    TENANT_APPS += ["silk"]
+
 TENANT_MODEL = "tenants.tenant"
 
 TENANT_DOMAIN_MODEL = "tenants.Domain"
@@ -95,6 +96,12 @@ SUB_DOMAIN_ROUTING = os.environ.get("SUB_DOMAIN_ROUTING", "False") == "True"
 
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",
+]
+
+if DEBUG:
+    MIDDLEWARE += ["silk.middleware.SilkyMiddleware"]
+
+MIDDLEWARE += [
     "corsheaders.middleware.CorsMiddleware",
     "tenants.middleware.main.CustomTenantMainMiddleware",
     "django.middleware.security.SecurityMiddleware",
