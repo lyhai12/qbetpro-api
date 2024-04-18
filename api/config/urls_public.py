@@ -27,7 +27,7 @@ else:
 
 
 urlpatterns = [
-    path("", include('django_prometheus.urls')),
+    path("", include("django_prometheus.urls")),
     path("admin/", admin.site.urls),
     path(
         f"{API_PATH}/",
@@ -61,3 +61,4 @@ docs = [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += docs
+    urlpatterns += [path("silk/", include("silk.urls", namespace="silk"))]

@@ -11,13 +11,22 @@ from .models import Jackpot, Shop
 
 
 class ShopSerializer(serializers.ModelSerializer):
+    agent = serializers.SlugRelatedField(
+        queryset=User.objects.all(), slug_field="username"
+    )
+
     def validate(self, attrs):
         min_r = attrs.get("min_retaintion")
         max_r = attrs.get("max_retaintion")
-        if not min_r < max_r:
-            raise serializers.ValidationError(
-                {"non_field_errors": ["min retaintion value must be less than max."]},
-            )
+        if min_r is not None and max_r is not None:
+            if not min_r < max_r:
+                raise serializers.ValidationError(
+                    {
+                        "non_field_errors": [
+                            "min retaintion value must be less than max."
+                        ]
+                    },
+                )
 
         return super().validate(attrs)
 
