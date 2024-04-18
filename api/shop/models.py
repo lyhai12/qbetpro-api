@@ -1,4 +1,5 @@
 from common.constants import REGIONS, SHOP_COMISSION
+from django.contrib.auth import get_user_model
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -43,22 +44,6 @@ class Shop(models.Model):
         null=False,
         blank=False,
     )
-    contact_name = models.CharField(
-        max_length=50,
-        null=False,
-        blank=False,
-    )
-    contact_email = models.CharField(max_length=100, null=True, blank=False)
-    contact_phone = models.CharField(
-        max_length=20,
-        null=False,
-        blank=False,
-    )
-    region = models.CharField(
-        max_length=25,
-        null=False,
-        blank=False,
-    )
     region = models.CharField(
         max_length=25,
         choices=[[r, r] for r in REGIONS],
@@ -70,6 +55,9 @@ class Shop(models.Model):
         null=False,
         default=SHOP_COMISSION,
         validators=[MinValueValidator(15), MaxValueValidator(100)],
+    )
+    agent = models.ForeignKey(
+        "users.user", related_name="shops", on_delete=models.PROTECT, null=True
     )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

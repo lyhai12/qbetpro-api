@@ -9,28 +9,13 @@
     "permissions": [
         {
             "role": "agent",
-            "module": "tenant",
-            "access": ["read"]
-        },
-        {
-            "role": "agent",
             "module": "shop",
             "access": ["read", "create"]
-        },
-        {
-            "role": "agent",
-            "module": "user",
-            "access": ["read"]
         },
         {
             "role": "supervisor",
             "module": "bet",
             "access": ["read", "create", "update"]
-        },
-        {
-            "role": "supervisor",
-            "module": "tenant",
-            "access": ["read"]
         },
         {
             "role": "supervisor",
@@ -51,11 +36,6 @@
             "role": "cashier",
             "module": "bet",
             "access": ["read", "create", "update"]
-        },
-        {
-            "role": "cashier",
-            "module": "tenant",
-            "access": ["read"]
         },
         {
             "role": "cashier",

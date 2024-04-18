@@ -39,17 +39,30 @@ class ShopList(generics.ListCreateAPIView):
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = ShopFilter
 
+    def get_queryset(self):
+        user = self.request.user
+        # get agent shops only for agent roles
+        if user.role.name == "agent":
+            self.queryset = self.queryset.filter(shop=user)
+        return super().get_queryset()
+
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Shop.objects.all().order_by("-id")
+    queryset = Shop.objects.all()
     serializer_class = GetShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
+
+    def get_queryset(self):
+        user = self.request.user
+        # get agent shops only for agent roles
+        if user.role.name == "agent":
+            self.queryset = self.queryset.filter(shop=user)
+        return super().get_queryset()
 
 
 class Summary(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = SummarySerializer
-    # todo: filter results based on roles(shop, super_visor, cashier)
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
     def get_queryset(self):
