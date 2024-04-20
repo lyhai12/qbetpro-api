@@ -56,7 +56,7 @@ class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
         user = self.request.user
         # get agent shops only for agent roles
         if user.role.name == "agent":
-            self.queryset = self.queryset.filter(shop=user)
+            self.queryset = self.queryset.filter(agent=user)
         return super().get_queryset()
 
 
