@@ -4,7 +4,8 @@ from random import randint, shuffle
 from bet.models import BetItem
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
-from game.algorithms.utils import get_max_net, get_retaintion, get_temperature
+from game.algorithms.utils import get_retaintion, get_temperature
+from game.algorithms.win import default_max_win
 from game.models import Game, GameInstance, GameState
 from game.result_generators import (
     BaseResultGenerator,
@@ -190,8 +191,7 @@ def get_game_result(
     )
 
     # get game state
-    g_states = GameState.objects.filter(shop=shop, game=game_instance.game)[:1]
-    g_state = g_states[0]
+    g_state = GameState.objects.get(shop=shop, game=game_instance.game)
 
     # get game rule
     game_rule = g_state.game_rule.rule
@@ -199,17 +199,9 @@ def get_game_result(
     # TODO: variable minimum temperature
     if temperature >= 0.65:
         g_state.streak_count += 1
+    g_state.streak_amount += int(c_stake * 0.05)
 
-    wait_index = g_state.wait_index
-    streak_activated = g_state.streak_count >= g_state.streak_activation_point
-    streak_amount = 0
-
-    if streak_activated:
-        streak_amount = float(g_state.streak_amount)
-        g_state.streak_count = 0
-        g_state.streak_amount = 0
-
-    max_net, new_wait_index = get_max_net(
+    max_win = default_max_win(
         r1=shop.min_retaintion,
         r2=shop.max_retaintion,
         temp_r=temp_r,
@@ -218,8 +210,7 @@ def get_game_result(
         l_win=l_win,
         l_jackpot_total=l_jackpot_total,
         c_stake=c_stake,
-        wait_index=wait_index,
-        streak_amount=streak_amount,
+        g_state=g_state,
     )
     # select from active jackpots
     # TODO: make jackpots available for all games
@@ -232,7 +223,7 @@ def get_game_result(
     shuffled_bets = list(bets)
     shuffle(shuffled_bets)
     result_generator = ResultGenerator(
-        bets=shuffled_bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
+        bets=shuffled_bets, max_net=max_win, jackpots=jackpots, game_rule=game_rule
     )
     result = result_generator.result
     if (
@@ -244,9 +235,7 @@ def get_game_result(
         jackpot.is_active = False
         jackpot.accessed_at = now
         jackpot.save()
-
-    g_state.wait_index = new_wait_index
-    g_state.streak_amount += int(c_stake * 0.05)
+    # save game state
     g_state.save()
 
     return result
