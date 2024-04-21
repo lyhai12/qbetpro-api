@@ -25,7 +25,7 @@ from .serializers import (
 
 
 class ShopFilter(filters.FilterSet):
-    query = filters.CharFilter(field_name="contact_name", lookup_expr="icontains")
+    query = filters.CharFilter(field_name="name", lookup_expr="icontains")
 
     class Meta:
         model = Shop
