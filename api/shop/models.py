@@ -54,7 +54,7 @@ class Shop(models.Model):
         blank=False,
         null=False,
         default=SHOP_COMISSION,
-        validators=[MinValueValidator(15), MaxValueValidator(100)],
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
     )
     agent = models.ForeignKey(
         "users.user", related_name="shops", on_delete=models.PROTECT, null=True
