@@ -225,7 +225,6 @@ class JackpotSerializer(serializers.ModelSerializer):
             "shop",
             "is_accessed",
             "accessed_at",
-            "type",
             "created_at",
             "updated_at",
         ]
@@ -250,5 +249,4 @@ class JackpotSerializer(serializers.ModelSerializer):
         shop_id = self.context.get("request").parser_context.get("kwargs").get("shop")
         shop = Shop.objects.get(pk=shop_id)
         validated_data["shop"] = shop
-        validated_data["type"] = "user"
         return super().create(validated_data)
