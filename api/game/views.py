@@ -336,18 +336,14 @@ class GameResult(generics.RetrieveAPIView):
                 open_game = {}
             else:
                 open = open[0]
-                open_game = (
-                    {
-                        "id": open.id,
-                        "gameNumber": open.game_number,
-                        "status": open.status,
-                        "gameResult": (
-                            int(open.result) if not open.result == "" else None
-                        ),
-                        "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
-                        "cdm": game_constants.KENO_CDM,
-                    },
-                )
+                open_game = {
+                    "id": open.id,
+                    "gameNumber": open.game_number,
+                    "status": open.status,
+                    "gameResult": (int(open.result) if not open.result == "" else None),
+                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "cdm": game_constants.KENO_CDM,
+                }
 
             game_states = GameState.objects.filter(game=game, shop__name=shop_name)[:1]
             game_rule = game_states[0].game_rule.rule
