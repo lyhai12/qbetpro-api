@@ -5,10 +5,12 @@ from auths.permissions import IsAuthorized
 from bet.models import Bet
 from dashboard.utils import (
     get_daily_profit_stake,
+    get_hourly_profit_stake,
     get_monthly_profit_stake,
     get_profit_and_stake,
     get_top_bet_stakes,
 )
+from django.utils import timezone
 from django_filters import rest_framework as filters
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -142,6 +144,19 @@ class ShopDashboard(generics.RetrieveAPIView):
         daily_profit_stake = get_daily_profit_stake(shop=shop)
         monthly_profit_stake = get_monthly_profit_stake(shop=shop)
         top_bet_stakes = get_top_bet_stakes(shop_id=shop)
+        # hourly
+        y_from_time = timezone.now() - timedelta(days=1)
+        y_from_time = y_from_time.replace(hour=3, minute=0, second=0, microsecond=0)
+        y_to_time = y_from_time + timedelta(hours=15)
+        t_from_time = y_from_time + timedelta(days=1)
+        t_to_time = y_to_time + timedelta(days=1)
+        hourly_profit_stake_yesterday = get_hourly_profit_stake(
+            shop_id=shop, from_time=y_from_time, to_time=y_to_time
+        )
+        hourly_profit_stake_today = get_hourly_profit_stake(
+            shop_id=shop, from_time=t_from_time, to_time=t_to_time
+        )
+
         data = {
             "profit": profit_and_stake["profit"],
             "stake": profit_and_stake["stake"],
@@ -156,6 +171,14 @@ class ShopDashboard(generics.RetrieveAPIView):
             "top_stakes": {
                 "this_month": top_bet_stakes["this_month"],
                 "all_time": top_bet_stakes["all_time"],
+            },
+            "hourly_yesterday": {
+                "win": hourly_profit_stake_yesterday["win"],
+                "stake": hourly_profit_stake_yesterday["stake"],
+            },
+            "hourly_today": {
+                "win": hourly_profit_stake_today["win"],
+                "stake": hourly_profit_stake_today["stake"],
             },
         }
         return Response(

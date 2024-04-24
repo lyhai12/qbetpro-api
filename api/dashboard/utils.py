@@ -362,3 +362,46 @@ def get_top_bet_stakes(shop_id: int = None):
         data["this_month"].append({"stake": bet["stake_group"], "count": bet["count"]})
 
     return data
+
+
+def get_hourly_profit_stake(
+    shop_id: int, from_time: datetime, to_time: datetime
+) -> dict:
+    diff = to_time.hour - from_time.hour
+    hours = [from_time + timedelta(hours=i) for i in range(diff)]
+    win_ls = []
+    stake_ls = []
+
+    qs = BetItem.objects.filter(created_at__gte=from_time, created_at__lte=to_time)
+
+    if shop_id is not None:
+        qs = qs.filter(bet__shop__id=shop_id)
+
+    stake_qs = (
+        qs.filter(Q(bet__status="PENDING") | Q(bet__status="REDEEMED"))
+        .values(hour=F("created_at__hour"))
+        .annotate(sum=Sum("stake"))
+    )
+
+    win_qs = qs.values(hour=F("created_at__hour")).annotate(sum=Sum("win"))
+
+    for s in stake_qs:
+        print(s)
+
+    stake_data = {r["hour"]: r["sum"] for r in stake_qs}
+    win_data = {r["hour"]: r["sum"] for r in win_qs}
+
+    for date in hours:
+        hour = date.hour
+        stake = stake_data.get(hour, 0)
+        win = win_data.get(hour, 0)
+        date = date + timedelta(hours=3)
+        stake_ls.append({date.strftime("%I:%M %p"): stake})
+        win_ls.append({date.strftime("%I:%M %p"): win})
+
+    data = {
+        "win": win_ls,
+        "stake": stake_ls,
+    }
+
+    return data
