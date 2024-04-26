@@ -18,10 +18,20 @@ from .serializers import (
 )
 
 
+class GameFilter(filters.FilterSet):
+    name = filters.CharFilter(field_name="name", lookup_expr="icontains")
+
+    class Meta:
+        model = Game
+        fields = []
+
+
 class GameList(generics.ListCreateAPIView):
     queryset = Game.objects.all().order_by("-id")
     serializer_class = GameSerializer
     permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = GameFilter
 
 
 class GameDetail(generics.RetrieveUpdateDestroyAPIView):

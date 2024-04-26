@@ -1,5 +1,6 @@
 from auths.modules import Modules
 from auths.permissions import IsAuthorized, IsShopUser
+from django.db.models import Sum
 from django_filters import rest_framework as filters
 from rest_framework import generics
 
@@ -12,6 +13,29 @@ from .serializers import (
     CancelBetSerializer,
     RedeemBetSerializer,
 )
+
+
+class BetFilter(filters.FilterSet):
+    query = filters.CharFilter(field_name="name", lookup_expr="icontains")
+    game_number = filters.NumberFilter(
+        field_name="bet_items__game__game_number", lookup_expr="exact"
+    )
+    status = filters.CharFilter(method="status_filter")
+    win = filters.NumberFilter(method="win_filter")
+
+    class Meta:
+        model = Bet
+        fields = ["shop", "id"]
+
+    def status_filter(self, queryset, name, value):
+        if value == "unclaimed":
+            return queryset.filter(status="PENDING").filter(bet_items__win__gte=1)
+        return queryset.filter(status__icontains=value)
+
+    def win_filter(self, queryset, name, value):
+        return queryset.annotate(win_sum=Sum("bet_items__win")).filter(
+            win_sum__gte=value
+        )
 
 
 class BetItemList(generics.ListCreateAPIView):
@@ -55,7 +79,7 @@ class BetList(generics.ListCreateAPIView):
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
     filter_backends = [filters.DjangoFilterBackend]
-    filterset_fields = ["shop"]
+    filterset_class = BetFilter
 
     def get_serializer_class(self):
         if self.request.method == "GET":
