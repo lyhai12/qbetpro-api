@@ -29,6 +29,7 @@ class RoleFilterBackend(BaseFilterBackend):
 
 class UserFilter(filters.FilterSet):
     username = filters.CharFilter(field_name="username", lookup_expr="icontains")
+    role_name = filters.CharFilter(field_name="role__name", lookup_expr="iexact")
 
     class Meta:
         model = User
