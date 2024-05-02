@@ -15,3 +15,5 @@ REGIONS = [
 ]
 
 SHOP_COMISSION = 20
+
+GAME_MODES = ["quick_wins", "alpha"]

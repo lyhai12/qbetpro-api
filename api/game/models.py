@@ -1,3 +1,4 @@
+from common.constants import GAME_MODES
 from django.core.validators import MinValueValidator
 from django.db import models
 from shop.models import Jackpot, Shop
@@ -85,6 +86,13 @@ class GameState(models.Model):
     )
     max_bets_stake = models.DecimalField(
         default=0, blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    mode = models.CharField(
+        default="quick_wins",
+        choices=[[m, m] for m in GAME_MODES],
+        blank=False,
+        null=False,
+        max_length=15,
     )
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)

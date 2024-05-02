@@ -4,8 +4,8 @@ from random import randint, shuffle
 from bet.models import BetItem
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
-from game.algorithms.utils import get_retaintion, get_temperature
-from game.algorithms.win import default_max_win
+from game.algorithms.game_mode import GameMode
+from game.algorithms.utils import get_retaintion, get_temperature_by_stake
 from game.models import Game, GameInstance, GameState
 from game.result_generators import (
     BaseResultGenerator,
@@ -146,6 +146,35 @@ def get_shop_bets_qs(shop: Shop, game: Game, from_time: datetime, to_time: datet
     return qs
 
 
+def get_game_max_win(
+    r1: int,
+    r2: int,
+    temp_r: float,
+    temperature: float,
+    l_stake: float,
+    l_win: float,
+    l_jackpot_total: float,
+    c_stake: float,
+    g_state: GameState,
+    avg_stake: float,
+) -> float:
+    game_mode = GameMode()
+    max_win_fn = getattr(game_mode, f"{g_state.mode}")
+    win = max_win_fn(
+        r1=r1,
+        r2=r2,
+        temp_r=temp_r,
+        temperature=temperature,
+        l_stake=l_stake,
+        l_win=l_win,
+        l_jackpot_total=l_jackpot_total,
+        c_stake=c_stake,
+        g_state=g_state,
+        avg_stake=avg_stake,
+    )
+    return win
+
+
 def get_game_result(
     game_instance: GameInstance,
     bets: list[BetItem],
@@ -170,38 +199,40 @@ def get_game_result(
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
     # get average bet count
-    max_bets_count = 0
-    avg_bets_count = 0
-    c_sum = 0
-    bets_count = l_shop_bets.values("game__id").annotate(count=Count("game__id"))
-    if len(bets_count) > 0:
-        for bet_count in bets_count:
-            count = bet_count["count"]
-            c_sum += count
-            if count > max_bets_count:
-                max_bets_count = count
-        avg_bets_count = c_sum / len(bets_count)
-    temperature = get_temperature(
-        avg_bets_count=avg_bets_count,
-        max_bets_count=max_bets_count,
-        c_bets_count=bets.count(),
+    max_stake = 0
+    min_stake = 0
+    avg_stake = 0
+    stake_sum = 0
+    game_stakes = l_shop_bets.values("game__id").annotate(stake=Sum("game__id"))
+    # initialize min stake
+    if len(game_stakes) > 0:
+        min_stake = game_stakes[0]["stake"]
+    for game_stake in game_stakes:
+        stake = game_stake["stake"]
+        stake_sum += stake
+        if stake > max_stake:
+            max_stake = stake
+        if stake < min_stake:
+            min_stake = stake
+    if len(game_stakes) != 0:
+        avg_stake = stake_sum / len(game_stakes)
+    t_stake = get_temperature_by_stake(
+        avg_stake=float(avg_stake),
+        max_stake=float(max_stake),
+        min_stake=float(min_stake),
+        c_stake=c_stake,
     )
+    temperature = t_stake
     temp_r = get_retaintion(
         r1=shop.min_retaintion, r2=shop.max_retaintion, temperature=temperature
     )
 
     # get game state
     g_state = GameState.objects.get(shop=shop, game=game_instance.game)
-
     # get game rule
     game_rule = g_state.game_rule.rule
 
-    # TODO: variable minimum temperature
-    if temperature >= 0.65:
-        g_state.streak_count += 1
-    g_state.streak_amount += int(c_stake * 0.05)
-
-    max_win = default_max_win(
+    max_win = get_game_max_win(
         r1=shop.min_retaintion,
         r2=shop.max_retaintion,
         temp_r=temp_r,
@@ -211,6 +242,7 @@ def get_game_result(
         l_jackpot_total=l_jackpot_total,
         c_stake=c_stake,
         g_state=g_state,
+        avg_stake=avg_stake,
     )
     # select from active jackpots
     # TODO: make jackpots available for all games
@@ -290,3 +322,10 @@ def update_game_instance(id: int) -> None:
         game_rule=game_rule,
         ResultMarker=result_markers[game_instance.game.name],
     )
+
+
+def get_result(id):
+    game_instance = GameInstance.objects.get(pk=id)
+    bets = BetItem.objects.filter(game=game_instance)
+    ResultGenerator: BaseResultGenerator = result_generators[game_instance.game.name]
+    result = get_game_result(game_instance, bets, ResultGenerator)

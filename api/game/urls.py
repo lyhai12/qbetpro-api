@@ -5,6 +5,7 @@ from .views import (
     GameInstanceDetail,
     GameInstanceList,
     GameList,
+    GameModeList,
     GameResult,
     GameRuleDetail,
     GameRuleList,
@@ -52,4 +53,5 @@ urlpatterns = [
         RecentGame.as_view(),
         name="game-result",
     ),
+    path("game-modes/", GameModeList.as_view(), name="game-mode-list"),
 ]
