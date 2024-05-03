@@ -1,3 +1,4 @@
+from common.constants import GAME_MODES, GAME_PATTERNS
 from django.core.validators import MinValueValidator
 from django.db import models
 from shop.models import Jackpot, Shop
@@ -62,6 +63,27 @@ class GameState(models.Model):
     wait_index = models.IntegerField(
         default=2, null=False, blank=False, validators=[MinValueValidator(1)]
     )
+    round_stake = models.DecimalField(
+        default=100,
+        blank=False,
+        null=False,
+        decimal_places=2,
+        max_digits=10,
+        validators=[MinValueValidator(1)],
+    )
+    bep_round = models.IntegerField(
+        default=3, null=False, blank=False, validators=[MinValueValidator(1)]
+    )
+    p_index = models.IntegerField(
+        default=0, null=False, blank=False, validators=[MinValueValidator(0)]
+    )
+    pattern = models.CharField(
+        default="md_wins",
+        choices=[[m, m] for m in GAME_PATTERNS],
+        blank=False,
+        null=False,
+        max_length=15,
+    )
     streak_count = models.IntegerField(
         default=0, null=False, blank=False, validators=[MinValueValidator(0)]
     )
@@ -85,6 +107,13 @@ class GameState(models.Model):
     )
     max_bets_stake = models.DecimalField(
         default=0, blank=False, null=False, decimal_places=2, max_digits=10
+    )
+    mode = models.CharField(
+        default="quick_wins",
+        choices=[[m, m] for m in GAME_MODES],
+        blank=False,
+        null=False,
+        max_length=15,
     )
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)

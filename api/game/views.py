@@ -2,20 +2,18 @@ import datetime
 
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
+from common.constants import GAME_MODES
 from django.conf import settings
 from django_filters import rest_framework as filters
 from game import game_constants
 from game.utils import parse_result
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.response import Response
 
 from .models import Game, GameInstance, GameRule, GameState
-from .serializers import (
-    GameInstanceSerializer,
-    GameRuleSerializer,
-    GameSerializer,
-    GameStateSerializer,
-)
+from .serializers import (GameInstanceSerializer, GameModeSerializer,
+                          GameRuleSerializer, GameSerializer,
+                          GameStateSerializer)
 
 
 class GameFilter(filters.FilterSet):
@@ -435,3 +433,11 @@ class RecentGame(generics.RetrieveAPIView):
             ]
             return Response(data=data, status=200)
         return Response(data={}, status=404)
+
+
+class GameModeList(generics.RetrieveAPIView):
+    serializer_class = GameModeSerializer
+
+    def get(self, request, *args, **kwargs):
+        data = GAME_MODES
+        return Response(data=data, status=status.HTTP_200_OK)
