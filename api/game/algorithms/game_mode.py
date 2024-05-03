@@ -1,9 +1,17 @@
 from game.algorithms.utils import (
     get_lottery_winner,
     get_new_wait_index,
+    get_pattern_index,
     get_treasure_index,
 )
 from game.models import GameState
+
+game_patterns = {
+    "sm_wins": [1, 2, 1, 3, 1, 2, 2, 1, 3, 2],
+    "md_wins": [1, 2, 2, 3, 1, 2, 2, 4, 1, 2],
+    "lg_wins": [1, 3, 4, 2, 3, 4, 2, 4, 3, 4],
+    "xl_wins": [1, 4, 5, 3, 4, 5, 3, 5, 4, 5],
+}
 
 
 class GameMode:
@@ -126,52 +134,25 @@ class GameMode:
         g_state: GameState,
         avg_stake: float,
     ) -> float:
+        # init data
         # TODO: dynamic minimum temperature based on shop
         if temperature >= 0.65:
             g_state.streak_count += 1
         g_state.streak_amount += int(c_stake * 0.05)
-        multiplier = 100
+        round_stake = float(g_state.round_stake)
         wait_index = g_state.wait_index
-        avg_bet_amount = avg_stake if avg_stake != 0 else 100
-        # handle when l_stake is zero
-        if l_stake == 0:
-            # if c_stake < avg_stake, multiply it
-            c_avg_r = c_stake / avg_bet_amount
-            if c_avg_r >= 1:
-                return c_stake
-            max_net = c_stake + (avg_bet_amount * 3 * c_avg_r)
-            return max_net
-
-        r_c_l_stake = c_stake / l_stake
+        avg_bet_amount = avg_stake if avg_stake >= round_stake else round_stake
+        max_offset = avg_bet_amount * g_state.bep_round
+        pattern = game_patterns[g_state.pattern]
         avg_r = ((r1 + r2) / 2) / 100
-
-        slow_growth = 4 * (1 - r_c_l_stake)
-        if slow_growth < 1:
-            slow_growth = 1
-        if r_c_l_stake < 1.5:
-            avg_r = avg_r - (avg_r * r_c_l_stake * slow_growth)
-
         end_balance = l_stake + l_jackpot_total - l_win
         offset = end_balance - (l_stake * avg_r)
-
-        retened = offset / l_stake
-
-        # alpha should be dynamic and it dectates for negative or positive retention
-        alpha = 0
-        multiplier = 3
-        if r_c_l_stake < 0:
-            multiplier = multiplier * r_c_l_stake
-        if retened > 0:
-            alpha = retened * multiplier
-
-        # this will throw it to negative side from the avg_r
-        offset = offset + (l_stake * alpha)
-
-        # know the ratio between l_stake and c_stake
         pos_offset = abs(offset)
         c_max_net = c_stake - (temp_r * c_stake)
         offset_value = 0
-        new_wait_index = wait_index
+        # max_offset should not go beyond the limit, also considering curent stake
+        if (max_offset + c_max_net + offset) < 0:
+            max_offset = 0
         # add % of offset based on max_net and current total_stake
         # 0.85 is taken in order preserve sim
         if pos_offset != 0:
@@ -186,7 +167,8 @@ class GameMode:
                 offset_value = offset
 
         max_net = c_max_net + offset_value
-        # if there is a streak activation, return mac_net
+
+        # if there is a streak activation, return max_net
         if g_state.streak_count >= g_state.streak_activation_point:
             streak_amount = float(g_state.streak_amount)
             g_state.streak_count = 0
@@ -195,25 +177,28 @@ class GameMode:
                 max_net = int(0.4 * c_stake) + streak_amount
             else:
                 max_net += streak_amount
-            new_wait_index = get_new_wait_index(wait_index, temperature)
-            g_state.wait_index = new_wait_index
+            g_state.p_index += 1
+            g_state.wait_index = pattern[get_pattern_index(pattern, g_state.p_index)]
             return max_net
 
-        # calculate minimum max_net
-        min_max_net = multiplier * wait_index
-
+        # minimum max_net
+        min_max_net = round_stake * wait_index
+        bonus = temperature * max_offset
+        if max_net < min_max_net and (max_net + bonus) >= min_max_net:
+            # access sth from max_offset since there are players
+            max_net += bonus
         if max_net < min_max_net or max_net < 0:
             lottery_winner = get_lottery_winner({"no_winner": 0, "little_winner": 1})
             if lottery_winner == "little_winner":
                 if max_net < 0:
                     max_net = int(0.35 * c_stake)
                 else:
-                    max_net = int(0.4 * c_stake) + max_net * temp_r
+                    max_net = int(0.2 * c_stake) + (max_net * 0.2)
             else:
                 max_net = 0
         else:
-            new_wait_index = get_new_wait_index(wait_index, temperature)
-        g_state.wait_index = new_wait_index
+            g_state.p_index += 1
+            g_state.wait_index = pattern[get_pattern_index(pattern, g_state.p_index)]
         return max_net
 
     @staticmethod

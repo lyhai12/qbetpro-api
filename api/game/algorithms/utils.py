@@ -14,7 +14,7 @@ def get_lottery_winner(tickets: dict) -> str:
     return lottery_winner
 
 
-def get_new_wait_index(wait_index, temperature):
+def get_new_wait_index(wait_index: int, temperature: float) -> int:
     # TODO: this should be adjusted dynamically
     lottery_data = {
         "1": 2,
@@ -22,7 +22,8 @@ def get_new_wait_index(wait_index, temperature):
         "3": 2,
         "4": 0,
     }
-    lottery_data[str(wait_index)] = 0
+    if wait_index >= 1 and wait_index <= 4:
+        lottery_data[str(wait_index)] = 0
     new_wait_index = int(get_lottery_winner(lottery_data))
     return new_wait_index
 

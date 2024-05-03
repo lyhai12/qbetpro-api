@@ -66,7 +66,6 @@ class GameStateSerializer(serializers.ModelSerializer):
             "id",
             "game",
             "shop",
-            "wait_index",
             "streak_count",
             "streak_activation_point",
             "streak_amount",

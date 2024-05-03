@@ -203,7 +203,7 @@ def get_game_result(
     min_stake = 0
     avg_stake = 0
     stake_sum = 0
-    game_stakes = l_shop_bets.values("game__id").annotate(stake=Sum("game__id"))
+    game_stakes = l_shop_bets.values("game__id").annotate(stake=Sum("stake"))
     # initialize min stake
     if len(game_stakes) > 0:
         min_stake = game_stakes[0]["stake"]
@@ -216,16 +216,20 @@ def get_game_result(
             min_stake = stake
     if len(game_stakes) != 0:
         avg_stake = stake_sum / len(game_stakes)
+    avg_stake = float(avg_stake)
+    max_stake = float(max_stake)
+    min_stake = float(min_stake)
     t_stake = get_temperature_by_stake(
-        avg_stake=float(avg_stake),
-        max_stake=float(max_stake),
-        min_stake=float(min_stake),
+        avg_stake=avg_stake,
+        max_stake=max_stake,
+        min_stake=min_stake,
         c_stake=c_stake,
     )
     temperature = t_stake
     temp_r = get_retaintion(
         r1=shop.min_retaintion, r2=shop.max_retaintion, temperature=temperature
     )
+    print("temperatur:", temperature, "temp_r", temp_r)
 
     # get game state
     g_state = GameState.objects.get(shop=shop, game=game_instance.game)
