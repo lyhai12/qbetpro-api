@@ -39,7 +39,15 @@ class LoginSerializer(serializers.Serializer):
                 {"non_field_errors": ['Must include "username" and "password".']},
                 code="authorization",
             )
-
+        if not user.is_active:
+            raise serializers.ValidationError(
+                {
+                    "non_field_errors": [
+                        "This user is deactivated, please contact admin."
+                    ]
+                },
+                code="authorization",
+            )
         data["user"] = user
         return data
 
