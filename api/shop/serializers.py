@@ -49,6 +49,15 @@ class ShopSerializer(serializers.ModelSerializer):
         instance = super().create(validated_data)
         return instance
 
+    def update(self, instance, validated_data):
+        # if is_active is changed from true -> false
+        if validated_data["is_active"] is False and instance.is_active is True:
+            User.objects.filter(shop=instance).update(is_active=False)
+        # if is_active is changed from false -> true
+        if validated_data["is_active"] is True and instance.is_active is False:
+            User.objects.filter(shop=instance).update(is_active=True)
+        return super().update(instance, validated_data)
+
 
 class GetShopSerializer(ShopSerializer):
     summary = serializers.SerializerMethodField("get_summary", read_only=True)
