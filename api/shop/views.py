@@ -34,7 +34,7 @@ class ShopFilter(filters.FilterSet):
 
     class Meta:
         model = Shop
-        fields = []
+        fields = ["is_active"]
 
 
 class ShopList(generics.ListCreateAPIView):
