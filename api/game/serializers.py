@@ -37,7 +37,6 @@ class GameRuleSerializer(serializers.ModelSerializer):
     game = serializers.SlugRelatedField(queryset=Game.objects.all(), slug_field="name")
 
     def validate(self, attrs):
-        print(attrs)
         if attrs["game"].name == "keno":
             validate_keno_rule(attrs["rule"])
         elif attrs["game"].name == "spin":
@@ -67,7 +66,6 @@ class GameStateSerializer(serializers.ModelSerializer):
             "id",
             "game",
             "shop",
-            "wait_index",
             "streak_count",
             "streak_activation_point",
             "streak_amount",
@@ -78,3 +76,7 @@ class GameStateSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+
+class GameModeSerializer(serializers.ModelSerializer):
+    pass

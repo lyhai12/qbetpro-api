@@ -28,10 +28,13 @@ from .serializers import (
 
 class ShopFilter(filters.FilterSet):
     query = filters.CharFilter(field_name="name", lookup_expr="icontains")
+    agent_username = filters.CharFilter(
+        field_name="agent__username", lookup_expr="icontains"
+    )
 
     class Meta:
         model = Shop
-        fields = []
+        fields = ["is_active"]
 
 
 class ShopList(generics.ListCreateAPIView):

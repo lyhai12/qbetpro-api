@@ -2,6 +2,7 @@ import coreapi
 from auths.modules import Modules
 from auths.permissions import IsAuthenticated, IsAuthorized, IsOwnSelve
 from django.contrib.auth import get_user_model
+from django_filters import rest_framework as filters
 from rest_framework import generics, serializers, status
 from rest_framework.filters import BaseFilterBackend
 from rest_framework.response import Response
@@ -26,25 +27,21 @@ class RoleFilterBackend(BaseFilterBackend):
         return queryset
 
 
-class UserFilterBackend(BaseFilterBackend):
-    def get_schema_fields(self, view):
-        return [
-            coreapi.Field(name="shop", location="query", required=False, type="string")
-        ]
+class UserFilter(filters.FilterSet):
+    username = filters.CharFilter(field_name="username", lookup_expr="icontains")
+    role_name = filters.CharFilter(field_name="role__name", lookup_expr="iexact")
 
-    def filter_queryset(self, request, queryset, view):
-        params = request.query_params
-        if "shop" in params:
-            shop = params["shop"]
-            return queryset.filter(shop__id=shop)
-        return queryset
+    class Meta:
+        model = User
+        fields = ["shop"]
 
 
 class UserList(generics.ListCreateAPIView):
-    filter_backends = [UserFilterBackend]
     queryset = User.objects.all().order_by("-id")
     serializer_class = UserSerializer
     permission_classes = [IsAuthorized.with_module(Modules.USER.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = UserFilter
 
     def get_queryset(self):
         # filter users by logged in user role type

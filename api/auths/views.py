@@ -1,6 +1,7 @@
 from django.contrib.auth import logout
 from django.db import connection
 from django.views.decorators.csrf import csrf_exempt
+from django_filters import rest_framework as filters
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -79,10 +80,20 @@ class Logout(APIView):
         return Response({"success": "Logout Successful"}, status=status.HTTP_200_OK)
 
 
+class PermissionFilter(filters.FilterSet):
+    role = filters.CharFilter(field_name="role__name", lookup_expr="icontains")
+
+    class Meta:
+        model = Permission
+        fields = []
+
+
 class PermissionList(generics.ListCreateAPIView):
     queryset = Permission.objects.all().order_by("-id")
     serializer_class = PermissionSerializer
     permission_classes = [IsAuthorized.with_module(Modules.PERMISSION.value)]
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = PermissionFilter
 
 
 class PermissionDetail(generics.RetrieveUpdateDestroyAPIView):

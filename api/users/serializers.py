@@ -77,7 +77,6 @@ class UserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
-            "is_active",
             "password_changed",
             "created_at",
             "email",
