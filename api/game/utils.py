@@ -229,7 +229,6 @@ def get_game_result(
     temp_r = get_retaintion(
         r1=shop.min_retaintion, r2=shop.max_retaintion, temperature=temperature
     )
-    print("temperatur:", temperature, "temp_r", temp_r)
 
     # get game state
     g_state = GameState.objects.get(shop=shop, game=game_instance.game)

@@ -8,9 +8,9 @@ from game.models import GameState
 
 game_patterns = {
     "sm_wins": [1, 2, 1, 3, 1, 2, 2, 1, 3, 2],
-    "md_wins": [1, 2, 2, 3, 2, 4, 2, 2, 3, 4],
-    "lg_wins": [2, 3, 4, 2, 3, 2, 2, 3, 3, 4],
-    "xl_wins": [3, 4, 5, 2, 3, 2, 5, 2, 5, 2],
+    "md_wins": [1, 2, 2, 3, 2, 2, 3, 2, 2, 4],
+    "lg_wins": [2, 2, 2, 4, 2, 2, 4, 2, 2, 5],
+    "xl_wins": [2, 3, 3, 5, 3, 3, 5, 3, 3, 5],
 }
 
 
@@ -34,7 +34,7 @@ class GameMode:
         g_state.streak_amount += int(c_stake * 0.05)
         wait_index = g_state.wait_index
         # TODO: get avg bet amount
-        avg_bet_amount = avg_stake if avg_stake != 0 else 160
+        avg_bet_amount = avg_stake if avg_stake != 0 else 140
         # handle when l_stake is zero
         if l_stake == 0:
             # if c_stake < avg_bet_amont, multiply it
@@ -43,10 +43,14 @@ class GameMode:
                 return c_stake
             max_net = c_stake * ((1 - c_avg_r) * 4)
             return max_net
-
-        r_c_l_stake = c_stake / l_stake
         avg_r = ((r1 + r2) / 2) / 100
 
+        # TODO: implement it
+        # epoch_stake = avg_stake * 80
+        # l_stake = epoch_stake % l_stake
+        # l_win = (epoch_stake - (epoch_stake * avg_r)) % l_win
+
+        r_c_l_stake = c_stake / l_stake
         slow_growth = 4 * (1 - r_c_l_stake)
         if slow_growth < 1:
             slow_growth = 1
@@ -183,7 +187,12 @@ class GameMode:
 
         # minimum max_net
         min_max_net = round_stake * wait_index
-        bonus = temperature * max_offset
+        mx_temp = temperature
+        if mx_temp >= 0.6:
+            mx_temp = 1
+        else:
+            mx_temp += 0.4
+        bonus = mx_temp * max_offset
         if max_net < min_max_net and (max_net + bonus) >= min_max_net:
             # access sth from max_offset since there are players
             max_net += bonus
