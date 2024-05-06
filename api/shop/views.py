@@ -22,8 +22,10 @@ from .serializers import (
     GetShopSerializer,
     JackpotSerializer,
     RecallBetSerializer,
+    ReportSerializer,
     SummarySerializer,
 )
+from .utils import report_cols
 
 
 class ShopFilter(filters.FilterSet):
@@ -188,3 +190,34 @@ class ShopDashboard(generics.RetrieveAPIView):
             data=data,
             status=status.HTTP_200_OK,
         )
+
+
+class ReportFilter(filters.FilterSet):
+    shop = filters.CharFilter(field_name="bets__shop__name", lookup_expr="iexact")
+    agent = filters.CharFilter(
+        field_name="bets__shop__agent__username", lookup_expr="iexact"
+    )
+    game = filters.CharFilter(
+        field_name="bets__bet_items__game__game__name", lookup_expr="iexact"
+    )
+
+    class Meta:
+        model = User
+        fields = []
+
+
+class ReportList(generics.ListAPIView):
+    permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
+    queryset = User.objects.all().exclude(shop=None).order_by("-shop__id")
+    serializer_class = ReportSerializer
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = ReportFilter
+
+    def get_queryset(self):
+        # filter only agent shops for agent user
+        user = self.request.user
+        if user.role.name == "agent":
+            self.queryset = self.queryset.filter(shop__agent=user)
+        for col in report_cols:
+            self.queryset = col["fn"](self.queryset)
+        return super().get_queryset()

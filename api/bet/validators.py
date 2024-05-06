@@ -102,7 +102,6 @@ class SpinValidator:
     @staticmethod
     def validate_Sectors(value):
         vals = value.split("/")
-        print(vals, "/n/n")
         if len(vals) != 6:
             raise serializers.ValidationError(
                 {"non_field_errors": ["Invalid bet selections."]}, code=400
