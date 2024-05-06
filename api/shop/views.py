@@ -214,7 +214,10 @@ class ReportList(generics.ListAPIView):
     filterset_class = ReportFilter
 
     def get_queryset(self):
-        # TODO: filter only agent shops for agent user
+        # filter only agent shops for agent user
+        user = self.request.user
+        if user.role.name == "agent":
+            self.queryset = self.queryset.filter(shop__agent=user)
         for col in report_cols:
             self.queryset = col["fn"](self.queryset)
         return super().get_queryset()
