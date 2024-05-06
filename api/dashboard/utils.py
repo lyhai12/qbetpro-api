@@ -385,9 +385,6 @@ def get_hourly_profit_stake(
 
     win_qs = qs.values(hour=F("created_at__hour")).annotate(sum=Sum("win"))
 
-    for s in stake_qs:
-        print(s)
-
     stake_data = {r["hour"]: r["sum"] for r in stake_qs}
     win_data = {r["hour"]: r["sum"] for r in win_qs}
 
