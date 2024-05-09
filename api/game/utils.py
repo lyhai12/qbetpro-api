@@ -239,7 +239,10 @@ def get_game_result(
     )
 
     # get game state
-    g_state = GameState.objects.get(shop=shop, game=game_instance.game)
+    g_states = GameState.objects.filter(
+        shop=shop, game=game_instance.game
+    ).select_related("game_rule")[:1]
+    g_state = g_states[0]
     # get game rule
     game_rule = g_state.game_rule.rule
 
@@ -325,7 +328,7 @@ def update_game_instance(id: int) -> None:
     if len(bets) > 0:
         game_states = GameState.objects.filter(
             shop=game_instance.shop, game=game_instance.game
-        )[:1]
+        ).select_related("game_rule")[:1]
         game_rule = game_states[0].game_rule.rule
     update_bets(
         bets=bets,
