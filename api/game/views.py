@@ -1,7 +1,7 @@
 import datetime
 
 from auths.modules import Modules
-from auths.permissions import IsAuthorized
+from auths.permissions import IsAuthenticated, IsAuthorized
 from common.constants import GAME_MODES
 from django.conf import settings
 from django_filters import rest_framework as filters
@@ -443,7 +443,26 @@ class RecentGame(generics.RetrieveAPIView):
 
 class GameModeList(generics.RetrieveAPIView):
     serializer_class = GameModeSerializer
+    permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
-    def get(self, request, *args, **kwargs):
+    def get(self):
         data = GAME_MODES
         return Response(data=data, status=status.HTTP_200_OK)
+
+
+class ShopGameList(generics.RetrieveAPIView):
+    serializer_class = GameModeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        shop_games = []
+        # if user has no shop assigned to it return empty list
+        user = request.user
+        if user.shop is None:
+            return Response(data=shop_games, status=status.HTTP_200_OK)
+        # get all game states that for a shop
+        g_states = GameState.objects.filter(
+            shop=user.shop, is_active=True
+        ).select_related("game")
+        shop_games = [g_state.game.name for g_state in g_states]
+        return Response(data=shop_games, status=status.HTTP_200_OK)

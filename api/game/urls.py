@@ -13,6 +13,7 @@ from .views import (
     GameStateList,
     OpenGame,
     RecentGame,
+    ShopGameList,
 )
 
 urlpatterns = [
@@ -54,4 +55,5 @@ urlpatterns = [
         name="game-result",
     ),
     path("game-modes/", GameModeList.as_view(), name="game-mode-list"),
+    path("shop/", ShopGameList.as_view(), name="game-shop-list"),
 ]
