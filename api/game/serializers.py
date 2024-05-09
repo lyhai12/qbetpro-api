@@ -77,6 +77,13 @@ class GameStateSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def create(self, validated_data):
+        init_number = validated_data.get("init_number", None)
+        if init_number is None:
+            init_number = validated_data["game"].init_number
+            validated_data["init_number"] = init_number
+        return super().create(validated_data)
+
 
 class GameModeSerializer(serializers.ModelSerializer):
     pass
