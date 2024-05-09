@@ -18,7 +18,7 @@ class BetItemSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "win", "bet", "odd", "created_at", "updated_at"]
 
     def validate(self, attrs):
-        if attrs["game"].game.name == "keno":
+        if attrs["game"].game.name == "keno" or attrs["game"].game.name == "redkeno":
             keno_validator(attrs)
         if attrs["game"].game.name == "spin":
             spin_validator(attrs)
@@ -71,7 +71,7 @@ class BetSerializer(serializers.ModelSerializer):
             bet_item = validated_data["bet_items"][0]
             game_states = GameState.objects.filter(
                 shop=bet.shop, game=bet_item["game"].game
-            )[:1]
+            ).select_related("game_rule")[:1]
             game_rule = game_states[0].game_rule.rule
         for bet_item in validated_data["bet_items"]:
             bet_item["bet"] = bet

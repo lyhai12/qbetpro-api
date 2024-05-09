@@ -15,12 +15,20 @@ from game.result_generators import (
 from game.result_markers import BaseResultMarker, KenoResultMarker, SpinResultMarker
 from shop.models import Jackpot, Shop
 
-result_generators = {"spin": SpinResultGenerator, "keno": KenoResultGenerator}
-result_markers = {"spin": SpinResultMarker, "keno": KenoResultMarker}
+result_generators = {
+    "spin": SpinResultGenerator,
+    "keno": KenoResultGenerator,
+    "redkeno": KenoResultGenerator,
+}
+result_markers = {
+    "spin": SpinResultMarker,
+    "keno": KenoResultMarker,
+    "redkeno": KenoResultMarker,
+}
 
 
 def get_market_odd(market: str, picks: str, game_name: str, game_rule: dict) -> float:
-    if game_name == "keno":
+    if game_name == "keno" or game_name == "redkeno":
         if market == "Win":
             selections_count = len(picks.split(","))
             odd = game_rule["Win"][str(selections_count)][str(selections_count)]

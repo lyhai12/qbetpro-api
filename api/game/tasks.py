@@ -19,7 +19,7 @@ def update_games(**kwargs):
     """Iterates through games and dispatchs update task for every tenant"""
     games = game_constants.GAMES
     update_tenants_game.delay(game_name=games[0])  # update keno
-    update_tenants_game.delay(game_name=games[1])  # update redeno
+    update_tenants_game.delay(game_name=games[1])  # update redkeno
     # delay between games to enable the players bet on different games
     sleep_sec = (game_constants.KENO_CDM * 60) / 2
     sleep(sleep_sec)
