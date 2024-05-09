@@ -4,6 +4,7 @@ from datetime import datetime, time, timedelta
 from bet.models import Bet, BetItem
 from django.conf import settings
 from django.db.models import Sum
+from game.models import GameState
 from rest_framework import serializers
 from users.models import User
 
@@ -53,9 +54,11 @@ class ShopSerializer(serializers.ModelSerializer):
         # if is_active is changed from true -> false
         if validated_data["is_active"] is False and instance.is_active is True:
             User.objects.filter(shop=instance).update(is_active=False)
+            GameState.objects.filter(shop=instance).update(is_active=False)
         # if is_active is changed from false -> true
         if validated_data["is_active"] is True and instance.is_active is False:
             User.objects.filter(shop=instance).update(is_active=True)
+            GameState.objects.filter(shop=instance).update(is_active=True)
         return super().update(instance, validated_data)
 
 

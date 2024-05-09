@@ -11,9 +11,13 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 
 from .models import Game, GameInstance, GameRule, GameState
-from .serializers import (GameInstanceSerializer, GameModeSerializer,
-                          GameRuleSerializer, GameSerializer,
-                          GameStateSerializer)
+from .serializers import (
+    GameInstanceSerializer,
+    GameModeSerializer,
+    GameRuleSerializer,
+    GameSerializer,
+    GameStateSerializer,
+)
 
 
 class GameFilter(filters.FilterSet):
@@ -113,7 +117,7 @@ class GameStateList(generics.ListCreateAPIView):
     filterset_class = GameStateFilter
 
 
-class GameStateDetail(generics.RetrieveUpdateDestroyAPIView):
+class GameStateDetail(generics.RetrieveUpdateAPIView):
     queryset = GameState.objects.all()
     serializer_class = GameStateSerializer
     permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]

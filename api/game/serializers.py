@@ -85,5 +85,5 @@ class GameStateSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
-class GameModeSerializer(serializers.ModelSerializer):
+class GameModeSerializer(serializers.Serializer):
     pass
