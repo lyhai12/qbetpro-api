@@ -115,6 +115,8 @@ class GameState(models.Model):
         null=False,
         max_length=15,
     )
+    init_number = models.IntegerField(blank=False, null=False)
+    is_active = models.BooleanField(null=False, default=True)
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
 
