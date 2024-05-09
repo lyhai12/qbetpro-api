@@ -64,8 +64,6 @@ class GameStateSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = [
             "id",
-            "game",
-            "shop",
             "streak_count",
             "streak_activation_point",
             "streak_amount",
