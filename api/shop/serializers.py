@@ -261,7 +261,7 @@ class JackpotSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
-class ReportSerializer(serializers.ModelSerializer):
+class ReportSerializer(serializers.Serializer):
     shop_name = serializers.CharField()
     username = serializers.CharField()
     stakes = serializers.DecimalField(decimal_places=2, max_digits=10)
@@ -275,21 +275,3 @@ class ReportSerializer(serializers.ModelSerializer):
     redeemed_count = serializers.IntegerField()
     unclaimed = serializers.DecimalField(decimal_places=2, max_digits=10)
     end_balance = serializers.DecimalField(decimal_places=2, max_digits=10)
-
-    class Meta:
-        model = User
-        fields = [
-            "shop_name",
-            "username",
-            "stakes",
-            "stake_count",
-            "slip_count",
-            "wins",
-            "win_count",
-            "cancellations",
-            "cancellation_count",
-            "redeemed",
-            "redeemed_count",
-            "unclaimed",
-            "end_balance",
-        ]

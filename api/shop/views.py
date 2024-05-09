@@ -193,10 +193,8 @@ class ShopDashboard(generics.RetrieveAPIView):
 
 
 class ReportFilter(filters.FilterSet):
-    shop = filters.CharFilter(field_name="bets__shop__name", lookup_expr="iexact")
-    agent = filters.CharFilter(
-        field_name="bets__shop__agent__username", lookup_expr="iexact"
-    )
+    shop = filters.CharFilter(field_name="shop__name", lookup_expr="iexact")
+    agent = filters.CharFilter(field_name="shop__agent__username", lookup_expr="iexact")
     game = filters.CharFilter(
         field_name="bets__bet_items__game__game__name", lookup_expr="iexact"
     )
