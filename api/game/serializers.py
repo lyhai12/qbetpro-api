@@ -77,9 +77,12 @@ class GameStateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         init_number = validated_data.get("init_number", None)
+        game = validated_data["game"]
         if init_number is None:
-            init_number = validated_data["game"].init_number
+            init_number = game.init_number
             validated_data["init_number"] = init_number
+        game_rule = GameRule.objects.get(name=f"{game.name}_default")
+        validated_data["game_rule"] = game_rule
         return super().create(validated_data)
 
 
