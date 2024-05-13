@@ -63,23 +63,13 @@ class ShopSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
 
-class GetShopSerializer(ShopSerializer):
+class ShopWithSummarySerializer(ShopSerializer):
     summary = serializers.SerializerMethodField("get_summary", read_only=True)
 
     def get_summary(self, shop: Shop):
         date_format = settings.DATE_FORMAT
         params = self.context["request"].query_params
-
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        start = datetime.combine(today, time())
-        end = datetime.combine(tomorrow, time())
-        from_date = params.get("from", None)
-        to_date = params.get("to", None)
-
-        if from_date is not None and to_date is not None:
-            start = datetime.strptime(from_date, date_format)
-            end = datetime.strptime(to_date, date_format)
+        start, end = get_start_end_dates(params)
 
         start_balance = 0
         deposits = 0
@@ -132,6 +122,7 @@ class SummarySerializer(serializers.ModelSerializer):
         fields = ["summary"]
 
     def get_summary(self, data):
+        date_format = settings.DATE_FORMAT
         params = self.context["request"].query_params
         start, end = get_start_end_dates(params)
         start_balance = 0

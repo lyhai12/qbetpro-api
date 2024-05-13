@@ -19,10 +19,11 @@ from users.models import User
 
 from .models import Jackpot, Shop
 from .serializers import (
-    GetShopSerializer,
     JackpotSerializer,
     RecallBetSerializer,
     ReportSerializer,
+    ShopSerializer,
+    ShopWithSummarySerializer,
     SummarySerializer,
 )
 from .utils import get_start_end_dates, report_cols
@@ -41,10 +42,17 @@ class ShopFilter(filters.FilterSet):
 
 class ShopList(generics.ListCreateAPIView):
     queryset = Shop.objects.all().order_by("-id")
-    serializer_class = GetShopSerializer
+    serializer_class = ShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = ShopFilter
+
+    def get_serializer_class(self):
+        params = self.request.query_params
+        include_summary = params.get("include_summary", None)
+        if include_summary is not None:
+            return ShopWithSummarySerializer
+        return self.serializer_class
 
     def get_queryset(self):
         user = self.request.user
@@ -56,7 +64,7 @@ class ShopList(generics.ListCreateAPIView):
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Shop.objects.all()
-    serializer_class = GetShopSerializer
+    serializer_class = ShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
     def get_queryset(self):

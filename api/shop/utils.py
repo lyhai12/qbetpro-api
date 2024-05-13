@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 
 from django.conf import settings
-from django.db.models import Case, Count, F, IntegerField, Q, Sum, When
+from django.db.models import Count, F, Q, Sum
 
 report_cols = [
     {
