@@ -13,7 +13,6 @@ from rest_framework.response import Response
 from .models import Game, GameInstance, GameRule, GameState
 from .serializers import (
     GameInstanceSerializer,
-    GameModeSerializer,
     GameRuleSerializer,
     GameSerializer,
     GameStateSerializer,
@@ -401,8 +400,6 @@ class GameResult(generics.RetrieveAPIView):
 
 
 class RecentGame(generics.RetrieveAPIView):
-    serializer_class = GameSerializer
-
     def get(self, request, shop_name, game_name, *args, **kwargs):
         if game_name == "keno":
             return Response(data={}, status=400)
@@ -442,19 +439,17 @@ class RecentGame(generics.RetrieveAPIView):
 
 
 class GameModeList(generics.RetrieveAPIView):
-    serializer_class = GameModeSerializer
     permission_classes = [IsAuthorized.with_module(Modules.GAME.value)]
 
-    def get(self):
+    def get(self, *args, **kwargs):
         data = GAME_MODES
         return Response(data=data, status=status.HTTP_200_OK)
 
 
 class ShopGameList(generics.RetrieveAPIView):
-    serializer_class = GameModeSerializer
     permission_classes = [IsAuthenticated]
 
-    def get(self, request):
+    def get(self, request, *args, **kwargs):
         shop_games = []
         # if user has no shop assigned to it return empty list
         user = request.user
