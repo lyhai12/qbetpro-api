@@ -1,5 +1,4 @@
 import re
-from datetime import datetime, time, timedelta
 
 from bet.models import Bet, BetItem
 from django.conf import settings
@@ -224,18 +223,6 @@ class JackpotSerializer(serializers.ModelSerializer):
     def validate_amount(self, amount):
         # check if amount is divisible by keno odds
         return amount
-
-    # no validation for now
-    # for odd in odds:
-    #     if float(amount) % odd == 0:
-    #         return amount
-    # raise serializers.ValidationError(
-    #     {
-    #         "amount": [
-    #             "Invalid amount. amount should be divisble by one of the odds."
-    #         ]
-    #     },
-    # )
 
     def create(self, validated_data):
         shop_id = self.context.get("request").parser_context.get("kwargs").get("shop")
