@@ -37,7 +37,7 @@ class GameRuleSerializer(serializers.ModelSerializer):
     game = serializers.SlugRelatedField(queryset=Game.objects.all(), slug_field="name")
 
     def validate(self, attrs):
-        if attrs["game"].name == "keno":
+        if attrs["game"].name == "keno" or attrs["game"].name == "redkeno":
             validate_keno_rule(attrs["rule"])
         elif attrs["game"].name == "spin":
             validate_spin_rule(attrs["rule"])
@@ -64,8 +64,6 @@ class GameStateSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = [
             "id",
-            "game",
-            "shop",
             "streak_count",
             "streak_activation_point",
             "streak_amount",
@@ -77,6 +75,17 @@ class GameStateSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
-
-class GameModeSerializer(serializers.ModelSerializer):
-    pass
+    def create(self, validated_data):
+        shop = validated_data["shop"]
+        game = validated_data["game"]
+        if GameState.objects.filter(shop=shop, game=game).exists():
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Game state already exists."]}, code=400
+            )
+        init_number = validated_data.get("init_number", None)
+        if init_number is None or init_number == 0:
+            init_number = game.init_number
+            validated_data["init_number"] = init_number
+        # game_rule = GameRule.objects.get(name=f"{game.name}_default")
+        # validated_data["game_rule"] = game_rule
+        return super().create(validated_data)
