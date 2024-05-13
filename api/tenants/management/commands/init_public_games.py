@@ -25,11 +25,13 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         for game_name in GAMES:
-            game, _ = Game.objects.get_or_create(
-                name=game_name,
-                icon=f"http://localhost/media/{game_name}.icon",
-                init_number=GAME_INIT_NUMS[game_name],
-            )
+            game = Game.objects.filter(name=game_name).first()
+            if game is None:
+                game = Game.objects.create(
+                    name=game_name,
+                    icon=f"http://localhost/media/{game_name}.icon",
+                    init_number=GAME_INIT_NUMS[game_name],
+                )
             game_rules = load_game_rules(game_name=game_name)
             for game_rule in game_rules:
                 try:

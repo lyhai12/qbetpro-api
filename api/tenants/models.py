@@ -3,7 +3,6 @@ from django.db import connection, models
 from django_tenants.models import DomainMixin, TenantMixin
 from django_tenants.signals import post_schema_sync
 from django_tenants.utils import tenant_context
-from game.game_constants import GAME_INIT_NUMS, GAMES
 from game.models import Game, GameRule
 from rest_framework import serializers
 from users.models import Role, User
@@ -47,11 +46,13 @@ class AllTenantUser(models.Model):
 
 def init_games():
     public_tenant = Tenant.objects.get(schema_name="public")
-    for game_name in GAMES:
+    with tenant_context(public_tenant):
+        p_games = list(Game.objects.filter(is_active=True))
+    for p_game in p_games:
         game, _ = Game.objects.get_or_create(
-            name=game_name,
-            icon=f"http://localhost/media/{game_name}.icon",
-            init_number=GAME_INIT_NUMS[game_name],
+            name=p_game.name,
+            icon=p_game.icon,
+            init_number=p_game.init_number,
         )
         with tenant_context(public_tenant):
             game_rules = list(GameRule.objects.filter(game__name=game.name))
