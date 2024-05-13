@@ -18,3 +18,4 @@ class AdminModules(Enum):
     ROLE = "role"
     TENANT = "tenant"
     USER = "user"
+    GAME = "game"
