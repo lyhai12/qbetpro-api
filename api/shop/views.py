@@ -25,7 +25,7 @@ from .serializers import (
     ReportSerializer,
     SummarySerializer,
 )
-from .utils import report_cols
+from .utils import get_start_end_dates, report_cols
 
 
 class ShopFilter(filters.FilterSet):
@@ -195,9 +195,6 @@ class ShopDashboard(generics.RetrieveAPIView):
 class ReportFilter(filters.FilterSet):
     shop = filters.CharFilter(field_name="shop__name", lookup_expr="iexact")
     agent = filters.CharFilter(field_name="shop__agent__username", lookup_expr="iexact")
-    game = filters.CharFilter(
-        field_name="bets__bet_items__game__game__name", lookup_expr="iexact"
-    )
 
     class Meta:
         model = User
@@ -214,8 +211,18 @@ class ReportList(generics.ListAPIView):
     def get_queryset(self):
         # filter only agent shops for agent user
         user = self.request.user
+        params = self.request.query_params
+        game = params.get("game", None)
+        # filter by date
+        start, end = get_start_end_dates(params)
         if user.role.name == "agent":
             self.queryset = self.queryset.filter(shop__agent=user)
+        filter_kwargs = {
+            "bets__bet_items__created_at__lte": end,
+            "bets__bet_items__created_at__gte": start,
+        }
+        if game is not None:
+            filter_kwargs["bets__bet_items__game__game__name"] = game
         for col in report_cols:
-            self.queryset = col["fn"](self.queryset)
+            self.queryset = col["fn"](self.queryset, **filter_kwargs)
         return super().get_queryset()

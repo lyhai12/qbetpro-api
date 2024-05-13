@@ -5,6 +5,7 @@ from bet.models import Bet, BetItem
 from django.conf import settings
 from django.db.models import Sum
 from rest_framework import serializers
+from shop.utils import get_start_end_dates
 from users.models import User
 
 from .models import Jackpot, Shop
@@ -128,20 +129,8 @@ class SummarySerializer(serializers.ModelSerializer):
         fields = ["summary"]
 
     def get_summary(self, data):
-        date_format = settings.DATE_FORMAT
         params = self.context["request"].query_params
-
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        start = datetime.combine(today, time())
-        end = datetime.combine(tomorrow, time())
-        from_date = params.get("from", None)
-        to_date = params.get("to", None)
-
-        if from_date is not None and to_date is not None:
-            start = datetime.strptime(from_date, date_format)
-            end = datetime.strptime(to_date, date_format)
-
+        start, end = get_start_end_dates(params)
         start_balance = 0
         deposits = 0
         withdraws = 0

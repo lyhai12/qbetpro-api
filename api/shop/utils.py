@@ -1,63 +1,120 @@
-from django.db.models import Case, Count, F, IntegerField, Sum, When
+from datetime import datetime, time, timedelta
+
+from django.conf import settings
+from django.db.models import Case, Count, F, IntegerField, Q, Sum, When
 
 report_cols = [
     {
         "name": "shop_name",
-        "fn": lambda qs: qs.annotate(shop_name=F("shop__name")),
+        "fn": lambda qs, **kwargs: qs.annotate(shop_name=F("shop__name")),
     },
     {
         "name": "stakes",
-        "fn": lambda qs: qs.annotate(stakes=Sum("bets__bet_items__stake", default=0)),
+        "fn": lambda qs, **kwargs: qs.annotate(
+            stakes=Sum(
+                "bets__bet_items__stake",
+                default=0,
+                filter=Q(**kwargs),
+            )
+        ),
     },
     {
         "name": "stake_count",
-        "fn": lambda qs: qs.annotate(stake_count=Count("bets__bet_items")),
+        "fn": lambda qs, **kwargs: qs.annotate(
+            stake_count=Count(
+                "bets__bet_items",
+                filter=Q(**kwargs),
+            )
+        ),
     },
     {
         "name": "slip_count",
-        "fn": lambda qs: qs.annotate(slip_count=Count("bets__id", distinct=True)),
+        "fn": lambda qs, **kwargs: qs.annotate(
+            slip_count=Count(
+                "bets__id",
+                distinct=True,
+                filter=Q(**kwargs),
+            )
+        ),
     },
     {
         "name": "wins",
-        "fn": lambda qs: qs.annotate(wins=Sum("bets__bet_items__win", default=0)),
+        "fn": lambda qs, **kwargs: qs.annotate(
+            wins=Sum(
+                "bets__bet_items__win",
+                default=0,
+                filter=Q(**kwargs),
+            )
+        ),
     },
     {
         "name": "win_count",
-        "fn": lambda qs: qs.annotate(
+        "fn": lambda qs, **kwargs: qs.annotate(
             win_count=Count(
-                Case(
-                    When(bets__bet_items__win__gt=0, then=1),
-                    output_field=IntegerField(),
-                )
+                "bets__bet_items",
+                filter=Q(bets__bet_items__win__gt=0, **kwargs),
             )
         ),
     },
     {
         "name": "cancellations",
-        "fn": lambda qs: qs.annotate(
-            cancellations=Sum("cancelles__bet_items__stake", default=0)
+        "fn": lambda qs, **kwargs: qs.annotate(
+            cancellations=Sum(
+                "cancelles__bet_items__stake",
+                default=0,
+                filter=Q(**kwargs),
+            )
         ),
     },
     {
         "name": "cancellation_count",
-        "fn": lambda qs: qs.annotate(cancellation_count=Count("cancelles__bet_items")),
+        "fn": lambda qs, **kwargs: qs.annotate(
+            cancellation_count=Count(
+                "cancelles__bet_items",
+                filter=Q(**kwargs),
+            )
+        ),
     },
     {
         "name": "redeemed",
-        "fn": lambda qs: qs.annotate(
-            redeemed=Sum("redeems__bet_items__stake", default=0)
+        "fn": lambda qs, **kwargs: qs.annotate(
+            redeemed=Sum(
+                "redeems__bet_items__stake",
+                default=0,
+                filter=Q(**kwargs),
+            )
         ),
     },
     {
         "name": "redeemed_count",
-        "fn": lambda qs: qs.annotate(redeemed_count=Count("redeems__bet_items")),
+        "fn": lambda qs, **kwargs: qs.annotate(
+            redeemed_count=Count(
+                "redeems__bet_items",
+                filter=Q(**kwargs),
+            )
+        ),
     },
     {
         "name": "unclaimed",
-        "fn": lambda qs: qs.annotate(unclaimed=F("wins") - F("redeemed")),
+        "fn": lambda qs, **kwargs: qs.annotate(unclaimed=F("wins") - F("redeemed")),
     },
     {
         "name": "end_balance",
-        "fn": lambda qs: qs.annotate(end_balance=F("stakes") - F("redeemed")),
+        "fn": lambda qs, **kwargs: qs.annotate(end_balance=F("stakes") - F("redeemed")),
     },
 ]
+
+
+def get_start_end_dates(params: dict) -> tuple[datetime, datetime]:
+    date_format = settings.DATE_FORMAT
+    today = datetime.now().date()
+    tomorrow = today + timedelta(1)
+    start = datetime.combine(today, time())
+    end = datetime.combine(tomorrow, time())
+    from_date = params.get("from", None)
+    to_date = params.get("to", None)
+
+    if from_date is not None and to_date is not None:
+        start = datetime.strptime(from_date, date_format)
+        end = datetime.strptime(to_date, date_format)
+    return start, end
