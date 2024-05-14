@@ -242,7 +242,7 @@ class OpenGame(generics.RetrieveAPIView):
 
 
 class GameResult(generics.RetrieveAPIView):
-    def get_keno_result_resp(request, shop_name: str, game_name: str):
+    def get_keno_result_resp(self, request, shop_name: str, game_name: str):
         game_number = request.GET.get("gameNumber")
         today = datetime.datetime.now(datetime.timezone.utc)
         start_date = datetime.datetime(
