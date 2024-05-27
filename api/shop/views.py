@@ -10,6 +10,7 @@ from dashboard.utils import (
     get_monthly_profit_stake,
     get_profit_and_stake,
     get_top_bet_stakes,
+    get_top_bet_wins,
 )
 from django.utils import timezone
 from django_filters import rest_framework as filters
@@ -155,6 +156,7 @@ class ShopDashboard(generics.RetrieveAPIView):
         daily_profit_stake = get_daily_profit_stake(shop=shop)
         monthly_profit_stake = get_monthly_profit_stake(shop=shop)
         top_bet_stakes = get_top_bet_stakes(shop_id=shop)
+        top_bet_wins = get_top_bet_wins(shop_id=shop)
         # hourly
         y_from_time = timezone.now() - timedelta(days=1)
         y_from_time = y_from_time.replace(hour=3, minute=0, second=0, microsecond=0)
@@ -182,6 +184,10 @@ class ShopDashboard(generics.RetrieveAPIView):
             "top_stakes": {
                 "this_month": top_bet_stakes["this_month"],
                 "all_time": top_bet_stakes["all_time"],
+            },
+            "top_wins": {
+                "this_month": top_bet_wins["this_month"],
+                "all_time": top_bet_wins["all_time"],
             },
             "hourly_yesterday": {
                 "win": hourly_profit_stake_yesterday["win"],

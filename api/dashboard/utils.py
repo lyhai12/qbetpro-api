@@ -364,6 +364,35 @@ def get_top_bet_stakes(shop_id: int = None):
     return data
 
 
+def get_top_bet_wins(shop_id: int = None):
+    data = {"this_month": [], "all_time": []}
+    init_qs = BetItem.objects.filter(win__gt=0)
+    if shop_id is not None:
+        init_qs = init_qs.filter(bet__shop__id=shop_id)
+
+    qs = (
+        init_qs.values(win_group=F("win"))
+        .annotate(count=Count("pk"))
+        .order_by("-count")[:20]
+    )
+
+    for bet in qs:
+        data["all_time"].append({"win": bet["win_group"], "count": bet["count"]})
+
+    today = datetime.today().date()
+
+    init_qs = init_qs.filter(created_at__month=today.month, created_at__year=today.year)
+    qs = (
+        init_qs.values(win_group=F("win"))
+        .annotate(count=Count("pk"))
+        .order_by("-count")[:20]
+    )
+    for bet in qs:
+        data["this_month"].append({"win": bet["win_group"], "count": bet["count"]})
+
+    return data
+
+
 def get_hourly_profit_stake(
     shop_id: int, from_time: datetime, to_time: datetime
 ) -> dict:
