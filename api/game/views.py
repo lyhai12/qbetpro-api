@@ -3,20 +3,16 @@ import datetime
 from auths.modules import Modules
 from auths.permissions import IsAuthenticated, IsAuthorized
 from common.constants import GAME_MODES
-from django.conf import settings
 from django_filters import rest_framework as filters
 from game import game_constants
 from game.utils import parse_result
 from rest_framework import generics, status
 from rest_framework.response import Response
+from shop.utils import get_start_end_dates
 
 from .models import Game, GameInstance, GameRule, GameState
-from .serializers import (
-    GameInstanceSerializer,
-    GameRuleSerializer,
-    GameSerializer,
-    GameStateSerializer,
-)
+from .serializers import (GameInstanceSerializer, GameRuleSerializer,
+                          GameSerializer, GameStateSerializer)
 
 
 class GameFilter(filters.FilterSet):
@@ -50,7 +46,6 @@ class GameInstanceList(generics.ListCreateAPIView):
         user = self.request.user
         if user.shop is not None:
             self.queryset = self.queryset.filter(shop=user.shop)
-        date_format = settings.DATE_FORMAT
         params = self.request.query_params
         game_number = params.get("gameNumber", None)
         start = params.get("from", None)
@@ -58,8 +53,7 @@ class GameInstanceList(generics.ListCreateAPIView):
         if game_number is not None:
             self.queryset = self.queryset.filter(game_number=int(game_number))
         if start is not None and end is not None:
-            start = datetime.datetime.strptime(start, date_format)
-            end = datetime.datetime.strptime(end, date_format)
+            start, end = get_start_end_dates(params=params)
             self.queryset = self.queryset.filter(
                 created_at__lte=end, created_at__gte=start
             )
