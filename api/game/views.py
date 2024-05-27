@@ -11,12 +11,8 @@ from rest_framework.response import Response
 from shop.utils import get_start_end_dates
 
 from .models import Game, GameInstance, GameRule, GameState
-from .serializers import (
-    GameInstanceSerializer,
-    GameRuleSerializer,
-    GameSerializer,
-    GameStateSerializer,
-)
+from .serializers import (GameInstanceSerializer, GameRuleSerializer,
+                          GameSerializer, GameStateSerializer)
 
 
 class GameFilter(filters.FilterSet):
@@ -43,7 +39,7 @@ class GameDetail(generics.RetrieveUpdateDestroyAPIView):
 
 class GameInstanceFilter(filters.FilterSet):
     class Meta:
-        model = Game
+        model = GameInstance
         fields = ["status"]
 
 
