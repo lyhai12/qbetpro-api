@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
@@ -110,10 +110,7 @@ class RecallBet(generics.ListAPIView):
         username = self.request.query_params.get("username", "")
         self.queryset = self.queryset.filter(owner__username__contains=username)
         # filter today bets
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        start = datetime.combine(today, time())
-        end = datetime.combine(tomorrow, time())
+        start, end = get_start_end_dates(params={})
         self.queryset = self.queryset.filter(created_at__lte=end, created_at__gte=start)
         return self.queryset.order_by("-id")[:10]
 
