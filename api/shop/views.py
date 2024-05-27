@@ -3,6 +3,7 @@ from datetime import timedelta
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from bet.models import Bet
+from common.utils import get_start_end_dates
 from dashboard.utils import (
     get_daily_profit_stake,
     get_hourly_profit_stake,
@@ -26,7 +27,7 @@ from .serializers import (
     ShopWithSummarySerializer,
     SummarySerializer,
 )
-from .utils import get_start_end_dates, report_cols
+from .utils import report_cols
 
 
 class ShopFilter(filters.FilterSet):

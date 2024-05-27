@@ -3,16 +3,20 @@ import datetime
 from auths.modules import Modules
 from auths.permissions import IsAuthenticated, IsAuthorized
 from common.constants import GAME_MODES
+from common.utils import get_start_end_dates
 from django_filters import rest_framework as filters
 from game import game_constants
 from game.utils import parse_result
 from rest_framework import generics, status
 from rest_framework.response import Response
-from shop.utils import get_start_end_dates
 
 from .models import Game, GameInstance, GameRule, GameState
-from .serializers import (GameInstanceSerializer, GameRuleSerializer,
-                          GameSerializer, GameStateSerializer)
+from .serializers import (
+    GameInstanceSerializer,
+    GameRuleSerializer,
+    GameSerializer,
+    GameStateSerializer,
+)
 
 
 class GameFilter(filters.FilterSet):

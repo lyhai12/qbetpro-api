@@ -1,11 +1,11 @@
 import re
 
 from bet.models import Bet, BetItem
+from common.utils import get_start_end_dates
 from django.conf import settings
 from django.db.models import Sum
 from game.models import GameState
 from rest_framework import serializers
-from shop.utils import get_start_end_dates
 from users.models import User
 
 from .models import Jackpot, Shop
