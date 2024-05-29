@@ -31,6 +31,7 @@ class GameInstance(models.Model):
         on_delete=models.DO_NOTHING,
         null=True,
     )
+    metadata = models.JSONField(null=True, blank=False)
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
     result_timestamp = models.DateTimeField(null=True, blank=False)
