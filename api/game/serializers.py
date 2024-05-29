@@ -1,5 +1,6 @@
 from game.validators.rule_validators import validate_keno_rule, validate_spin_rule
 from rest_framework import serializers
+from shop.models import Shop
 
 from .models import Game, GameInstance, GameRule, GameState
 
@@ -21,13 +22,8 @@ class GameInstanceSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = [
             "id",
-            "game",
             "shop",
-            "game_number",
-            "status",
             "jackpot",
-            "result",
-            "metadata",
             "created_at",
             "updated_at",
             "result_timestamp",
@@ -42,6 +38,9 @@ class GameInstanceSerializer(serializers.ModelSerializer):
                 {"non_field_errors": ["Can not create game instance for this tenant."]},
                 code=400,
             )
+        # get public shop
+        public_shop = Shop.objects.get(name="public")
+        validated_data["shop"] = public_shop
         return super().create(validated_data)
 
     def update(self, instance, validated_data):

@@ -1,0 +1,13 @@
+{
+    "racing": [
+        "Win",
+        "Place",
+        "HighLow",
+        "OddEven",
+        "Exacta",
+        "Quinella",
+        "Swinger",
+        "Trifecta",
+        "Trio"
+    ]
+}
