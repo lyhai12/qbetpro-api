@@ -27,10 +27,33 @@ class GameInstanceSerializer(serializers.ModelSerializer):
             "status",
             "jackpot",
             "result",
+            "metadata",
             "created_at",
             "updated_at",
             "result_timestamp",
         ]
+
+    def create(self, validated_data):
+        # allow creating game instances for public tenant only
+        request = self.context.get("request")
+        tenant = request.tenant
+        if tenant.schema_name != "public":
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Can not create game instance for this tenant."]},
+                code=400,
+            )
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        # allow creating game instances for public tenant only
+        request = self.context.get("request")
+        tenant = request.tenant
+        if tenant.schema_name != "public":
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Can not update game instance for this tenant."]},
+                code=400,
+            )
+        return super().update(instance, validated_data)
 
 
 class GameRuleSerializer(serializers.ModelSerializer):
