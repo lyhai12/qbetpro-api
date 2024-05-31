@@ -260,7 +260,7 @@ def get_game_result(
     )
     # select from active jackpots
     # TODO: make jackpots available for all games
-    if game_instance.game.name == "keno":
+    if game_instance.game.name == "keno" or game_instance.game.name == "redkeno":
         jackpots = Jackpot.objects.filter(
             shop=game_instance.shop, is_active=True, activation_time__lte=now
         )
