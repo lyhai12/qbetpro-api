@@ -15,12 +15,20 @@ from game.result_generators import (
 from game.result_markers import BaseResultMarker, KenoResultMarker, SpinResultMarker
 from shop.models import Jackpot, Shop
 
-result_generators = {"spin": SpinResultGenerator, "keno": KenoResultGenerator}
-result_markers = {"spin": SpinResultMarker, "keno": KenoResultMarker}
+result_generators = {
+    "spin": SpinResultGenerator,
+    "keno": KenoResultGenerator,
+    "redkeno": KenoResultGenerator,
+}
+result_markers = {
+    "spin": SpinResultMarker,
+    "keno": KenoResultMarker,
+    "redkeno": KenoResultMarker,
+}
 
 
 def get_market_odd(market: str, picks: str, game_name: str, game_rule: dict) -> float:
-    if game_name == "keno":
+    if game_name == "keno" or game_name == "redkeno":
         if market == "Win":
             selections_count = len(picks.split(","))
             odd = game_rule["Win"][str(selections_count)][str(selections_count)]
@@ -229,10 +237,12 @@ def get_game_result(
     temp_r = get_retaintion(
         r1=shop.min_retaintion, r2=shop.max_retaintion, temperature=temperature
     )
-    print("temperatur:", temperature, "temp_r", temp_r)
 
     # get game state
-    g_state = GameState.objects.get(shop=shop, game=game_instance.game)
+    g_states = GameState.objects.filter(
+        shop=shop, game=game_instance.game
+    ).select_related("game_rule")[:1]
+    g_state = g_states[0]
     # get game rule
     game_rule = g_state.game_rule.rule
 
@@ -250,7 +260,7 @@ def get_game_result(
     )
     # select from active jackpots
     # TODO: make jackpots available for all games
-    if game_instance.game.name == "keno":
+    if game_instance.game.name == "keno" or game_instance.game.name == "redkeno":
         jackpots = Jackpot.objects.filter(
             shop=game_instance.shop, is_active=True, activation_time__lte=now
         )
@@ -318,7 +328,7 @@ def update_game_instance(id: int) -> None:
     if len(bets) > 0:
         game_states = GameState.objects.filter(
             shop=game_instance.shop, game=game_instance.game
-        )[:1]
+        ).select_related("game_rule")[:1]
         game_rule = game_states[0].game_rule.rule
     update_bets(
         bets=bets,

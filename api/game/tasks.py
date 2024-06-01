@@ -4,8 +4,7 @@ from time import sleep
 
 from config.celery import app
 from django_tenants.utils import tenant_context
-from game.models import Game, GameInstance
-from shop.models import Shop
+from game.models import Game, GameInstance, GameState
 from tenants.models import Tenant
 
 from . import game_constants
@@ -17,13 +16,14 @@ GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
 
 @app.task
 def update_games(**kwargs):
-    """Iterates through games and dispatchs update task"""
+    """Iterates through games and dispatchs update task for every tenant"""
     games = game_constants.GAMES
-    for i, game_name in enumerate(games):
-        update_tenants_game.delay(game_name=game_name)
-        # sleep between games to enable the players bet on different games
-        sleep_sec = (game_constants.KENO_CDM * 60) / len(games)
-        sleep(sleep_sec)
+    update_tenants_game.delay(game_name=games[0])  # update keno
+    update_tenants_game.delay(game_name=games[1])  # update redkeno
+    # delay between games to enable the players bet on different games
+    sleep_sec = (game_constants.KENO_CDM * 60) / 2
+    sleep(sleep_sec)
+    update_tenants_game.delay(game_name=games[2])  # update spin
 
 
 @app.task
@@ -45,16 +45,22 @@ def update_tenants_game(**kwargs):
                 game = Game.objects.get(name=game_name)
             except Game.DoesNotExist:
                 continue
+            # if game is not active skip
+            if not game.is_active:
+                continue
             # get last game of today
             today = now.date()
             tomorrow = today + timedelta(1)
             start = datetime.combine(today, time())
             end = datetime.combine(tomorrow, time())
             # for every shop run game instance
-            shops = Shop.objects.all()
-            for shop in shops:
+            g_states = GameState.objects.filter(game=game)
+            for g_state in g_states:
+                # if game state is not active skip
+                if not g_state.is_active:
+                    continue
                 last_game = GameInstance.objects.filter(
-                    shop=shop,
+                    shop=g_state.shop,
                     game=game,
                     created_at__lte=end,
                     created_at__gte=start,
@@ -63,7 +69,7 @@ def update_tenants_game(**kwargs):
                 # if no last game exists just pass to creating
                 if not last_game:
                     # init game number and create a new game instance
-                    game_number = game.init_number
+                    game_number = g_state.init_number
                 else:
                     last_game = last_game[0]
                     game_number = last_game.game_number + 1
@@ -83,7 +89,7 @@ def update_tenants_game(**kwargs):
                     minutes=game_constants.KENO_CDM
                 )
                 GameInstance.objects.create(
-                    shop=shop,
+                    shop=g_state.shop,
                     game=game,
                     game_number=game_number,
                     result_timestamp=result_timestamp,

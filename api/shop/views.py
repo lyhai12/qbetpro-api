@@ -1,14 +1,16 @@
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 
 from auths.modules import Modules
 from auths.permissions import IsAuthorized
 from bet.models import Bet
+from common.utils import get_start_end_dates
 from dashboard.utils import (
     get_daily_profit_stake,
     get_hourly_profit_stake,
     get_monthly_profit_stake,
     get_profit_and_stake,
     get_top_bet_stakes,
+    get_top_bet_wins,
 )
 from django.utils import timezone
 from django_filters import rest_framework as filters
@@ -19,11 +21,14 @@ from users.models import User
 
 from .models import Jackpot, Shop
 from .serializers import (
-    GetShopSerializer,
     JackpotSerializer,
     RecallBetSerializer,
+    ReportSerializer,
+    ShopSerializer,
+    ShopWithSummarySerializer,
     SummarySerializer,
 )
+from .utils import report_cols
 
 
 class ShopFilter(filters.FilterSet):
@@ -39,10 +44,17 @@ class ShopFilter(filters.FilterSet):
 
 class ShopList(generics.ListCreateAPIView):
     queryset = Shop.objects.all().order_by("-id")
-    serializer_class = GetShopSerializer
+    serializer_class = ShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = ShopFilter
+
+    def get_serializer_class(self):
+        params = self.request.query_params
+        include_summary = params.get("include_summary", None)
+        if include_summary is not None:
+            return ShopWithSummarySerializer
+        return self.serializer_class
 
     def get_queryset(self):
         user = self.request.user
@@ -54,7 +66,7 @@ class ShopList(generics.ListCreateAPIView):
 
 class ShopDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Shop.objects.all()
-    serializer_class = GetShopSerializer
+    serializer_class = ShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
 
     def get_queryset(self):
@@ -100,10 +112,7 @@ class RecallBet(generics.ListAPIView):
         username = self.request.query_params.get("username", "")
         self.queryset = self.queryset.filter(owner__username__contains=username)
         # filter today bets
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        start = datetime.combine(today, time())
-        end = datetime.combine(tomorrow, time())
+        start, end = get_start_end_dates(params={})
         self.queryset = self.queryset.filter(created_at__lte=end, created_at__gte=start)
         return self.queryset.order_by("-id")[:10]
 
@@ -147,6 +156,7 @@ class ShopDashboard(generics.RetrieveAPIView):
         daily_profit_stake = get_daily_profit_stake(shop=shop)
         monthly_profit_stake = get_monthly_profit_stake(shop=shop)
         top_bet_stakes = get_top_bet_stakes(shop_id=shop)
+        top_bet_wins = get_top_bet_wins(shop_id=shop)
         # hourly
         y_from_time = timezone.now() - timedelta(days=1)
         y_from_time = y_from_time.replace(hour=3, minute=0, second=0, microsecond=0)
@@ -175,6 +185,10 @@ class ShopDashboard(generics.RetrieveAPIView):
                 "this_month": top_bet_stakes["this_month"],
                 "all_time": top_bet_stakes["all_time"],
             },
+            "top_wins": {
+                "this_month": top_bet_wins["this_month"],
+                "all_time": top_bet_wins["all_time"],
+            },
             "hourly_yesterday": {
                 "win": hourly_profit_stake_yesterday["win"],
                 "stake": hourly_profit_stake_yesterday["stake"],
@@ -188,3 +202,39 @@ class ShopDashboard(generics.RetrieveAPIView):
             data=data,
             status=status.HTTP_200_OK,
         )
+
+
+class ReportFilter(filters.FilterSet):
+    shop = filters.CharFilter(field_name="shop__name", lookup_expr="iexact")
+    agent = filters.CharFilter(field_name="shop__agent__username", lookup_expr="iexact")
+
+    class Meta:
+        model = User
+        fields = []
+
+
+class ReportList(generics.ListAPIView):
+    permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
+    queryset = User.objects.all().exclude(shop=None).order_by("-shop__id")
+    serializer_class = ReportSerializer
+    filter_backends = [filters.DjangoFilterBackend]
+    filterset_class = ReportFilter
+
+    def get_queryset(self):
+        # filter only agent shops for agent user
+        user = self.request.user
+        params = self.request.query_params
+        game = params.get("game", None)
+        # filter by date
+        start, end = get_start_end_dates(params)
+        if user.role.name == "agent":
+            self.queryset = self.queryset.filter(shop__agent=user)
+        filter_kwargs = {
+            "bets__bet_items__created_at__lte": end,
+            "bets__bet_items__created_at__gte": start,
+        }
+        if game is not None:
+            filter_kwargs["bets__bet_items__game__game__name"] = game
+        for col in report_cols:
+            self.queryset = col["fn"](self.queryset, **filter_kwargs)
+        return super().get_queryset()

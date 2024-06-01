@@ -10,7 +10,7 @@
         {
             "role": "agent",
             "module": "shop",
-            "access": ["read", "create"]
+            "access": ["read"]
         },
         {
             "role": "supervisor",

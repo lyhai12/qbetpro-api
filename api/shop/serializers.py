@@ -1,9 +1,10 @@
 import re
-from datetime import datetime, time, timedelta
 
 from bet.models import Bet, BetItem
+from common.utils import get_start_end_dates
 from django.conf import settings
 from django.db.models import Sum
+from game.models import GameState
 from rest_framework import serializers
 from users.models import User
 
@@ -53,29 +54,21 @@ class ShopSerializer(serializers.ModelSerializer):
         # if is_active is changed from true -> false
         if validated_data["is_active"] is False and instance.is_active is True:
             User.objects.filter(shop=instance).update(is_active=False)
+            GameState.objects.filter(shop=instance).update(is_active=False)
         # if is_active is changed from false -> true
         if validated_data["is_active"] is True and instance.is_active is False:
             User.objects.filter(shop=instance).update(is_active=True)
+            GameState.objects.filter(shop=instance).update(is_active=True)
         return super().update(instance, validated_data)
 
 
-class GetShopSerializer(ShopSerializer):
+class ShopWithSummarySerializer(ShopSerializer):
     summary = serializers.SerializerMethodField("get_summary", read_only=True)
 
     def get_summary(self, shop: Shop):
         date_format = settings.DATE_FORMAT
         params = self.context["request"].query_params
-
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        start = datetime.combine(today, time())
-        end = datetime.combine(tomorrow, time())
-        from_date = params.get("from", None)
-        to_date = params.get("to", None)
-
-        if from_date is not None and to_date is not None:
-            start = datetime.strptime(from_date, date_format)
-            end = datetime.strptime(to_date, date_format)
+        start, end = get_start_end_dates(params)
 
         start_balance = 0
         deposits = 0
@@ -130,18 +123,7 @@ class SummarySerializer(serializers.ModelSerializer):
     def get_summary(self, data):
         date_format = settings.DATE_FORMAT
         params = self.context["request"].query_params
-
-        today = datetime.now().date()
-        tomorrow = today + timedelta(1)
-        start = datetime.combine(today, time())
-        end = datetime.combine(tomorrow, time())
-        from_date = params.get("from", None)
-        to_date = params.get("to", None)
-
-        if from_date is not None and to_date is not None:
-            start = datetime.strptime(from_date, date_format)
-            end = datetime.strptime(to_date, date_format)
-
+        start, end = get_start_end_dates(params)
         start_balance = 0
         deposits = 0
         withdraws = 0
@@ -242,20 +224,24 @@ class JackpotSerializer(serializers.ModelSerializer):
         # check if amount is divisible by keno odds
         return amount
 
-    # no validation for now
-    # for odd in odds:
-    #     if float(amount) % odd == 0:
-    #         return amount
-    # raise serializers.ValidationError(
-    #     {
-    #         "amount": [
-    #             "Invalid amount. amount should be divisble by one of the odds."
-    #         ]
-    #     },
-    # )
-
     def create(self, validated_data):
         shop_id = self.context.get("request").parser_context.get("kwargs").get("shop")
         shop = Shop.objects.get(pk=shop_id)
         validated_data["shop"] = shop
         return super().create(validated_data)
+
+
+class ReportSerializer(serializers.Serializer):
+    shop_name = serializers.CharField()
+    username = serializers.CharField()
+    stakes = serializers.DecimalField(decimal_places=2, max_digits=10)
+    stake_count = serializers.IntegerField()
+    slip_count = serializers.IntegerField()
+    wins = serializers.DecimalField(decimal_places=2, max_digits=10)
+    win_count = serializers.IntegerField()
+    cancellations = serializers.DecimalField(decimal_places=2, max_digits=10)
+    cancellation_count = serializers.IntegerField()
+    redeemed = serializers.DecimalField(decimal_places=2, max_digits=10)
+    redeemed_count = serializers.IntegerField()
+    unclaimed = serializers.DecimalField(decimal_places=2, max_digits=10)
+    end_balance = serializers.DecimalField(decimal_places=2, max_digits=10)
