@@ -9,3 +9,4 @@ GAME_INIT_NUMS = {
     "greyhound": 2000,
     "horse": 1000,
 }
+RACING_GAMES = ["greyhound", "horse"]

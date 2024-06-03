@@ -2,6 +2,7 @@
     "racing": [
         "Win",
         "Place",
+        "Show",
         "HighLow",
         "OddEven",
         "Exacta",
