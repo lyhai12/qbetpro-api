@@ -31,9 +31,12 @@ class GameInstance(models.Model):
         on_delete=models.DO_NOTHING,
         null=True,
     )
+    event_id = models.CharField(max_length=15, null=True, blank=False)
     metadata = models.JSONField(null=True, blank=False)
     created_at = models.DateTimeField(auto_now_add=True, null=False, blank=False)
     updated_at = models.DateTimeField(auto_now=True, null=False, blank=False)
+    starts_at = models.DateTimeField(null=True, blank=False)
+    ends_at = models.DateTimeField(null=True, blank=False)
     result_timestamp = models.DateTimeField(null=True, blank=False)
 
 

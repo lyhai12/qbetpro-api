@@ -1,3 +1,4 @@
+from game.game_constants import RACING_GAMES
 from game.validators.rule_validators import validate_keno_rule, validate_spin_rule
 from rest_framework import serializers
 from shop.models import Shop
@@ -16,6 +17,7 @@ class GameSerializer(serializers.ModelSerializer):
 
 class GameInstanceSerializer(serializers.ModelSerializer):
     game = serializers.SlugRelatedField(queryset=Game.objects.all(), slug_field="name")
+    event_id = serializers.CharField(max=15, required=True)
 
     class Meta:
         model = GameInstance
@@ -29,7 +31,7 @@ class GameInstanceSerializer(serializers.ModelSerializer):
             "result_timestamp",
         ]
 
-    def create(self, validated_data):
+    def validate(self, attrs):
         # allow creating game instances for public tenant only
         request = self.context.get("request")
         tenant = request.tenant
@@ -38,20 +40,31 @@ class GameInstanceSerializer(serializers.ModelSerializer):
                 {"non_field_errors": ["Can not create game instance for this tenant."]},
                 code=400,
             )
+        # check if game is in racing games
+        if attrs["game"].name not in RACING_GAMES:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Can only create/update racing game instances."]},
+                code=400,
+            )
+        return super().validate(attrs)
+
+    def create(self, validated_data):
+        # check if the event id already exists
+        if GameInstance.objects.filter(event_id=validated_data["event_id"]).exists():
+            raise serializers.ValidationError(
+                {
+                    "non_field_errors": [
+                        "Duplicate game instances are not allowed. Please, check the event id."
+                    ]
+                },
+                code=400,
+            )
         # get public shop
         public_shop = Shop.objects.get(name="public")
         validated_data["shop"] = public_shop
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
-        # allow creating game instances for public tenant only
-        request = self.context.get("request")
-        tenant = request.tenant
-        if tenant.schema_name != "public":
-            raise serializers.ValidationError(
-                {"non_field_errors": ["Can not update game instance for this tenant."]},
-                code=400,
-            )
         return super().update(instance, validated_data)
 
 

@@ -188,6 +188,8 @@ class OpenGame(generics.RetrieveAPIView):
         return Response(data=data, status=200)
 
     def get(self, request, shop_name, game_name, *args, **kwargs):
+        if game_name == "greyhound" or game_name == "horse":
+            return self.get_keno_resp(shop_name=shop_name, game_name="redkeno")
         if game_name == "keno" or game_name == "redkeno":
             return self.get_keno_resp(shop_name=shop_name, game_name=game_name)
         elif game_name == "spin":
