@@ -1,4 +1,5 @@
 from game.game_constants import RACING_GAMES
+from game.racing.utils import create_game_instances, update_game_instances
 from game.validators.rule_validators import validate_keno_rule, validate_spin_rule
 from rest_framework import serializers
 from shop.models import Shop
@@ -17,7 +18,7 @@ class GameSerializer(serializers.ModelSerializer):
 
 class GameInstanceSerializer(serializers.ModelSerializer):
     game = serializers.SlugRelatedField(queryset=Game.objects.all(), slug_field="name")
-    event_id = serializers.CharField(max=15, required=True)
+    event_id = serializers.CharField(required=True)
 
     class Meta:
         model = GameInstance
@@ -62,10 +63,17 @@ class GameInstanceSerializer(serializers.ModelSerializer):
         # get public shop
         public_shop = Shop.objects.get(name="public")
         validated_data["shop"] = public_shop
-        return super().create(validated_data)
+        instance = super().create(validated_data)
+        create_game_instances(game_instance=instance)
+        return instance
 
     def update(self, instance, validated_data):
-        return super().update(instance, validated_data)
+        new_instance = super().update(instance, validated_data)
+        is_result_changed = instance.result != new_instance.result
+        update_game_instances(
+            game_instance=instance, is_result_changed=is_result_changed
+        )
+        return new_instance
 
 
 class GameRuleSerializer(serializers.ModelSerializer):
