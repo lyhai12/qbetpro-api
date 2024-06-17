@@ -1,7 +1,8 @@
 import os
 
 from config.celery import app
-from game.racing.utils import get_racing_games
+from game.racing.scrapper import get_game_detail
+from game.racing.utils import get_racing_games, update_game_result, update_game_status
 
 GAME_BREAK_START_H = int(os.environ.get("GAME_BREAK_START_H", 19))
 GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
@@ -15,36 +16,32 @@ def async_get_racing_games(**kwargs):
 
 
 @app.task
-def update_game_status(**kwargs):
+def async_update_game_status(**kwargs):
     """
     Set game status to OPEN or CLOSED
     updates the result of CLOSED games
     """
-    # get open public game and set it to closed
-
-    # open next public game
-
-    # update status of game instances with that event id to closed
-
-    # update status of open game instances to open
-
+    closed_game_instances = update_game_status(game_name="greyhound")
     # celery task to update result of closed game instance
-    pass
+    for g_instance in closed_game_instances:
+        async_update_game_result.delay(
+            event_id=g_instance.event_id, game_name=g_instance.game.name
+        )
 
 
 @app.task
-def update_game_result(**kwargs):
+def async_update_game_result(**kwargs):
     """
-    Gets the game result
-    Updates the game instances and bets
+    Get the game result and
+    Update game instances and bets
     """
-    # get open public game and set it to closed
-
-    # open next public game
-
-    # update status of game instances with that event id to closed
-
-    # update status of open game instances to open
-
-    # celery task to update result of closed game instance
-    pass
+    event_id = kwargs["event_id"]
+    game_name = kwargs["game_name"]
+    # get game result
+    detail = get_game_detail(event_id=event_id, game_name=game_name)
+    result = detail["Event"]["Race"]["Result"]
+    if result is None:
+        # TODO: handle and return
+        pass
+    # update the game result
+    update_game_result(game_name=game_name, event_id=event_id, result=result)

@@ -57,7 +57,7 @@ def update_game_instances(game_instance: GameInstance, is_result_changed: bool =
 
 def get_datetime(text: str, offset_hrs: int = 3) -> datetime:
     date = datetime.strptime(text, "%Y/%m/%d %H:%M:%S")
-    server_date = date - timedelta(hours=3)
+    server_date = date - timedelta(hours=offset_hrs)
     return server_date
 
 
@@ -96,7 +96,12 @@ def parse_game(
 
 
 def get_racing_games(game_name: str) -> None:
-    # get games
+    """
+    Scrapes games and updates the database
+
+    Args:
+        game_name (str):
+    """
     res = get_games(game_name)
     games = res["Data"]
     public_game_instances = []
@@ -128,3 +133,63 @@ def get_racing_games(game_name: str) -> None:
     # create game instances
     for g_instance in public_game_instances:
         create_game_instances(g_instance)
+
+
+def update_game_status(game_name: str) -> list[GameInstance]:
+    """Change current open games to closed
+    and open upcoming games
+
+    Args:
+        game_name (str):
+
+    Returns:
+        list[GameInstance]:
+    """
+    now = datetime.now()
+    with schema_context("public"):
+        # get open public game and set it to closed
+        o_games = GameInstance.objects.filter(game__name=game_name, status="OPEN")
+        o_games.update(status="CLOSED")
+        o_games = list(o_games)
+        # open next public game
+        c_game = (
+            GameInstance.objects.filter(
+                game__name=game_name, status="CLOSED", starts_at__gt=now
+            )
+            .order_by("starts_at")
+            .first()
+        )
+        if not c_game:
+            pass
+        else:
+            c_game.status = "OPEN"
+            c_game.save()
+    # update status of open game instances to closed
+    for g_instance in o_games:
+        update_game_instances(game_instance=g_instance)
+    # update status of next open game instances to open
+    if c_game is not None:
+        update_game_instances(game_instance=g_instance)
+    return o_games
+
+
+def update_game_result(game_name: str, event_id: str, result: str) -> bool:
+    """Update game result and bets
+
+    Args:
+        game_name (str):
+        event_id (str):
+        result (str):
+
+    Returns:
+        bool: updated successfully or not
+    """
+    with schema_context("public"):
+        # get open public game and set it to closed
+        game_instance = GameInstance.objects.get(
+            game__name=game_name, event_id=event_id
+        )
+        game_instance.result = result
+        game_instance.save()
+    update_game_instances(game_instance=game_instance, is_result_changed=True)
+    return True
