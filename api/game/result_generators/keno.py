@@ -95,7 +95,7 @@ class KenoResultGenerator(BaseResultGenerator):
             rand_selection.append(s)
         return rand_selection
 
-    def get_random_sparse_nums(self):
+    def get_random_sparse_nums(self) -> list:
         selection = set()
         base = 0
         while base < 80:
@@ -104,7 +104,7 @@ class KenoResultGenerator(BaseResultGenerator):
             base = high
             s = random.randint(low, high)
             selection.add(s)
-        return selection
+        return list(selection)
 
     def get_best_selection(self, selections: dict) -> str:
         # prefer s1 if difference is less than 0.25
@@ -150,16 +150,23 @@ class KenoResultGenerator(BaseResultGenerator):
                 raw_min = new_raw_min
                 selection = v
         if raw_min < 0:
-            v = list(self.get_random_sparse_nums())
-            game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
-            net = calc_game_turnover(game, self.bets)
-            new_raw_min = self.max_net_with_jackpot - net["win"]
-            if raw_min < 0 and new_raw_min > raw_min:
-                raw_min = new_raw_min
-                selection = v
-            elif raw_min > 0 and new_raw_min > 0 and new_raw_min < raw_min:
-                raw_min = new_raw_min
-                selection = v
+            i = 0
+            while i < 10:
+                i += 1
+                if i == 1:
+                    v = self.get_random_sparse_nums()
+                else:
+                    v = self.get_random_result()
+                game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
+                net = calc_game_turnover(game, self.bets)
+                new_raw_min = self.max_net_with_jackpot - net["win"]
+                if new_raw_min >= 0:
+                    raw_min = new_raw_min
+                    selection = v
+                    break
+                elif raw_min < 0 and new_raw_min > raw_min:
+                    raw_min = new_raw_min
+                    selection = v
         return selection
 
     def selections_with_jackpot(self, selections: dict, jackpot_data: dict):
