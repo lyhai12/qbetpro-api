@@ -95,17 +95,26 @@ class KenoResultGenerator(BaseResultGenerator):
             rand_selection.append(s)
         return rand_selection
 
+    def get_random_sparse_nums(self):
+        selection = set()
+        base = 0
+        while base < 80:
+            low = base + 1
+            high = base + 4
+            base = high
+            s = random.randint(low, high)
+            selection.add(s)
+        return selection
+
     def get_best_selection(self, selections: dict) -> str:
         # prefer s1 if difference is less than 0.25
         selections_ls = {}
         for k, v in selections.items():
             selections_ls[k] = list(v)
         selection = selections_ls["s1"]
-        selection_key = "s1"
         game = Keno(id="0", number="0", result=selection, game_rule=self.game_rule)
         net = calc_game_turnover(game, self.bets)
         raw_min = self.max_net_with_jackpot - net["win"]
-        s_min = abs(raw_min)
         if raw_min >= 0:
             return selection
         # if there is a negative return, consider the other bet selections
@@ -114,19 +123,43 @@ class KenoResultGenerator(BaseResultGenerator):
                 continue
             game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
             net = calc_game_turnover(game, self.bets)
-            new_min = abs(self.max_net_with_jackpot - net["win"])
-            # compare it with new_min + 0.25 of new_min, to support s1 better
-            if selection_key == "s1":
-                if new_min < s_min:
-                    s_min = new_min
-                    selection = v
-                    selection_key = k
-            else:
-                if new_min < s_min:
-                    s_min = new_min
-                    selection = v
-                    selection_key = k
-
+            new_raw_min = self.max_net_with_jackpot - net["win"]
+            # get the one closer to 0
+            if new_raw_min == 0:
+                return v
+            # if new_raw_min > 0:
+            #     # new raw_min is positive
+            #     if raw_min > 0 and new_raw_min < raw_min:
+            #         raw_min = new_raw_min
+            #         selection = v
+            #     elif raw_min < 0 and (new_raw_min * 0.5) < abs(raw_min):
+            #         raw_min = new_raw_min
+            #         selection = v
+            # else:
+            #     # new raw_min is negative
+            #     if raw_min < 0 and abs(new_raw_min) < abs(raw_min):
+            #         raw_min = new_raw_min
+            #         selection = v
+            #     elif raw_min > 0 and abs(new_raw_min) < (abs(raw_min) * 0.5):
+            #         raw_min = new_raw_min
+            #         selection = v
+            if raw_min < 0 and new_raw_min > raw_min:
+                raw_min = new_raw_min
+                selection = v
+            elif raw_min > 0 and new_raw_min > 0 and new_raw_min < raw_min:
+                raw_min = new_raw_min
+                selection = v
+        if raw_min < 0:
+            v = list(self.get_random_sparse_nums())
+            game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
+            net = calc_game_turnover(game, self.bets)
+            new_raw_min = self.max_net_with_jackpot - net["win"]
+            if raw_min < 0 and new_raw_min > raw_min:
+                raw_min = new_raw_min
+                selection = v
+            elif raw_min > 0 and new_raw_min > 0 and new_raw_min < raw_min:
+                raw_min = new_raw_min
+                selection = v
         return selection
 
     def selections_with_jackpot(self, selections: dict, jackpot_data: dict):
