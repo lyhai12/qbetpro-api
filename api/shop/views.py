@@ -43,7 +43,7 @@ class ShopFilter(filters.FilterSet):
 
 
 class ShopList(generics.ListCreateAPIView):
-    queryset = Shop.objects.all().order_by("-is_active").order_by("-id")
+    queryset = Shop.objects.all().order_by("-is_active", "-id")
     serializer_class = ShopSerializer
     permission_classes = [IsAuthorized.with_module(Modules.SHOP.value)]
     filter_backends = [filters.DjangoFilterBackend]
