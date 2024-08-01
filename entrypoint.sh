@@ -1,4 +1,5 @@
 #!/bin/sh
+cd api
 
 init() {
     python manage.py collectstatic --no-input 
@@ -25,13 +26,14 @@ start_server() {
 }
 
 
+if [ "$MAKE_MIGRATIONS" = "True" ]
+then
+    migrate
+fi
+
 if [ "$INIT_SEREVER" = "True" ]
 then
     init
-    migrate
-elif [ "$MAKE_MIGRATIONS" = "True" ]
-then
-    migrate
 fi
 
 start_server

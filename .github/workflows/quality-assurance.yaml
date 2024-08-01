@@ -1,0 +1,78 @@
+name: Quality Assurance
+
+on: [pull_request, workflow_call]
+
+jobs:
+  quality-assurance:
+    name: Quality Assurance
+
+    # TODO(dmu) LOW: Consider using Debian Buster (the same as docker image is based on) if it is easy to do
+    runs-on: ubuntu-latest
+    container: python:3.10
+
+    services:
+      # TODO(dmu) LOW: This section duplicates services already defined in `docker-compose.yml`.
+      #                Is there a way to make it DRY?
+      db:
+        image: postgres:15.1-alpine
+        env:
+          POSTGRES_DB: qbetpro
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:6.2.6-alpine
+
+    steps:
+      # TODO(dmu) LOW: Implement caching
+      - uses: actions/checkout@v4
+
+      - name: Install
+        run: pip install -r requirements.txt
+      
+      # TODO: fix lint errors first
+      # - name: Lint
+      #   run: make lint
+
+      - name: Test
+        run: make test
+        env:
+          DEBUG: "False"
+          INIT_SEVER: "False"
+          MAKE_MIGRATIONS: "True"
+          SUB_DOMAIN_ROUTING: "False"
+          RATE_LIMIT: "True"
+          HOSTNAME: "localhost"
+          ALLOWED_HOSTS: "localhost"
+          ADMINS: "username,email"
+          SECRET_KEY: "random_secret_key_insecure*1$atcx"
+          SUPERUSER_USERNAME: "qbet"
+          SUPERUSER_EMAIL: "qbet@gmail.com"
+          SUPERUSER_PASSWORD: "password213"
+          DB_ENGINE: "django.db.backends.postgresql"
+          DB_HOST: "db"
+          DB_NAME: "qbetpro"
+          DB_USER: "postgres"
+          DB_PASSWORD: "postgres"
+          DB_PORT: ""
+          EMAIL_BACKEND : "django.core.mail.backends.smtp.EmailBackend"
+          EMAIL_HOST :  "smtp.gmail.com"
+          EMAIL_HOST_USER : ""
+          EMAIL_HOST_PASSWORD : ""
+          EMAIL_PORT : 587
+          REDIS_HOST: 'redis'
+          CELERY_BROKER_URL: "redis://redis:6379/0"
+          CELERY_RESULT_BACKEND: "redis://redis:6379/0"
+          FLOWER_USERNAME: "admin"
+          FLOWER_PASSWORD: "123134234"
+          GUNICORN_WORKERS: 1
+          STATSD_HOST: "statsd-exporter:9125"
+          STATSD_PREFIX: "qbetpro"
+          KENO_CDM: 2
+          GAME_BREAK_START_H: 23
+          GAME_BREAK_END_H: 1
+          BIG_JK_PER_WEEK: 1
