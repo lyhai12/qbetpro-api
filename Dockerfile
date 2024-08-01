@@ -11,7 +11,9 @@ COPY requirements.txt ./
 
 RUN pip install -r requirements.txt
 
-COPY ./api .
+COPY api/ ./api/
+COPY ["Makefile", "mypy.ini", ".flake8", "./"]
 
-COPY ./entrypoint.sh /
-RUN chmod u+x /entrypoint.sh
+COPY entrypoint.sh .
+RUN chmod u+x ./entrypoint.sh
+ENTRYPOINT ["./entrypoint.sh"]
