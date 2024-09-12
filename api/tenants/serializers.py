@@ -18,7 +18,7 @@ class TenantSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "name": [
-                        "Operator name should only contain alphanumeric lower-case characters."
+                        "Operator name should only contain alphanumeric lower-case characters."  # noqa
                     ]
                 },
             )
@@ -27,7 +27,7 @@ class TenantSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "name": [
-                        "Please choose another operator name since this one is already taken."
+                        "Please choose another operator name since this one is already taken."  # noqa
                     ]
                 },
             )
@@ -43,7 +43,7 @@ class TenantSerializer(serializers.ModelSerializer):
                 {
                     "admin_password": [
                         "Must be greater or equal to 10 characters.",
-                        "Must contain at least one letter, one number and one special character.",
+                        "Must contain at least one letter, one number and one special character.",  # noqa
                     ]
                 },
             )
@@ -57,7 +57,7 @@ class TenantSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "admin_username": [
-                        "Invalid username type! Usernames must only contain alphanumeric characters, underscore and dot."
+                        "Invalid username type! Usernames must only contain alphanumeric characters, underscore and dot."  # noqa
                     ]
                 },
             )

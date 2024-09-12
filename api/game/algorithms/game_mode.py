@@ -229,7 +229,7 @@ class GameMode:
         prev_stake = l_stake + l_jackpot_total
         prev_actual_win = l_win
         prev_expected_win = prev_stake - (prev_stake * avg_r)
-        offset = prev_expected_win - prev_actual_win
+        # offset = prev_expected_win - prev_actual_win
         current_win = c_stake - (c_stake * temp_r)
         current_expected_win = prev_expected_win + current_win
 

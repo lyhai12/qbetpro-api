@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime
 
 from django.utils import timezone
 from game.models import GameState
@@ -78,7 +78,7 @@ class BetSerializer(serializers.ModelSerializer):
             # validate min and max stake with shop
             if (
                 float(bet_item["stake"]) < shop.min_stake
-                or float(bet_item["stake"]) > shop.max_stake
+                or float(bet_item["stake"]) > shop.max_stake  # noqa
             ):
                 raise serializers.ValidationError(
                     {"non_field_errors": ["You have provided invalid stake amount."]}
@@ -149,7 +149,7 @@ class RedeemBetSerializer(BetReadSerializer):
                 raise serializers.ValidationError(
                     {
                         "non_field_errors": [
-                            "Partial redemption of a betslip is not allowed. Please wait for all events to result before attempting to redeem bets."
+                            "Partial redemption of a betslip is not allowed. Please wait for all events to result before attempting to redeem bets."  # noqa
                         ]
                     }
                 )

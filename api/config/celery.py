@@ -2,10 +2,10 @@ import os
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-from celery.schedules import crontab
-from django.conf import settings
-from game import game_constants
-from tenant_schemas_celery.app import CeleryApp as TenantAwareCeleryApp
+from celery.schedules import crontab  # noqa
+from django.conf import settings  # noqa
+from game import game_constants  # noqa
+from tenant_schemas_celery.app import CeleryApp as TenantAwareCeleryApp  # noqa
 
 GAME_BREAK_END_H = int(os.environ.get("GAME_BREAK_END_H", 3))
 

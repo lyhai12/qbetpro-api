@@ -24,7 +24,7 @@ class UserSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "shop": [
-                        "The shop you selected already has 10 users. The maximum count of users allowed per shop is 10."
+                        "The shop you selected already has 10 users. The maximum count of users allowed per shop is 10."  # noqa
                     ]
                 },
             )
@@ -37,7 +37,7 @@ class UserSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "username": [
-                        "Invalid username type! Usernames must only contain alphanumeric characters, underscore and dot."
+                        "Invalid username type! Usernames must only contain alphanumeric characters, underscore and dot."  # noqa
                     ]
                 },
             )
@@ -53,7 +53,7 @@ class UserSerializer(serializers.ModelSerializer):
                 {
                     "password": [
                         "Must be greater or equal to 10 characters.",
-                        "Must contain at least one letter, one number and one special character.",
+                        "Must contain at least one letter, one number and one special character.",  # noqa
                     ]
                 },
             )
@@ -141,7 +141,7 @@ class PasswordSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 [
                     "Must be greater or equal to 10 characters.",
-                    "Must contain at least one letter, one number and one special character.",
+                    "Must contain at least one letter, one number and one special character.",  # noqa
                 ]
             )
 

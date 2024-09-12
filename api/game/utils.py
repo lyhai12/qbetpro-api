@@ -7,12 +7,10 @@ from django.utils import timezone
 from game.algorithms.game_mode import GameMode
 from game.algorithms.utils import get_retaintion, get_temperature_by_stake
 from game.models import Game, GameInstance, GameState
-from game.result_generators import (
-    BaseResultGenerator,
-    KenoResultGenerator,
-    SpinResultGenerator,
-)
-from game.result_markers import BaseResultMarker, KenoResultMarker, SpinResultMarker
+from game.result_generators import (BaseResultGenerator, KenoResultGenerator,
+                                    SpinResultGenerator)
+from game.result_markers import (BaseResultMarker, KenoResultMarker,
+                                 SpinResultMarker)
 from shop.models import Jackpot, Shop
 
 result_generators = {
@@ -43,7 +41,7 @@ def get_market_odd(market: str, picks: str, game_name: str, game_rule: dict) -> 
 def create_keno_result() -> list:
     nums = [item for item in range(1, 81)]
     picks = []
-    for i in range(20):
+    for _ in range(20):
         rand_pick = randint(0, len(nums) - 1)
         picks.append(nums.pop(rand_pick))
     return picks
@@ -106,7 +104,7 @@ def get_daily_avg_stake(shop_id, days):
 
     stake_total = 0
     days_total = 0
-    for i, date in enumerate(last_days):
+    for _, date in enumerate(last_days):
         stake = stake_data.get(date, 0)
         if stake > 0:
             stake_total += stake
@@ -274,7 +272,7 @@ def get_game_result(
     result = result_generator.result
     if (
         result_generator.jackpot_data is not None
-        and result_generator.jackpot_data["is_selected"]
+        and result_generator.jackpot_data["is_selected"]  # noqa
     ):
         jackpot = result_generator.jackpot_data["jackpot"]
         game_instance.jackpot = jackpot
@@ -306,8 +304,8 @@ def update_bets(
             bet.save()
 
 
-def update_game_instance(id: int) -> None:
-    game_instance = GameInstance.objects.get(pk=id)
+def update_game_instance(game_id: int) -> None:
+    game_instance = GameInstance.objects.get(pk=game_id)
     bets = BetItem.objects.filter(game=game_instance)
     ResultGenerator: BaseResultGenerator = result_generators[game_instance.game.name]
     # get result
@@ -336,10 +334,3 @@ def update_game_instance(id: int) -> None:
         game_rule=game_rule,
         ResultMarker=result_markers[game_instance.game.name],
     )
-
-
-def get_result(id):
-    game_instance = GameInstance.objects.get(pk=id)
-    bets = BetItem.objects.filter(game=game_instance)
-    ResultGenerator: BaseResultGenerator = result_generators[game_instance.game.name]
-    result = get_game_result(game_instance, bets, ResultGenerator)
