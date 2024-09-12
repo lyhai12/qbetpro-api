@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Optional
 
 from bet.models import BetItem
 from common.constants import REGIONS
@@ -9,7 +10,7 @@ from shop.models import Shop
 from users.models import User
 
 
-def get_balance(date: datetime = None, shop: int = None):
+def get_balance(date: Optional[datetime], shop: int = None):
     # return balance based on time filter
     qs = BetItem.objects.all()
 
@@ -74,6 +75,7 @@ def get_profit_and_stake(shop: int = None):
         shop=shop,
     )
     all_time = get_balance(
+        date=None,
         shop=shop,
     )
 
@@ -336,7 +338,7 @@ def get_top_shops():
 
 
 def get_top_bet_stakes(shop_id: int = None):
-    data = {"this_month": [], "all_time": []}
+    data: dict[str, list[dict]] = {"this_month": [], "all_time": []}
     init_qs = BetItem.objects.all()
     if shop_id is not None:
         init_qs = init_qs.filter(bet__shop__id=shop_id)
@@ -365,7 +367,7 @@ def get_top_bet_stakes(shop_id: int = None):
 
 
 def get_top_bet_wins(shop_id: int = None):
-    data = {"this_month": [], "all_time": []}
+    data: dict[str, list[dict]] = {"this_month": [], "all_time": []}
     init_qs = BetItem.objects.filter(win__gt=0)
     if shop_id is not None:
         init_qs = init_qs.filter(bet__shop__id=shop_id)

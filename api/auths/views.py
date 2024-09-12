@@ -71,7 +71,7 @@ class Login(generics.CreateAPIView):
 
 
 class Logout(APIView):
-    def post(self, request, format=None):
+    def post(self, request):
         """
         Logout - doc please XXX
         """
@@ -85,7 +85,7 @@ class PermissionFilter(filters.FilterSet):
 
     class Meta:
         model = Permission
-        fields = []
+        fields: list[str] = []
 
 
 class PermissionList(generics.ListCreateAPIView):
