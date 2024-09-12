@@ -2,7 +2,7 @@ from bet.models import BetItem
 
 from .base import BaseResultMarker
 
-col_data = {"Col3": [], "Col2": [], "Col1": []}
+col_data: dict[str, list[int]] = {"Col3": [], "Col2": [], "Col1": []}
 for i in range(3, 37, 3):
     col_data["Col3"].append(i)
     col_data["Col2"].append(i - 1)

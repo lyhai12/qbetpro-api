@@ -24,7 +24,7 @@ class GameFilter(filters.FilterSet):
 
     class Meta:
         model = Game
-        fields = []
+        fields: list[str] = []
 
 
 class GameList(generics.ListCreateAPIView):
@@ -89,7 +89,7 @@ class GameRuleFilter(filters.FilterSet):
 
     class Meta:
         model = GameRule
-        fields = []
+        fields: list[str] = []
 
 
 class GameRuleList(generics.ListCreateAPIView):
@@ -111,7 +111,7 @@ class GameStateFilter(filters.FilterSet):
 
     class Meta:
         model = GameState
-        fields = []
+        fields: list[str] = []
 
 
 class GameStateList(generics.ListCreateAPIView):

@@ -25,9 +25,9 @@ def custom_mail_admins(
 
 class CustomAdminEmailHandler(AdminEmailHandler):
     def send_mail(self, subject, message, *args, **kwargs) -> None:
-        custom_mail_admins(
-            subject, message, *args, connection=self.connection(), **kwargs
-        )
+        temp_kwargs = kwargs
+        temp_kwargs["connection"] = self.connection()
+        custom_mail_admins(subject, message, *args, **temp_kwargs)
 
 
 def get_start_end_dates(params: dict) -> tuple[datetime, datetime]:

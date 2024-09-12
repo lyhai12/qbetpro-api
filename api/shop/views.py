@@ -210,7 +210,7 @@ class ReportFilter(filters.FilterSet):
 
     class Meta:
         model = User
-        fields = []
+        fields: list = []
 
 
 class ReportList(generics.ListAPIView):

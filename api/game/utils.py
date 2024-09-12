@@ -1,24 +1,27 @@
 from datetime import datetime, timedelta
 from random import randint, shuffle
+from typing import Type, Union
 
 from bet.models import BetItem
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Q, QuerySet, Sum
 from django.utils import timezone
 from game.algorithms.game_mode import GameMode
 from game.algorithms.utils import get_retaintion, get_temperature_by_stake
 from game.models import Game, GameInstance, GameState
-from game.result_generators import (BaseResultGenerator, KenoResultGenerator,
-                                    SpinResultGenerator)
-from game.result_markers import (BaseResultMarker, KenoResultMarker,
-                                 SpinResultMarker)
+from game.result_generators import (
+    BaseResultGenerator,
+    KenoResultGenerator,
+    SpinResultGenerator,
+)
+from game.result_markers import BaseResultMarker, KenoResultMarker, SpinResultMarker
 from shop.models import Jackpot, Shop
 
-result_generators = {
+result_generators: dict[str, Type[BaseResultGenerator]] = {
     "spin": SpinResultGenerator,
     "keno": KenoResultGenerator,
     "redkeno": KenoResultGenerator,
 }
-result_markers = {
+result_markers: dict[str, Type[BaseResultMarker]] = {
     "spin": SpinResultMarker,
     "keno": KenoResultMarker,
     "redkeno": KenoResultMarker,
@@ -36,6 +39,8 @@ def get_market_odd(market: str, picks: str, game_name: str, game_rule: dict) -> 
     elif game_name == "spin":
         odd = game_rule[market]
         return odd
+    # if game_name is unknown return 0.0
+    return 0.0
 
 
 def create_keno_result() -> list:
@@ -118,7 +123,7 @@ def get_daily_avg_stake(shop_id, days):
 
 def get_stakes_wins(
     shop: Shop, game: Game, from_time: datetime, to_time: datetime
-) -> dict:
+) -> tuple[float, float]:
     l_shop_bets = get_shop_bets_qs(shop, game, from_time, to_time)
     l_stake = l_shop_bets.aggregate(Sum("stake"))["stake__sum"]
     l_stake = float(l_stake) if l_stake is not None else 0
@@ -183,9 +188,9 @@ def get_game_max_win(
 
 def get_game_result(
     game_instance: GameInstance,
-    bets: list[BetItem],
-    ResultGenerator: BaseResultGenerator,
-) -> list[int]:
+    bets: QuerySet[BetItem],
+    ResultGenerator: Type[BaseResultGenerator],
+) -> Union[int | list]:
     now = timezone.now()
     shop = game_instance.shop
     # return a simple random result if there are no bets
@@ -205,9 +210,9 @@ def get_game_result(
     c_stake = bets.aggregate(Sum("stake"))["stake__sum"]
     c_stake = float(c_stake) if c_stake is not None else 0
     # get average bet count
-    max_stake = 0
-    min_stake = 0
-    avg_stake = 0
+    max_stake = 0.0
+    min_stake = 0.0
+    avg_stake = 0.0
     stake_sum = 0
     game_stakes = l_shop_bets.values("game__id").annotate(stake=Sum("stake"))
     # initialize min stake
@@ -269,6 +274,8 @@ def get_game_result(
     result_generator = ResultGenerator(
         bets=shuffled_bets, max_net=max_win, jackpots=jackpots, game_rule=game_rule
     )
+    if result_generator.result is None:
+        raise Exception("Result could not be generated.")
     result = result_generator.result
     if (
         result_generator.jackpot_data is not None
@@ -287,9 +294,9 @@ def get_game_result(
 
 def update_bets(
     bets: list[BetItem],
-    result: int,
+    result: Union[int | list],
     game_rule: dict,
-    ResultMarker: BaseResultMarker,
+    ResultMarker: Type[BaseResultMarker],
 ) -> None:
     # for each bet item update the win
     result_marker = ResultMarker(result, game_rule)
@@ -307,7 +314,9 @@ def update_bets(
 def update_game_instance(game_id: int) -> None:
     game_instance = GameInstance.objects.get(pk=game_id)
     bets = BetItem.objects.filter(game=game_instance)
-    ResultGenerator: BaseResultGenerator = result_generators[game_instance.game.name]
+    ResultGenerator: Type[BaseResultGenerator] = result_generators[
+        game_instance.game.name
+    ]
     # get result
     result = get_game_result(
         game_instance=game_instance,
