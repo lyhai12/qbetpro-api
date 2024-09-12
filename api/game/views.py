@@ -146,12 +146,12 @@ class OpenGame(generics.RetrieveAPIView):
             shop__name=shop_name, game=game, created_at__gt=start_date
         )
         last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
-        open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
+        open_games = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
 
-        if not open:
+        if not open_games:
             # if no open game found
             return Response(data={}, status=400)
-        open = open[0]
+        open_game = open_games[0]
         last_game_res = []
         last_game_no = game.init_number
         if len(last_games) > 0:
@@ -166,12 +166,12 @@ class OpenGame(generics.RetrieveAPIView):
         data = {
             "gameRule": game_rule,
             "game": {
-                "gameNumber": open.game_number,
+                "gameNumber": open_game.game_number,
             },
             "openGame": {
-                "id": open.id,
-                "gameNumber": open.game_number,
-                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                "id": open_game.id,
+                "gameNumber": open_game.game_number,
+                "createdAt": f"{open_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                 "cdm": game_constants.KENO_CDM,
             },
             "lastGame": {"gameNumber": last_game_no},
@@ -207,12 +207,12 @@ class OpenGame(generics.RetrieveAPIView):
                 shop__name=shop_name, game=game, created_at__gt=start_date
             )
             last_games = game_qs.filter(status="CLOSED").order_by("-created_at")[:100]
-            open = game_qs.filter(status="OPEN").order_by("-created_at")[:1]
+            open_games = game_qs.filter(status="OPEN").order_by("-created_at")[:1]
 
-            if not open:
+            if not open_games:
                 # if no open game found
                 return Response(data={}, status=400)
-            open = open[0]
+            open_game = open_games[0]
 
             game_states = GameState.objects.filter(game=game, shop__name=shop_name)[:1]
             game_rule = game_states[0].game_rule.rule
@@ -220,11 +220,13 @@ class OpenGame(generics.RetrieveAPIView):
             data = {
                 "gameRule": game_rule,
                 "openGame": {
-                    "id": open.id,
-                    "gameNumber": open.game_number,
-                    "status": open.status,
-                    "gameResult": (int(open.result) if not open.result == "" else None),
-                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "id": open_game.id,
+                    "gameNumber": open_game.game_number,
+                    "status": open_game.status,
+                    "gameResult": (
+                        int(open_game.result) if not open_game.result == "" else None
+                    ),
+                    "createdAt": f"{open_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                     "cdm": game_constants.KENO_CDM,
                 },
                 "recent": [
@@ -237,7 +239,7 @@ class OpenGame(generics.RetrieveAPIView):
                             if not last_game.result == ""
                             else None
                         ),
-                        "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                        "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                         "cdm": game_constants.KENO_CDM,
                     }
                     for last_game in last_games
@@ -279,21 +281,21 @@ class GameResult(generics.RetrieveAPIView):
             shop__name=shop_name, game=game, created_at__gt=start_date
         )
         last_games = keno_qs.filter(status="CLOSED").order_by("-created_at")[:5]
-        open = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
+        open_games = keno_qs.filter(status="OPEN").order_by("-created_at")[:1]
 
         game_states = GameState.objects.filter(
             game=game, shop__name=shop_name
         ).select_related("game_rule")[:1]
         game_rule = game_states[0].game_rule.rule
-        if not open:
+        if not open_games:
             # if no open game found
             open_game = {}
         else:
-            open = open[0]
+            open_g = open_games[0]
             open_game = {
-                "id": open.id,
-                "gameNumber": open.game_number,
-                "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                "id": open_g.id,
+                "gameNumber": open_g.game_number,
+                "createdAt": f"{open_g.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
                 "cdm": game_constants.KENO_CDM,
             }
 
@@ -349,18 +351,19 @@ class GameResult(generics.RetrieveAPIView):
             ol_game_qs = GameInstance.objects.filter(
                 shop__name=shop_name, game=game, created_at__gt=start_date
             )
-            open = ol_game_qs.filter(status="OPEN").order_by("-created_at")[:1]
-            open_game = {}
-            if not open:
+            open_games = ol_game_qs.filter(status="OPEN").order_by("-created_at")[:1]
+            if not open_games:
                 open_game = {}
             else:
-                open = open[0]
+                open_g = open_games[0]
                 open_game = {
-                    "id": open.id,
-                    "gameNumber": open.game_number,
-                    "status": open.status,
-                    "gameResult": (int(open.result) if not open.result == "" else None),
-                    "createdAt": f"{open.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "id": open_g.id,
+                    "gameNumber": open_g.game_number,
+                    "status": open_g.status,
+                    "gameResult": (
+                        int(open_g.result) if not open_g.result == "" else None
+                    ),
+                    "createdAt": f"{open_g.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                     "cdm": game_constants.KENO_CDM,
                 }
 
@@ -380,7 +383,7 @@ class GameResult(generics.RetrieveAPIView):
                     "gameResult": (
                         int(gameFound.result) if not gameFound.result == "" else None
                     ),
-                    "createdAt": f"{gameFound.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "createdAt": f"{gameFound.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                     "cdm": game_constants.KENO_CDM,
                 },
                 "openGame": open_game,
@@ -394,7 +397,7 @@ class GameResult(generics.RetrieveAPIView):
                             if not last_game.result == ""
                             else None
                         ),
-                        "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                        "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                         "cdm": game_constants.KENO_CDM,
                     }
                     for last_game in last_games
@@ -435,7 +438,7 @@ class RecentGame(generics.RetrieveAPIView):
                     "gameResult": (
                         int(last_game.result) if not last_game.result == "" else None
                     ),
-                    "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",
+                    "createdAt": f"{last_game.created_at.strftime('%Y-%m-%dT%H:%M:%S')}+00:00",  # noqa
                     "cdm": game_constants.KENO_CDM,
                 }
                 for last_game in last_games

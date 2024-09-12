@@ -36,7 +36,7 @@ class ShopSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "name": [
-                        "Shop name should only contain alphanumeric lower-case characters."
+                        "Shop name should only contain alphanumeric lower-case characters."  # noqa
                     ]
                 },
             )

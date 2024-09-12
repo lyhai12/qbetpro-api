@@ -6,4 +6,4 @@ class ShopConfig(AppConfig):
     name = "shop"
 
     def ready(self) -> None:
-        from . import signals
+        from . import signals  # noqa
