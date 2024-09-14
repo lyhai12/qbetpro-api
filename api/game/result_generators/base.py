@@ -28,13 +28,13 @@ class BaseResultGenerator(ABC):
     def gen_result(self):
         pass
 
-    @abstractmethod
     @staticmethod
+    @abstractmethod
     def get_random_result() -> Union[int, list]:
         pass
 
-    @abstractmethod
     @staticmethod
+    @abstractmethod
     def parse_result(result) -> str:
         # return parsed result
         pass
