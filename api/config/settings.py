@@ -53,7 +53,6 @@ SHARED_APPS = [
     "corsheaders",
     "drf_yasg",
     "common",
-    "reports",
     "users",
     "auths",
     "shop",
@@ -280,7 +279,7 @@ LOGGING = {
         },
         "mail_admins": {
             "level": "ERROR",
-            "class": "common.utils.CustomAdminEmailHandler",
+            "class": "common.mail.CustomAdminEmailHandler",
             "include_html": True,
         },
     },
