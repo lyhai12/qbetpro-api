@@ -51,7 +51,7 @@ def test_get_roles(
         ],
         [
             {
-                "username": "user1",  # existing username
+                "username": "existing",  # existing username
                 "password": "#12384598sdf1",
                 "is_active": True,
                 "role": "admin",
@@ -73,6 +73,10 @@ def test_create_user(
     client: Client, schema_name: str, token: str, data: dict, status: int
 ) -> None:
     """Test the create user endpoint and validate response"""
+    username = data.get("username", None)
+    if username is not None and username == "existing":
+        user = User.objects.all().first()
+        data["username"] = user.username
     url = reverse("user-list-create", kwargs={"schema_name": schema_name})
     assert check_post(client, url, token, user_schema, data, status)
 
@@ -83,11 +87,11 @@ def test_create_user(
     [
         [
             {
-                "username": "user1",  # user exists
+                "username": "existing",  # user exists
                 "password": "#12384598sdf1",
                 "is_active": True,
                 "role": "cashier",
-                # todo: check for shop presence on api, when role=cashier|supervisor
+                # TODO: check for shop presence on api, when role=cashier|supervisor
             },
             400,
         ],
@@ -97,16 +101,30 @@ def test_create_user(
                 "password": "#12384598sdf1",
                 "is_active": True,
                 "role": "cashier",
-                "shop": "shop1",
+                "shop": "existing",
             },
             201,
         ],
     ],
 )
 def test_create_cashier(
-    client: Client, schema_name: str, token: str, data: dict, status: int, shop1: Shop
+    db,
+    client: Client,
+    schema_name: str,
+    token: str,
+    data: dict,
+    status: int,
+    shop1: Shop,
 ) -> None:
     """Test the create cashier endpoint and validate response"""
+    shop_name = data.get("shop", None)
+    if shop_name is not None and shop_name == "existing":
+        shop = Shop.objects.all().first()
+        data["shop"] = shop.name
+    username = data.get("username", None)
+    if username is not None and username == "existing":
+        user = User.objects.all().first()
+        data["username"] = user.username
     url = reverse("user-list-create", kwargs={"schema_name": schema_name})
     assert check_post(client, url, token, user_schema, data, status)
 

@@ -20,14 +20,14 @@ from users.models import User
         # ], # todo: enable after response header content-type is corrected
         [
             {
-                "username": "user1",
+                "username": "existing",
                 "password": "default_password123",  # wrong password
             },
             400,
         ],
         [
             {
-                "username": "user1",
+                "username": "existing",
                 "password": "default_password",
             },
             201,
@@ -35,9 +35,14 @@ from users.models import User
     ],
 )
 def test_login(
-    client: Client, schema_name: str, user1: User, data: dict, status: int
+    db, client: Client, schema_name: str, user1: User, data: dict, status: int
 ) -> None:
     """Test login endpoint and validate response"""
+    username = data.get("username", None)
+    if username is not None and username == "existing":
+        user = User.objects.all().first()
+        data["username"] = user.username
+
     url = reverse("login", kwargs={"schema_name": schema_name})
     res = client.post(
         url,
