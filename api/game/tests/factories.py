@@ -28,7 +28,7 @@ class GameInstanceFactory(factory.django.DjangoModelFactory):
     status = "OPEN"
     result = ""
     shop = factory.SubFactory(ShopFactory)
-    jackpot = factory.SubFactory(JackpotFactory, null=True)
+    jackpot = factory.SubFactory(JackpotFactory)
     metadata = factory.Dict({"key": "value"})
     created_at = factory.LazyFunction(timezone.now)
     updated_at = factory.LazyFunction(timezone.now)

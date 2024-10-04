@@ -19,3 +19,33 @@ game_schema = {
         "updated_at",
     ],
 }
+
+game_instance_schema = {
+    "type": "object",
+    "properties": {
+        "id": {"type": "integer"},
+        "game": {"type": "string"},
+        "game_number": {"type": "integer"},
+        "status": {"type": "string"},
+        "result": {"type": "string"},
+        "metadata": {"type": ["object", "null"]},
+        "result_timestamp": {"type": "string"},
+        "shop": {"type": "integer"},
+        "jackpot": {"type": "integer"},
+        "created_at": {"type": "string"},
+        "updated_at": {"type": "string"},
+    },
+    "required": [
+        "id",
+        "game",
+        "game_number",
+        "status",
+        "result",
+        "metadata",
+        "result_timestamp",
+        "shop",
+        "jackpot",
+        "created_at",
+        "updated_at",
+    ],
+}

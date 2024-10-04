@@ -44,7 +44,7 @@ def schema_name():
 @pytest.fixture
 def user1(db, user_factory, all_tenant_user_factory):
     role = Role.objects.get(name="admin")
-    user = user_factory.create(username="user1", role=role)
+    user = user_factory.create(role=role)
     # update all tenant users
     tenant = Tenant.objects.get(schema_name="public")
     all_tenant_user_factory.create(username=user.username, tenant=tenant)
@@ -66,7 +66,7 @@ def custom_role(db, role_factory):
 
 @pytest.fixture
 def shop1(db, user1, shop_factory):
-    shop1 = shop_factory.create(name="shop1", agent=user1)
+    shop1 = shop_factory.create(agent=user1)
     return shop1
 
 
@@ -81,7 +81,7 @@ def cashier1(db, user_factory, shop1, all_tenant_user_factory):
 
 
 @pytest.fixture
-def game_instance_keno(db, shop1, jackpot_factory, game_instance_factory):
+def game_instance1(db, shop1, jackpot_factory, game_instance_factory):
     keno = Game.objects.get(name="keno")
     game_instance = game_instance_factory.create(shop=shop1, game=keno)
     return game_instance

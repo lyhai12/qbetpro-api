@@ -14,7 +14,7 @@ class ShopFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Shop
 
-    name = "shop1"
+    name = factory.Sequence(lambda n: f"shop{n}")
     min_stake = factory.LazyFunction(lambda: Decimal("10.00"))
     max_stake = factory.LazyFunction(lambda: Decimal("1000.00"))
     deposit = factory.LazyFunction(lambda: Decimal("0.00"))

@@ -18,7 +18,7 @@ class UserFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = User
 
-    username = "user1"
+    username = factory.Sequence(lambda n: f"user{n}")
     role = factory.SubFactory(RoleFactory)
     # shop = factory.SubFactory("shop.tests.factories.ShopFactory", null=True)
     first_name = fake.name()

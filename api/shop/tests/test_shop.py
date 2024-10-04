@@ -10,6 +10,7 @@ from django.test import Client
 from django.urls import reverse
 from shop.models import Shop
 from shop.tests.schemas import shop_schema
+from users.models import User
 
 
 @pytest.mark.django_db
@@ -32,7 +33,7 @@ def test_get_shops(client: Client, schema_name: str, token: str, shop1: Shop) ->
                 "min_retaintion": 10,
                 "max_retaintion": 15,
                 "duration": "daily",
-                "agent": "user1",
+                "agent": "existing",
                 "region": "Addis Ababa",
                 "is_active": True,
             },
@@ -40,14 +41,14 @@ def test_get_shops(client: Client, schema_name: str, token: str, shop1: Shop) ->
         ],
         [
             {
-                "name": "shop2",
+                "name": "uniqueshop1",
                 "commission": 10,
                 "min_stake": 10.00,
                 "max_stake": 1000.00,
                 "min_retaintion": 10,
                 "max_retaintion": 15,
                 "duration": "daily",
-                "agent": "user1",
+                "agent": "existing",
                 "region": "Addis Ababa",
                 "is_active": True,
             },
@@ -55,14 +56,14 @@ def test_get_shops(client: Client, schema_name: str, token: str, shop1: Shop) ->
         ],
         [
             {
-                "name": "shop1",
+                "name": "existing",
                 "commission": 10,
                 "min_stake": 10.00,
                 "max_stake": 1000.00,
                 "min_retaintion": 10,
                 "max_retaintion": 15,
                 "duration": "daily",
-                "agent": "user1",
+                "agent": "existing",
                 "region": "Addis Ababa",
                 "is_active": True,
             },
@@ -71,9 +72,23 @@ def test_get_shops(client: Client, schema_name: str, token: str, shop1: Shop) ->
     ],
 )
 def test_create_shop(
-    client: Client, schema_name: str, token: str, data: dict, status: int, shop1: Shop
+    db,
+    client: Client,
+    schema_name: str,
+    token: str,
+    data: dict,
+    status: int,
+    shop1: Shop,
 ) -> None:
     """Test the create shop endpoint and validate response"""
+    shop_name = data.get("name", None)
+    if shop_name is not None and shop_name == "existing":
+        shop = Shop.objects.all().first()
+        data["name"] = shop.name
+    agent_username = data.get("agent", None)
+    if agent_username is not None and agent_username == "existing":
+        user = User.objects.all().first()
+        data["agent"] = user.username
     url = reverse("shop-list-create", kwargs={"schema_name": schema_name})
     assert check_post(client, url, token, shop_schema, data, status)
 
