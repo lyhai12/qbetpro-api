@@ -30,7 +30,6 @@ def initialize_data(django_db_setup, django_db_blocker):
         django_db_blocker (_type_): _description_
     """
     with django_db_blocker.unblock():
-        print("INITIALIZING DATA")
         call_command("init_public_tenant")
         call_command("init_permissions")
         call_command("init_public_games")
