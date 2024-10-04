@@ -215,6 +215,11 @@ class KenoResultGenerator(BaseResultGenerator):
         return s
 
     def gen_result(self) -> list[int]:
+        """generates a result, should be accessed by the parent class only
+
+        Returns:
+            list[int]: 20 unique picks for the result
+        """
         # generate 4 selections and choose the one that is close to net outcome
         s1 = list(map(int, self.select_unique()))
         selections = {
