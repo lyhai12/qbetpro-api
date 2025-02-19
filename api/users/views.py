@@ -1,6 +1,6 @@
 import coreapi
 from auths.modules import Modules
-from auths.permissions import IsAuthenticated, IsAuthorized, IsOwnSelve
+from auths.permissions import IsAuthenticated, IsAuthorized, IsMe
 from django.contrib.auth import get_user_model
 from django_filters import rest_framework as filters
 from rest_framework import generics, serializers, status
@@ -63,7 +63,7 @@ class UserDetail(generics.RetrieveUpdateDestroyAPIView):
 class Profile(generics.RetrieveUpdateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated, IsOwnSelve]
+    permission_classes = [IsAuthenticated, IsMe]
 
 
 class Password(generics.UpdateAPIView):
