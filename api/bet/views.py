@@ -1,6 +1,6 @@
 from auths.modules import Modules
 from auths.permissions import IsAuthorized, IsShopUser
-from django.db.models import Sum
+from django.db.models import Prefetch, Sum
 from django_filters import rest_framework as filters
 from rest_framework import generics
 
@@ -75,7 +75,16 @@ class BetItemDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 class BetList(generics.ListCreateAPIView):
-    queryset = Bet.objects.all().order_by("-id")
+    prefetch_bet_items = Prefetch(
+        "bet_items", BetItem.objects.select_related("game__game")
+    )
+    queryset = (
+        Bet.objects.all()
+        .select_related("owner__role")
+        .select_related("owner__shop")
+        .prefetch_related(prefetch_bet_items)
+        .order_by("-id")
+    )
     serializer_class = BetSerializer
     permission_classes = [IsAuthorized.with_module(Modules.BET.value)]
     filter_backends = [filters.DjangoFilterBackend]
