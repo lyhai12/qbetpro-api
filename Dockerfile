@@ -1,4 +1,4 @@
-FROM python:3.10-slim-buster
+FROM python:3.10-slim-bullseye
 
 RUN apt update
 RUN apt install -y libpq-dev cron g++ build-essential
