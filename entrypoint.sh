@@ -31,7 +31,7 @@ then
     migrate
 fi
 
-if [ "$INIT_SEREVER" = "True" ]
+if [ "$INIT_SERVER" = "True" ]
 then
     init
 fi
