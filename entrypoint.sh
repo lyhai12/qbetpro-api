@@ -1,17 +1,17 @@
 #!/bin/sh
 cd api
 
+migrate() {
+    python manage.py makemigrations
+    python manage.py migrate
+}
+
 init() {
     python manage.py collectstatic --no-input 
     python manage.py init_public_tenant 
     python manage.py init_public_permissions
     python manage.py init_public_games 
     python manage.py ensure_adminuser --username=$SUPERUSER_USERNAME --email=$SUPERUSER_EMAIL --password=$SUPERUSER_PASSWORD 
-}
-
-migrate() {
-    python manage.py makemigrations
-    python manage.py migrate
 }
 
 start_server() {
@@ -31,7 +31,7 @@ then
     migrate
 fi
 
-if [ "$INIT_SEREVER" = "True" ]
+if [ "$INIT_SERVER" = "True" ]
 then
     init
 fi
