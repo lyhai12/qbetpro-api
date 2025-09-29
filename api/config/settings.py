@@ -17,7 +17,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 DEBUG = os.environ.get("DEBUG") == "True"
 
 HOSTNAME = os.environ.get("HOSTNAME")
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "zemen.localhost"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "nac.localhost"]
 ALLOWED_HOSTS += os.environ.get("ALLOWED_HOSTS", "localhost").split(",")
 
 CORS_ORIGIN_ALLOW_ALL = True
@@ -53,7 +53,6 @@ SHARED_APPS = [
     "corsheaders",
     "drf_yasg",
     "common",
-    "reports",
     "users",
     "auths",
     "shop",
@@ -254,6 +253,14 @@ EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
 
 
+# Cache
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ.get("CELERY_BROKER_URL"),
+    }
+}
+
 # Celery
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND")
@@ -280,7 +287,7 @@ LOGGING = {
         },
         "mail_admins": {
             "level": "ERROR",
-            "class": "common.utils.CustomAdminEmailHandler",
+            "class": "common.mail.CustomAdminEmailHandler",
             "include_html": True,
         },
     },

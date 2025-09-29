@@ -10,12 +10,12 @@ from .keno_helper import Keno, KenoAlg1
 
 def calc_game_turnover(game: Keno, bets: list[BetItem]):
     stake = 0
-    win = 0
+    win = 0.0
     for bet in bets:
         stake += int(bet.stake)
         win += game.calc_win(bet)
     if stake == 0:
-        r = 100
+        r = 100.0
     else:
         r = (stake - win) / stake
         r = math.floor(r * 100)
@@ -31,7 +31,7 @@ class KenoResultGenerator(BaseResultGenerator):
         game_rule: dict,
     ) -> None:
         self.nums = [str(n) for n in range(1, 81)]
-        self.unselected = []
+        self.unselected: list[str] = []
         super().__init__(
             bets=bets, max_net=max_net, jackpots=jackpots, game_rule=game_rule
         )
@@ -61,11 +61,11 @@ class KenoResultGenerator(BaseResultGenerator):
         if len(temp_s) > 20:
             temp_s = list(temp_s)
             diff = len(temp_s) - 20
-            for i in range(diff):
+            for _ in range(diff):
                 temp_s.pop()
         else:
             diff = 20 - len(temp_s)
-            for i in range(diff):
+            for _ in range(diff):
                 if len(self.unselected) == 0:
                     break
                 temp_s.add(
@@ -89,7 +89,7 @@ class KenoResultGenerator(BaseResultGenerator):
 
     def get_random(self, count) -> list[str]:
         rand_selection = []
-        for i in range(count):
+        for _ in range(count):
             index = random.randint(0, len(self.nums) - 1)
             s = self.nums.pop(index)
             rand_selection.append(s)
@@ -106,13 +106,13 @@ class KenoResultGenerator(BaseResultGenerator):
             selection.add(s)
         return list(selection)
 
-    def get_best_selection(self, selections: dict) -> str:
-        # prefer s1 if difference is less than 0.25
-        selections_ls = {}
+    def get_best_selection(self, selections: dict) -> list[int]:
+        # prefer "s1" if difference is less than 0.25
+        selections_ls: dict[str, list[int]] = {}
         for k, v in selections.items():
             selections_ls[k] = list(v)
         selection = selections_ls["s1"]
-        game = Keno(id="0", number="0", result=selection, game_rule=self.game_rule)
+        game = Keno(game_id=0, number=0, result=selection, game_rule=self.game_rule)
         net = calc_game_turnover(game, self.bets)
         raw_min = self.max_net_with_jackpot - net["win"]
         if raw_min >= 0:
@@ -121,7 +121,7 @@ class KenoResultGenerator(BaseResultGenerator):
         for k, v in selections_ls.items():
             if k == "s1":
                 continue
-            game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
+            game = Keno(game_id=0, number=0, result=v, game_rule=self.game_rule)
             net = calc_game_turnover(game, self.bets)
             new_raw_min = self.max_net_with_jackpot - net["win"]
             # get the one closer to 0
@@ -157,7 +157,7 @@ class KenoResultGenerator(BaseResultGenerator):
                     v = self.get_random_sparse_nums()
                 else:
                     v = self.get_random_result()
-                game = Keno(id="0", number="0", result=v, game_rule=self.game_rule)
+                game = Keno(game_id=0, number=0, result=v, game_rule=self.game_rule)
                 net = calc_game_turnover(game, self.bets)
                 new_raw_min = self.max_net_with_jackpot - net["win"]
                 if new_raw_min >= 0:
@@ -176,7 +176,7 @@ class KenoResultGenerator(BaseResultGenerator):
         for jk in self.jackpot_selections:
             no_jk_bet_selections.remove(jk)
 
-        for key, selection in selections.items():
+        for key, _ in selections.items():
             for jk in self.jackpot_selections:
                 selections[key].add(jk)
             overflow = len(selections[key]) - 20
@@ -184,7 +184,7 @@ class KenoResultGenerator(BaseResultGenerator):
             if overflow > 0:
                 selection_list = list(selections[key])
                 j = 0
-                for i in range(overflow):
+                for _ in range(overflow):
                     for z in range(j, len(selection_list)):
                         j += 1
                         item = selection_list[z]
@@ -196,7 +196,7 @@ class KenoResultGenerator(BaseResultGenerator):
             if overflow > 0:
                 selection_list = list(selections[key])
                 j = 0
-                for i in range(overflow):
+                for _ in range(overflow):
                     for z in range(j, len(selection_list)):
                         j += 1
                         item = selection_list[z]
@@ -215,6 +215,11 @@ class KenoResultGenerator(BaseResultGenerator):
         return s
 
     def gen_result(self) -> list[int]:
+        """generates a result, should be accessed by the parent class only
+
+        Returns:
+            list[int]: 20 unique picks for the result
+        """
         # generate 4 selections and choose the one that is close to net outcome
         s1 = list(map(int, self.select_unique()))
         selections = {

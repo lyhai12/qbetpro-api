@@ -1,8 +1,11 @@
 import math
 import random
+from typing import Optional
 
 from bet.models import BetItem
 from shop.models import Jackpot
+
+from .custom_types import JackpotDataType
 
 
 class Keno:
@@ -10,8 +13,8 @@ class Keno:
     Class Keno: Keno game
     """
 
-    def __init__(self, id: int, number: int, result: list[int], game_rule: dict):
-        self.id = id
+    def __init__(self, game_id: int, number: int, result: list[int], game_rule: dict):
+        self.game_id = game_id
         self.number = number
         self.result = result
         self.hte_result = {"HEADS": 0, "TAILS": 0, "EVENS": 0}
@@ -23,7 +26,7 @@ class Keno:
     def create_keno_result() -> list:
         nums = [item for item in range(1, 81)]
         picks = []
-        for i in range(20):
+        for _ in range(20):
             rand_pick = random.randint(0, len(nums) - 1)
             picks.append(nums.pop(rand_pick))
         return picks
@@ -113,7 +116,7 @@ class KenoAlg1:
         no_win_bets = []
         unselected_numbers = [k for k, v in numbers_freq.items() if v == 0]
         random.shuffle(unselected_numbers)
-        jackpot_data = {
+        jackpot_data: JackpotDataType = {
             "jackpot": None,
             "amount": 0,
             "is_selected": False,
@@ -180,7 +183,7 @@ class KenoAlg1:
             candidates, max_net, max_bet_winners_count
         )
         # add jackpot selected bet id if present
-        if jackpot_data["is_selected"]:
+        if jackpot_data["is_selected"] and jackpot_data["bet_item"] is not None:
             selected_bet_ids.append(jackpot_data["bet_item"].id)
 
         # add no_wins from not selected bets
@@ -194,16 +197,16 @@ class KenoAlg1:
         game_selections_offset_count = 20 - len(game_selections)
         if game_selections_offset_count < 0:
             game_selections_ls = list(game_selections)
-            for i in range(abs(game_selections_offset_count)):
+            for _ in range(abs(game_selections_offset_count)):
                 game_selections_ls.pop()
             game_selections = set(game_selections_ls)
         elif game_selections_offset_count > 0:
             no_win_numbers_ls = list(no_win_numbers)
             if len(no_win_numbers) >= game_selections_offset_count:
-                for i in range(game_selections_offset_count):
+                for _ in range(game_selections_offset_count):
                     game_selections.add(no_win_numbers_ls.pop())
             else:
-                for i in range(len(no_win_numbers_ls)):
+                for _ in range(len(no_win_numbers_ls)):
                     game_selections.add(no_win_numbers_ls.pop())
 
         # if it still is not 20 numbers, populate the rest with unselected numbers
@@ -213,10 +216,10 @@ class KenoAlg1:
 
         if game_selections_offset_count > 0:
             if len(unselected_numbers) >= game_selections_offset_count:
-                for i in range(game_selections_offset_count):
+                for _ in range(game_selections_offset_count):
                     game_selections.add(unselected_numbers.pop())
             else:
-                for i in range(len(unselected_numbers)):
+                for _ in range(len(unselected_numbers)):
                     game_selections.add(unselected_numbers.pop())
 
         return game_selections, jackpot_data
@@ -300,9 +303,9 @@ class KenoAlg1:
 
     def pick_game_selections(
         self, candidates: list[dict], max_net: float, max_bet_winners: int
-    ) -> set:
-        game_selections = set()
-        selected_bet_ids = []
+    ) -> tuple[set[str], list]:
+        game_selections: set[str] = set()
+        selected_bet_ids: list[int] = []
         # check if there are no candidates
         if len(candidates) == 0:
             return game_selections, selected_bet_ids
@@ -328,7 +331,7 @@ class KenoAlg1:
 
         return game_selections, selected_bet_ids
 
-    def get_strong_winner(self, wins: list, max_net: float) -> dict:
+    def get_strong_winner(self, wins: list, max_net: float) -> Optional[dict]:
         # returns best winner that's closer to max net
         if len(wins) == 0:
             return None
@@ -364,8 +367,8 @@ class KenoAlg1:
 
         return selected_winner
 
-    def get_wins_for_bet(self, unique_selections: list[str], bet: BetItem) -> list:
-        win_amounts = {"wins": [], "no_wins": []}
+    def get_wins_for_bet(self, unique_selections: list[str], bet: BetItem) -> dict:
+        win_amounts: dict[str, list] = {"wins": [], "no_wins": []}
         if bet.market != "Win" or len(unique_selections) == 0:
             return win_amounts
         bet_stake = float(bet.stake)

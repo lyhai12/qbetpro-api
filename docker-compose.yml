@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   api:
     build: .
@@ -8,6 +6,7 @@ services:
     volumes:
       - ./api:/app/api
       - logs:/var/log
+    entrypoint: '/app/entrypoint.sh'
     ports:
       - "5500:8000"
     env_file:
@@ -46,8 +45,11 @@ services:
       - ".env"
     command: >
       bash -c
-      "celery -A config.celery worker -n worker1 --detach &&
-      celery -A config.celery beat"
+      "
+      cd api &&
+      celery -A config.celery worker -n worker1 --detach &&
+      celery -A config.celery beat
+      "
     volumes:
       - ./api:/app/api
     depends_on:
@@ -64,7 +66,7 @@ services:
       - ".env"
     command: >
       bash -c
-      "celery -A config.celery flower --basic_auth=$FLOWER_USERNAME:$FLOWER_PASSWORD"
+      "cd api && celery -A config.celery flower --basic_auth=$FLOWER_USERNAME:$FLOWER_PASSWORD"
     volumes:
       - ./api:/app/api
     ports:

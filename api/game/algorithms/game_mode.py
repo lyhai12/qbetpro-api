@@ -63,8 +63,8 @@ class GameMode:
         retened = offset / l_stake
 
         # alpha should be dynamic and it dectates for negative or positive retention
-        alpha = 0
-        multiplier = 3
+        alpha = 0.0
+        multiplier = 3.0
         if r_c_l_stake < 0:
             multiplier = multiplier * r_c_l_stake
         if retened > 0:
@@ -76,7 +76,7 @@ class GameMode:
         # know the ratio between l_stake and c_stake
         pos_offset = abs(offset)
         c_max_net = c_stake - (temp_r * c_stake)
-        offset_value = 0
+        offset_value = 0.0
         new_wait_index = wait_index
         # add % of offset based on max_net and current total_stake
         # 0.85 is taken in order preserve sim
@@ -153,7 +153,7 @@ class GameMode:
         offset = end_balance - (l_stake * avg_r)
         pos_offset = abs(offset)
         c_max_net = c_stake - (temp_r * c_stake)
-        offset_value = 0
+        offset_value = 0.0
         # max_offset should not go beyond the limit, also considering curent stake
         if (max_offset + c_max_net + offset) < 0:
             max_offset = 0
@@ -223,13 +223,13 @@ class GameMode:
         g_state: GameState,
         avg_stake: float,
     ) -> float:
-        win = 0
+        win = 0.0
         treasures = [100, 50, 200, 100, 1000, 400, 700]
         avg_r = ((r1 + r2) / 2) / 100
         prev_stake = l_stake + l_jackpot_total
         prev_actual_win = l_win
         prev_expected_win = prev_stake - (prev_stake * avg_r)
-        offset = prev_expected_win - prev_actual_win
+        # offset = prev_expected_win - prev_actual_win
         current_win = c_stake - (c_stake * temp_r)
         current_expected_win = prev_expected_win + current_win
 

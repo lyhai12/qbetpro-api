@@ -14,7 +14,8 @@ exclude =
     venv,
     .venv,
     env,
-    .env
+    .env,
+    exp.py
 ignore =
     C101,
     I201,

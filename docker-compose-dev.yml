@@ -1,14 +1,11 @@
-version: "3.8"
-
 services:
   api:
     build: .
     container_name: api
-    volumes:
-      - ./api:/app
-    entrypoint: 
-      - /entrypoint.sh
     restart: unless-stopped
+    volumes:
+      - ./api:/app/api
+    entrypoint: '/app/entrypoint.sh'
     ports:
       - "5500:8000"
     env_file:
@@ -21,11 +18,13 @@ services:
   redis:
     image: redis:7.0-alpine
     container_name: redis
+    restart: unless-stopped
     networks:
       - qbet-network
   db:
     image: docker.io/postgres:15.1-alpine
     container_name: db
+    restart: unless-stopped
     environment:
       - POSTGRES_DB=${DB_NAME}
       - POSTGRES_USER=${DB_USER}
@@ -40,27 +39,46 @@ services:
     build:
       context: .
     container_name: celery
+    restart: unless-stopped
     env_file:
       - ".env"
     command: >
       bash -c
-      "celery -A config.celery worker --detach &&
-      celery -A config.celery beat --detach &&
-      celery -A config.celery flower --detach
+      "
+      cd api &&
+      celery -A config.celery worker -n worker1 --detach &&
+      celery -A config.celery beat
       "
     volumes:
-      - ./api:/app
-    ports:
-      - "5555:5555"
+      - ./api:/app/api
     depends_on:
       - api
       - redis
     networks:
       - qbet-network
+  celery-flower:
+    build:
+      context: .
+    container_name: celery-flower
+    restart: unless-stopped
+    env_file:
+      - ".env"
+    command: >
+      bash -c
+      "cd api && celery -A config.celery flower --basic_auth=$FLOWER_USERNAME:$FLOWER_PASSWORD"
+    volumes:
+      - ./api:/app/api
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+      - celery
+    networks:
+      - qbet-network
 
 volumes:
   pgdata:
-  
+
 networks:
   qbet-network:
     driver: bridge

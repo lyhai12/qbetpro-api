@@ -16,4 +16,3 @@ COPY ["Makefile", "mypy.ini", ".flake8", "./"]
 
 COPY entrypoint.sh .
 RUN chmod u+x ./entrypoint.sh
-ENTRYPOINT ["./entrypoint.sh"]
