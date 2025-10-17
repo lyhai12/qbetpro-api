@@ -4,6 +4,23 @@ A production-ready, multi-tenant Django REST API for a comprehensive betting pla
 
 [![Watch the demo](docs/assets/youtube-thumbnail.png)](https://vimeo.com/1128151698)
 
+## 🌐 Demo
+
+### Websites
+- [Tenant/operator website](https://qbet-operator.adiopia.com)
+- [Retail shop website](https://qbet-retail.adiopia.com)
+
+### Games
+- [Keno](https://qbet-keno.adiopia.com/#/?url=https://qbet-api.adiopia.com/api/v1/qtest/games/game-instances/keno/public1)
+- [Spin](https://qbet-spin.adiopia.com/#/?url=https://qbet-api.adiopia.com/api/v1/qtest/games/game-instances/spin/public1)
+- [Redkeno](https://qbet-redkeno.adiopia.com/?url=https://qbet-api.adiopia.com/api/v1/qtest/games/game-instances/redkeno/public1)
+
+### Test users
+| Type | Username | Password | Description |
+|------|------|-------|-----------------|
+| Operator website admin | qtest.viewer1 | viewer1234! | User with read capabilities only, can view every detail of the operator website. |
+| Retail Shop Cashier | qtest.cashier1 | cashier1234! | Cashier user for reatil shop website that can bet on games, redeem tickets and etc. |
+
 ## 🚀 Features
 
 ### Core Functionality
