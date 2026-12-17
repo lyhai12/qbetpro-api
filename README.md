@@ -2,7 +2,7 @@
 
 A production-ready, multi-tenant Django REST API for a comprehensive betting platform with sophisticated game mechanics, real-time processing, and enterprise-grade architecture.
 
-[![Watch the demo](docs/assets/youtube-thumbnail.png)](https://vimeo.com/1128151698)
+[![Watch the demo](docs/assets/youtube-thumbnail.png)](https://github.com/lyhai12/-online-general-store-.git))
 
 ## 🌐 Demo
 
